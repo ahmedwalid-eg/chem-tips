@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070B14">
+<title>كيمياء · الجدول الدوري</title>
+<meta name="description" content="أبلكيشن كيمياء مبسّط: الجدول الدوري التفاعلي بكل العناصر الـ118، بتوزيع الإلكترونات والاستخدامات.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/app.css">
+<link rel="icon" href="assets/icons/atom.png">
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ 1. welcome ============ -->
+  <section class="screen welcome active" id="s-welcome">
+    <div class="wGlow"></div>
+    <div class="wRings" aria-hidden="true"><span></span><span></span><span></span></div>
+    <div class="wInner">
+      <div class="mark xl"><i></i><i></i><i></i><b></b></div>
+      <h1 class="wTitle">كيمياء</h1>
+      <p class="wSub">مفاهيم الكيمياء بأبسط شكل</p>
+      <button class="cta" id="startBtn" type="button">يلا نبدأ</button>
+      <div class="wFoot">118 عنصر · تفاعلى</div>
+    </div>
+  </section>
+
+  <!-- ============ 2. home ============ -->
+  <section class="screen home" id="s-home">
+    <header class="hdr">
+      <div class="brand">
+        <div class="mark"><i></i><i></i><i></i><b></b></div>
+        <div class="brandTxt">
+          <div class="appName">كيمياء</div>
+          <div class="appSub">اختار حاجة تبدأ بيها</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="cards" id="cards">
+      <button class="card on" type="button" data-go="table">
+        <span class="thumb"><img src="assets/icons/periodic-table.png" alt="" width="512" height="512"></span>
+        <span class="cardTxt">
+          <span class="cardTop"><span class="cardName">الجدول الدورى</span><span class="tag on">شغال</span></span>
+          <span class="cardDesc">118 عنصر · تفاعلى</span>
+        </span>
+        <span class="cardArrow" aria-hidden="true">‹</span>
+      </button>
+
+      <button class="card off" type="button" data-soon="1">
+        <span class="thumb"><img src="assets/icons/molecule.png" alt="" width="512" height="512"></span>
+        <span class="cardTxt">
+          <span class="cardTop"><span class="cardName">أيقونات الكيمياء</span><span class="tag">قريبًا</span></span>
+          <span class="cardDesc">مكتبة أيقونات 3D للأدوات والمفاهيم</span>
+        </span>
+        <span class="cardLock" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="10" rx="2.5"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/></svg></span>
+      </button>
+
+      <button class="card off" type="button" data-soon="1">
+        <span class="thumb"><img src="assets/icons/atom.png" alt="" width="512" height="512"></span>
+        <span class="cardTxt">
+          <span class="cardTop"><span class="cardName">كروت العناصر</span><span class="tag">قريبًا</span></span>
+          <span class="cardDesc">كارت لكل عنصر بالتفاصيل الكاملة</span>
+        </span>
+        <span class="cardLock" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="10" rx="2.5"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/></svg></span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ============ 3. periodic table ============ -->
+  <section class="screen table" id="s-table">
+    <header class="hdr">
+      <div class="titleRow">
+        <div class="brand">
+          <div class="mark"><i></i><i></i><i></i><b></b></div>
+          <div class="brandTxt">
+            <div class="appName">الجدول الدورى</div>
+            <div class="appSub">118 عنصر · تفاعلى</div>
+          </div>
+        </div>
+        <button class="iconBtn back" id="backHome" type="button" aria-label="رجوع">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+
+      <div class="search">
+        <svg class="mag" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#8496B0" stroke-width="2.1" stroke-linecap="round"><circle cx="10.4" cy="10.4" r="6.9"/><path d="M15.6 15.6 L21 21"/></svg>
+        <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="ابحث بالاسم أو الرمز أو العدد الذرى…" aria-label="بحث فى العناصر">
+        <button class="clearQ" id="clearQ" type="button" aria-label="مسح">✕</button>
+      </div>
+
+      <div class="chips" id="chips"></div>
+    </header>
+
+    <div class="legend" id="legend"></div>
+
+    <div class="gwrap">
+      <div class="gridbox" id="gridbox">
+        <div class="gnums" id="gnums"></div>
+        <div class="ptable" id="ptable"></div>
+        <button class="daily" id="dailyCard" type="button"></button>
+      </div>
+    </div>
+
+    <div class="tblFoot" id="tblFoot">دوس على أى عنصر يفتح الكارت</div>
+  </section>
+
+  <!-- ============ element card (sheet) ============ -->
+  <div class="sheetWrap" id="sheetWrap" hidden>
+    <div class="scrim" id="scrim"></div>
+    <section class="sheetPanel" id="sheet" role="dialog" aria-modal="true" aria-label="كارت العنصر">
+      <div class="grab" id="grab"><span></span></div>
+      <div class="sheetInner" id="sheetInner"></div>
+    </section>
+  </div>
+
+  <!-- ============ electron distribution ============ -->
+  <section class="screen elec" id="s-elec">
+    <header class="elecHdr">
+      <button class="iconBtn close" id="elecClose" type="button" aria-label="قفل">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <div class="elecTxt">
+        <div class="elecTitle" id="elecTitle">توزيع الإلكترونات</div>
+        <div class="elecSub" id="elecSub"></div>
+      </div>
+    </header>
+
+    <div class="stage" id="stage">
+      <svg id="atomSvg" viewBox="0 0 400 400" aria-hidden="true"></svg>
+    </div>
+
+    <div class="shellChips" id="shellChips"></div>
+    <div class="elecHint" id="elecHint">دوس فى أى مكان عشان تعيد التوزيع</div>
+  </section>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

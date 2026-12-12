@@ -1,0 +1,621 @@
+/* =========================================================
+   كيمياء — app.js
+   welcome  ->  home  ->  الجدول الدورى  ->  كارت العنصر  ->  توزيع الإلكترونات
+   ========================================================= */
+(function () {
+  'use strict';
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var ELS = window.ELEMENTS || [];
+  var CATS = window.CATS || {};
+  var CAT_ORDER = ['alkali', 'alkaline', 'transition', 'lanth', 'actin', 'halogen', 'noble', 'metalloid', 'nonmetal', 'other'];
+  var SHELL_NAMES = ['K', 'L', 'M', 'N', 'O', 'P', 'Q'];
+  var byN = {};
+  ELS.forEach(function (e) { byN[e.n] = e; });
+
+  /* ---------------- helpers ---------------- */
+  function hexRgb(h) {
+    h = h.replace('#', '');
+    return [parseInt(h.substr(0, 2), 16), parseInt(h.substr(2, 2), 16), parseInt(h.substr(4, 2), 16)];
+  }
+  function rgba(h, a) { var c = hexRgb(h); return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')'; }
+  function lighten(h, amt) {
+    var c = hexRgb(h);
+    var f = c.map(function (v) { return Math.round(v + (255 - v) * amt); });
+    return 'rgb(' + f.join(',') + ')';
+  }
+  function catOf(e) { return CATS[e.cat] || { ar: '—', c: '#94A3B8' }; }
+  function massTxt(e) {
+    if (e.mass == null) return '—';
+    var s = (Math.round(e.mass * 1000) / 1000).toFixed(3);
+    return s + ' u';
+  }
+  function econfTxt(e) {
+    return (e.econf || '—').replace(/([spdf])(\d+)/g, '$1<sup>$2</sup>');
+  }
+  function shellsTxt(e) {
+    return (e.shells || []).map(function (c, i) { return SHELL_NAMES[i] + ' ' + c; }).join(' · ');
+  }
+  function densityTxt(e) {
+    if (e.density == null) return '—';
+    return e.density + ' ' + (e.dunit || '');
+  }
+  function meltTxt(e) {
+    if (e.melt == null) return '—';
+    return e.melt + ' °C';
+  }
+  var toastTimer;
+  function toast(msg) {
+    var t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('on'); }, 1900);
+  }
+
+  /* ---------------- routing ---------------- */
+  var screens = {
+    welcome: $('#s-welcome'),
+    home: $('#s-home'),
+    table: $('#s-table'),
+    elec: $('#s-elec')
+  };
+  var currentView = null;
+
+  function showView(name) {
+    Object.keys(screens).forEach(function (k) {
+      if (k === 'elec') return;
+      screens[k].classList.toggle('active', k === name);
+    });
+    currentView = name;
+  }
+
+  function parseHash() {
+    var h = (location.hash || '').replace(/^#\/?/, '');
+    var parts = h ? h.split('/') : [];
+    return { view: parts[0] || 'welcome', n: parts[1] ? parseInt(parts[1], 10) : null, sub: parts[2] || '' };
+  }
+
+  function route() {
+    var r = parseHash();
+    if (r.view === 'table') {
+      showView('table');
+      if (r.n && byN[r.n]) {
+        openSheet(byN[r.n], pendingCell);
+        if (r.sub === 'e') openElectrons(byN[r.n]); else closeElectrons(true);
+      } else {
+        closeSheet(true);
+        closeElectrons(true);
+      }
+    } else if (r.view === 'home') {
+      showView('home');
+      closeSheet(true);
+      closeElectrons(true);
+    } else {
+      showView('welcome');
+      closeSheet(true);
+      closeElectrons(true);
+    }
+    pendingCell = null;
+  }
+
+  function go(hash) { location.hash = hash; }
+
+  /* ---------------- build periodic table ---------------- */
+  var grid = $('#ptable');
+  var gnums = $('#gnums');
+
+  function buildTable() {
+    var i;
+    for (i = 1; i <= 18; i++) {
+      var g = document.createElement('div');
+      g.className = 'gn';
+      g.textContent = i;
+      gnums.appendChild(g);
+    }
+
+    function placeholder(x, y, label, key) {
+      var d = document.createElement('div');
+      d.className = 'el ph';
+      d.style.gridColumn = x;
+      d.style.gridRow = y;
+      d.style.background = rgba(CATS[key].c, 0.10);
+      d.style.borderColor = rgba(CATS[key].c, 0.4);
+      d.style.color = lighten(CATS[key].c, 0.2);
+      d.textContent = label;
+      grid.appendChild(d);
+    }
+    placeholder(3, 6, '57–71', 'lanth');
+    placeholder(3, 7, '89–103', 'actin');
+
+    ELS.forEach(function (e) {
+      var c = catOf(e);
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'el';
+      b.dataset.n = e.n;
+      b.style.gridColumn = e.x;
+      b.style.gridRow = e.y;
+      b.style.background = rgba(c.c, 0.21);
+      b.style.borderColor = rgba(c.c, 0.5);
+      b.setAttribute('aria-label', e.ar + ' — ' + e.en + ' — ' + e.n);
+      b.innerHTML = '<span class="sym">' + e.sym + '</span><span class="num">' + e.n + '</span>';
+      grid.appendChild(b);
+    });
+
+    grid.addEventListener('click', function (ev) {
+      var cell = ev.target.closest('.el');
+      if (!cell || !cell.dataset.n) return;
+      pendingCell = cell;
+      go('#/table/' + cell.dataset.n);
+    });
+  }
+
+  function sizeGrid() {
+    var w = grid.parentNode.clientWidth;
+    var cs = getComputedStyle(grid);
+    var gap = parseFloat(cs.columnGap || cs.gap) || 1;
+    var cell = Math.floor(((w - gap * 17) / 18) * 100) / 100;
+    grid.style.setProperty('--cell', cell + 'px');
+    grid.style.setProperty('--gap', gap + 'px');
+    gnums.style.setProperty('--cell', cell + 'px');
+    gnums.style.setProperty('--gap', gap + 'px');
+  }
+
+  /* ---------------- chips + legend ---------------- */
+  var activeCat = null;
+
+  function buildChips() {
+    var wrap = $('#chips');
+    var all = document.createElement('button');
+    all.type = 'button';
+    all.className = 'chip on';
+    all.dataset.cat = '';
+    all.textContent = 'الكل';
+    wrap.appendChild(all);
+    CAT_ORDER.forEach(function (k) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip';
+      b.dataset.cat = k;
+      b.textContent = CATS[k].ar;
+      wrap.appendChild(b);
+    });
+    wrap.addEventListener('click', function (ev) {
+      var c = ev.target.closest('.chip');
+      if (!c) return;
+      activeCat = c.dataset.cat || null;
+      Array.prototype.forEach.call(wrap.children, function (x) { x.classList.toggle('on', x === c); });
+      filterTable();
+    });
+
+    var lg = $('#legend');
+    CAT_ORDER.forEach(function (k) {
+      var d = document.createElement('div');
+      d.className = 'lg';
+      d.dataset.cat = k;
+      d.innerHTML = '<i style="background:' + CATS[k].c + '"></i><span>' + CATS[k].ar + '</span>';
+      lg.appendChild(d);
+    });
+  }
+
+  /* ---------------- search / filter ---------------- */
+  var q = $('#q');
+
+  function norm(s) {
+    return (s || '').toLowerCase()
+      .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+      .replace(/[\u064B-\u0652\u0640]/g, '').trim();
+  }
+
+  function filterTable() {
+    var term = norm(q.value);
+    $('#q').parentNode.classList.toggle('has', !!q.value);
+    var hits = 0;
+    Array.prototype.forEach.call(grid.querySelectorAll('.el'), function (cell) {
+      if (!cell.dataset.n) return;
+      var e = byN[cell.dataset.n];
+      var ok = true;
+      if (activeCat) ok = e.cat === activeCat;
+      if (ok && term) {
+        ok = norm(e.ar).indexOf(term) > -1 ||
+          norm(e.en).indexOf(term) > -1 ||
+          norm(e.sym).indexOf(term) > -1 ||
+          String(e.n) === term;
+      }
+      cell.classList.toggle('dim', !ok);
+      if (ok) hits++;
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.lg'), function (l) {
+      l.classList.toggle('off', !!activeCat && l.dataset.cat !== activeCat);
+    });
+    $('#tblFoot').textContent = term
+      ? (hits ? hits + ' عنصر مطابق' : 'مفيش عنصر بالاسم ده')
+      : 'دوس على أى عنصر يفتح الكارت';
+  }
+
+  /* ---------------- sheet ---------------- */
+  var sheetWrap = $('#sheetWrap');
+  var sheet = $('#sheet');
+  var sheetInner = $('#sheetInner');
+  var scrim = $('#scrim');
+  var sheetOpen = false;
+  var currentN = null;
+  var lastSrc = null;
+  var pendingCell = null;
+
+  var ICONS = {
+    diamond: '<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 9-7 9-7-9z"/></svg>',
+    spark: '<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M3 12h18M6 6l12 12M18 6L6 18"/></svg>',
+    drop: '<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>'
+  };
+  var ICON_KEYS = ['diamond', 'spark', 'drop'];
+
+  function miniOrbit(e) {
+    var shells = e.shells || [];
+    var col = catOf(e).c;
+    var S = 84, c = 42;
+    var rMin = 13, rMax = 37;
+    var radii = shells.map(function (_, i) {
+      return shells.length === 1 ? 24 : rMin + (rMax - rMin) * i / (shells.length - 1);
+    });
+    var out = '<svg class="mini" width="78" height="78" viewBox="0 0 84 84">';
+    radii.forEach(function (r) { out += '<circle cx="42" cy="42" r="' + r.toFixed(1) + '" fill="none" stroke="rgba(255,255,255,.11)" stroke-width="1"/>'; });
+    shells.forEach(function (count, i) {
+      var r = radii[i];
+      for (var j = 0; j < count; j++) {
+        var a = (-90 + 360 * j / count) * Math.PI / 180;
+        var x = (42 + r * Math.cos(a)).toFixed(1);
+        var y = (42 + r * Math.sin(a)).toFixed(1);
+        out += '<circle cx="' + x + '" cy="' + y + '" r="3.4" fill="' + rgba(col, 0.16) + '"/>';
+        out += '<circle cx="' + x + '" cy="' + y + '" r="2.1" fill="' + lighten(col, 0.35) + '"/>';
+      }
+    });
+    out += '<circle cx="42" cy="42" r="4.8" fill="' + rgba(col, 0.16) + '" stroke="' + rgba(col, 0.85) + '" stroke-width="1"/>';
+    out += '<text x="42" y="43.9" text-anchor="middle" font-family="Noto Sans" font-size="4.6" font-weight="700" fill="' + lighten(col, 0.5) + '">' + e.n + '</text>';
+    out += '</svg>';
+    return out;
+  }
+
+  function renderSheet(e) {
+    var c = catOf(e);
+    var col = c.c;
+    var light = lighten(col, 0.35);
+    var where = (e.where || []).slice(0, 3).map(function (w, i) {
+      return '<div class="whereRow"><span class="ic">' + ICONS[ICON_KEYS[i % 3]] + '</span><span class="tx">' + w + '</span></div>';
+    }).join('');
+
+    var html = '';
+    html += '<div class="chead">';
+    html += '<div class="badge" style="background:' + rgba(col, 0.16) + ';border:1px solid ' + rgba(col, 0.55) + ';color:' + light + '">' + e.sym + '</div>';
+    html += '<div class="names"><div class="arName">' + e.ar + '</div><div class="enName">' + e.en + '</div></div>';
+    html += '<button class="closeBtn" type="button" data-close aria-label="قفل">✕</button>';
+    html += '</div>';
+
+    html += '<div class="pills">';
+    html += '<div class="pill" style="background:' + rgba(col, 0.13) + ';border:1px solid ' + rgba(col, 0.34) + ';color:' + light + '"><i style="background:' + col + '"></i>' + c.ar + '</div>';
+    html += '<div class="pill gh">الدورة ' + (e.period != null ? e.period : '—') + '</div>';
+    html += '<div class="pill gh">المجموعة ' + (e.group != null ? e.group : '—') + '</div>';
+    html += '</div>';
+
+    html += '<div class="stats">';
+    html += '<div class="stat"><span class="k">العدد الذرى</span><span class="v">' + e.n + '</span></div>';
+    html += '<div class="stat"><span class="k">الكتلة الذرية</span><span class="v ltr">' + massTxt(e) + '</span></div>';
+    html += '<div class="stat"><span class="k">التوزيع الإلكترونى</span><span class="v ltr">' + econfTxt(e) + '</span></div>';
+    html += '<div class="stat"><span class="k">الحالة عند 25°م</span><span class="v">' + (e.phase || '—') + '</span></div>';
+    html += '<div class="stat"><span class="k">الكثافة</span><span class="v ltr">' + densityTxt(e) + '</span></div>';
+    html += '<div class="stat"><span class="k">درجة الانصهار</span><span class="v ltr">' + meltTxt(e) + '</span></div>';
+    html += '</div>';
+
+    html += '<button class="orb tapme" type="button" id="orbBtn" aria-label="توزيع الإلكترونات">';
+    html += '<div class="orbTxt"><div class="k">توزيع المدارات</div><div class="v">' + shellsTxt(e) + '</div>';
+    html += '<div class="s"><b>دوس</b> تشوف الإلكترونات بتتملى واحدة واحدة</div></div>';
+    html += miniOrbit(e);
+    html += '<span class="orbGo"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></span>';
+    html += '</button>';
+
+    if (where) {
+      html += '<div class="block where"><div class="k"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>فين بنلاقيه في حياتنا</div>' + where + '</div>';
+    }
+    if (e.fact) {
+      html += '<div class="block fact"><div class="k">معلومة غريبة</div><div class="v">' + e.fact + '</div>';
+      if (e.factSrc) html += '<div class="src">المصدر: <a href="' + e.factSrc + '" target="_blank" rel="noopener">' + (e.uncertain ? 'معلومات متوقعة، مش مؤكدة' : 'ويكيبيديا') + '</a></div>';
+      html += '</div>';
+    }
+    html += '<div class="hint"><s></s>اسحب من فوق لتحت عشان تقفل الكارت<s></s></div>';
+
+    sheetInner.innerHTML = html;
+    sheetInner.scrollTop = 0;
+    sheetInner.querySelector('[data-close]').addEventListener('click', function () { closeSheetRoute(); });
+    var orb = $('#orbBtn');
+    if (orb) orb.addEventListener('click', function () { go('#/table/' + e.n + '/e'); });
+  }
+
+  function openSheet(e, cell) {
+    if (sheetOpen && currentN === e.n) return;
+    var wasOpen = sheetOpen;
+    renderSheet(e);
+    currentN = e.n;
+    sheetWrap.hidden = false;
+
+    if (!wasOpen) {
+      var panel = sheet;
+      panel.style.transition = 'none';
+      panel.style.transform = 'none';
+      panel.style.opacity = '1';
+      panel.classList.remove('open');
+
+      var tr = panel.getBoundingClientRect();
+      var sr = cell ? cell.getBoundingClientRect() : { left: tr.width / 2, top: tr.height - 40, width: 24, height: 24 };
+      lastSrc = sr;
+      var sx = Math.max(0.02, sr.width / tr.width);
+      var sy = Math.max(0.02, sr.height / tr.height);
+      var dx = (sr.left + sr.width / 2) - (tr.left + tr.width / 2);
+      var dy = (sr.top + sr.height / 2) - (tr.top + tr.height / 2);
+      panel.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + sx + ',' + sy + ')';
+      panel.style.opacity = '0.35';
+      panel.style.borderRadius = '10px';
+
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          panel.style.transition = 'transform .44s cubic-bezier(.22,.85,.2,1), opacity .3s ease, border-radius .44s ease';
+          panel.style.transform = 'translate(0,0) scale(1,1)';
+          panel.style.opacity = '1';
+          panel.style.borderRadius = 'calc(24 * var(--p))';
+          panel.classList.add('open');
+          scrim.classList.add('on');
+        });
+      });
+    } else {
+      panel.classList.add('open');
+      scrim.classList.add('on');
+      sheet.style.transform = 'none';
+      sheet.style.opacity = '1';
+    }
+    sheetOpen = true;
+    if (cell) cell.classList.add('sel');
+  }
+
+  function closeSheetRoute() {
+    if (parseHash().n) { go('#/table'); } else { closeSheet(false); }
+  }
+
+  function closeSheet(immediate) {
+    if (!sheetOpen) { sheetWrap.hidden = true; return; }
+    sheetOpen = false;
+    var cell = currentN ? grid.querySelector('.el[data-n="' + currentN + '"]') : null;
+    if (cell) cell.classList.remove('sel');
+    scrim.classList.remove('on');
+    sheet.classList.remove('open');
+
+    if (immediate) {
+      sheetWrap.hidden = true;
+      sheet.style.transition = 'none';
+      sheet.style.transform = 'none';
+      currentN = null;
+      return;
+    }
+
+    var tr = sheet.getBoundingClientRect();
+    var sr = lastSrc || { left: tr.width / 2, top: tr.height, width: 20, height: 20 };
+    var sx = Math.max(0.02, sr.width / tr.width);
+    var sy = Math.max(0.02, sr.height / tr.height);
+    var dx = (sr.left + sr.width / 2) - (tr.left + tr.width / 2);
+    var dy = (sr.top + sr.height / 2) - (tr.top + tr.height / 2);
+    sheet.style.transition = 'transform .34s cubic-bezier(.4,0,.8,.4), opacity .28s ease, border-radius .34s ease';
+    sheet.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + sx + ',' + sy + ')';
+    sheet.style.opacity = '0';
+    sheet.style.borderRadius = '10px';
+    setTimeout(function () {
+      if (sheetOpen) return;
+      sheetWrap.hidden = true;
+      sheet.style.transition = 'none';
+      sheet.style.transform = 'none';
+      sheet.style.opacity = '1';
+      currentN = null;
+    }, 340);
+  }
+
+  /* drag the card down to close */
+  (function dragToClose() {
+    var grab = $('#grab');
+    var startY = 0, dy = 0, dragging = false;
+    grab.addEventListener('pointerdown', function (ev) {
+      dragging = true; startY = ev.clientY; dy = 0;
+      sheet.style.transition = 'none';
+      grab.setPointerCapture(ev.pointerId);
+    });
+    grab.addEventListener('pointermove', function (ev) {
+      if (!dragging) return;
+      dy = Math.max(0, ev.clientY - startY);
+      sheet.style.transform = 'translateY(' + dy + 'px)';
+    });
+    function end() {
+      if (!dragging) return;
+      dragging = false;
+      if (dy > 70) { closeSheetRoute(); }
+      else {
+        sheet.style.transition = 'transform .26s cubic-bezier(.22,.85,.2,1)';
+        sheet.style.transform = 'none';
+      }
+    }
+    grab.addEventListener('pointerup', end);
+    grab.addEventListener('pointercancel', end);
+  })();
+
+  /* ---------------- electron overlay ---------------- */
+  var elecTimers = [];
+  var elecN = null;
+
+  function clearElecTimers() { elecTimers.forEach(clearTimeout); elecTimers = []; }
+
+  function buildAtom(e) {
+    var svg = $('#atomSvg');
+    svg.innerHTML = '';
+    var shells = e.shells || [];
+    var col = catOf(e).c;
+    var NS = 'http://www.w3.org/2000/svg';
+    var Rmin = 66, Rmax = 186, C = 200;
+    var radii = shells.map(function (_, i) {
+      return shells.length === 1 ? 118 : Rmin + (Rmax - Rmin) * i / (shells.length - 1);
+    });
+    var er = shells.length <= 3 ? 7 : shells.length <= 5 ? 5.4 : 4.3;
+    var nr = Math.max(16, Math.min(30, radii[0] * 0.44));
+
+    var rings = [], dots = [];
+    radii.forEach(function (r) {
+      var c = document.createElementNS(NS, 'circle');
+      c.setAttribute('cx', C); c.setAttribute('cy', C); c.setAttribute('r', r);
+      c.setAttribute('class', 'ring');
+      svg.appendChild(c);
+      rings.push(c);
+    });
+
+    shells.forEach(function (count, i) {
+      var r = radii[i];
+      for (var j = 0; j < count; j++) {
+        var a = (-90 + 360 * j / count) * Math.PI / 180;
+        var d = document.createElementNS(NS, 'circle');
+        d.setAttribute('cx', (C + r * Math.cos(a)).toFixed(2));
+        d.setAttribute('cy', (C + r * Math.sin(a)).toFixed(2));
+        d.setAttribute('r', er);
+        d.setAttribute('fill', lighten(col, 0.3));
+        d.setAttribute('class', 'edot');
+        svg.appendChild(d);
+        dots.push({ i: i, el: d });
+      }
+    });
+
+    var nuc = document.createElementNS(NS, 'g');
+    nuc.setAttribute('class', 'nucleus');
+    var nc = document.createElementNS(NS, 'circle');
+    nc.setAttribute('cx', C); nc.setAttribute('cy', C); nc.setAttribute('r', nr);
+    nc.setAttribute('fill', rgba(col, 0.18));
+    nc.setAttribute('stroke', rgba(col, 0.85));
+    nc.setAttribute('stroke-width', '1.6');
+    nuc.appendChild(nc);
+    var tx = document.createElementNS(NS, 'text');
+    tx.setAttribute('x', C); tx.setAttribute('y', C + nr * 0.36);
+    tx.setAttribute('text-anchor', 'middle');
+    tx.setAttribute('font-family', 'Noto Sans');
+    tx.setAttribute('font-size', Math.round(nr * 0.85));
+    tx.setAttribute('font-weight', '700');
+    tx.setAttribute('fill', lighten(col, 0.55));
+    tx.textContent = e.sym;
+    nuc.appendChild(tx);
+    svg.appendChild(nuc);
+
+    return { rings: rings, dots: dots, shells: shells, col: col };
+  }
+
+  function buildShellChips(e) {
+    var wrap = $('#shellChips');
+    wrap.innerHTML = '';
+    (e.shells || []).forEach(function (count, i) {
+      var d = document.createElement('div');
+      d.className = 'sh';
+      d.innerHTML = '<span class="l">' + SHELL_NAMES[i] + '</span><span class="n">' + count + '</span>';
+      wrap.appendChild(d);
+    });
+    return Array.prototype.slice.call(wrap.children);
+  }
+
+  function playElectrons(e) {
+    clearElecTimers();
+    var built = buildAtom(e);
+    var chips = buildShellChips(e);
+    var total = (e.shells || []).reduce(function (a, b) { return a + b; }, 0);
+    var per = Math.max(16, Math.min(105, Math.round(900 / Math.max(1, total))));
+    var t = 240;
+
+    built.shells.forEach(function (count, i) {
+      (function (i, count) {
+        elecTimers.push(setTimeout(function () {
+          built.rings[i].classList.add('on');
+          chips[i].classList.add('active');
+        }, t));
+        for (var j = 0; j < count; j++) {
+          (function (j) {
+            t += per;
+            var dot = built.dots.filter(function (d) { return d.i === i; })[j];
+            elecTimers.push(setTimeout(function () { dot.el.classList.add('electron'); }, t));
+          })(j);
+        }
+        elecTimers.push(setTimeout(function () {
+          chips[i].classList.remove('active');
+          chips[i].classList.add('done');
+          built.rings[i].classList.remove('on');
+        }, t + 170));
+        t += 230;
+      })(i, count);
+    });
+  }
+
+  function openElectrons(e) {
+    elecN = e.n;
+    $('#elecTitle').textContent = 'توزيع إلكترونات ' + e.ar;
+    var total = (e.shells || []).reduce(function (a, b) { return a + b; }, 0);
+    var levels = (e.shells || []).length;
+    $('#elecSub').textContent = total + ' إلكترون في ' + levels + ' مستويات طاقة';
+    screens.elec.classList.add('active');
+    playElectrons(e);
+  }
+
+  function closeElectrons(immediate) {
+    screens.elec.classList.remove('active');
+    if (immediate) { clearElecTimers(); }
+    elecN = null;
+  }
+
+  $('#elecClose').addEventListener('click', function (ev) {
+    ev.stopPropagation();
+    var n = parseHash().n;
+    go(n ? '#/table/' + n : '#/table');
+  });
+  screens.elec.addEventListener('click', function (ev) {
+    if (ev.target.closest('#elecClose')) return;
+    if (elecN && byN[elecN]) playElectrons(byN[elecN]);
+  });
+
+  /* ---------------- wiring ---------------- */
+  $('#startBtn').addEventListener('click', function () { go('#/home'); });
+  $('#backHome').addEventListener('click', function () { go('#/home'); });
+  $('#cards').addEventListener('click', function (ev) {
+    var card = ev.target.closest('.card');
+    if (!card) return;
+    if (card.dataset.go === 'table') { go('#/table'); return; }
+    toast('لسه مش جاهز — قريبًا');
+  });
+  q.addEventListener('input', filterTable);
+  $('#clearQ').addEventListener('click', function () { q.value = ''; filterTable(); q.focus(); });
+  scrim.addEventListener('click', closeSheetRoute);
+  window.addEventListener('hashchange', route);
+  window.addEventListener('resize', sizeGrid);
+  window.addEventListener('orientationchange', function () { setTimeout(sizeGrid, 120); });
+
+  /* ---------------- عنصر اليوم ---------------- */
+  function renderDaily() {
+    var el = $('#dailyCard');
+    if (!el || !ELS.length) return;
+    var day = Math.floor(Date.now() / 86400000);
+    var e = ELS[day % ELS.length];
+    var c = catOf(e);
+    var use = (e.where && e.where[0]) || e.fact || '';
+    el.innerHTML =
+      '<span class="dBadge" style="background:' + rgba(c.c, 0.16) + ';border:1px solid ' + rgba(c.c, 0.55) + ';color:' + lighten(c.c, 0.35) + '">' + e.sym + '</span>' +
+      '<span class="dTxt"><span class="dK">عنصر اليوم</span>' +
+      '<span class="dName">' + e.ar + ' · ' + e.en + '</span>' +
+      '<span class="dUse">' + use + '</span></span>' +
+      '<span class="cardArrow">‹</span>';
+    el.onclick = function () { go('#/table/' + e.n); };
+  }
+
+  /* ---------------- init ---------------- */
+  buildTable();
+  buildChips();
+  renderDaily();
+  sizeGrid();
+  if (!location.hash) history.replaceState(null, '', '#/welcome');
+  route();
+  document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+})();
