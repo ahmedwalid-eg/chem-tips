@@ -202,6 +202,114 @@
     return (bestN > 0 && !tie) ? best : -1;
   }
 
+  /* ---------------- اقتراحات حيّة وانت بتكتب ---------------- */
+  function splitInput(text) {
+    var parts = (text || '').split(/[+،,]|\s+و\s+/);
+    var cur = parts.length ? parts[parts.length - 1] : '';
+    return { cur: cur.trim(), done: parts.slice(0, -1).join(' + ').trim() };
+  }
+
+  /* مواد بتطابق اللي بيكتبه: الاسم العربي أو الصيغة، بالتدريج مع كل حرف */
+  function matSuggest(cur, limit) {
+    var q = keyOf(cur);
+    if (!q) return [];
+    var out = [];
+    Object.keys(SPECIES).forEach(function (f) {
+      var best = 0, names = [SPECIES[f].ar].concat(SPECIES[f].al || []);
+      if (keyOf(f).indexOf(q) === 0) best = 88;
+      names.forEach(function (n) {
+        var k = keyOf(n);
+        if (!k) return;
+        if (k === q) best = Math.max(best, 130);
+        else if (k.indexOf(q) === 0) best = Math.max(best, 100 - Math.min(25, k.length - q.length));
+        else if (k.indexOf(q) > 0) best = Math.max(best, 72);
+      });
+      if (best) out.push({ f: f, s: best });
+    });
+    out.sort(function (a, b) { return b.s - a.s || a.f.length - b.f.length; });
+    return out.slice(0, limit || 5).map(function (o) { return o.f; });
+  }
+
+  /* تفاعلات من البنك فيها اللي كتبه — عشان نكمّل باقي المتفاعلات */
+  function reactionSugs(text, limit) {
+    var rd = readReactants(text), f = rd.formulas || [], out = [], seenSet = {};
+    if (!f.length) return [];
+    BANK.forEach(function (e, idx) {
+      if (e.r.length < f.length) return;
+      for (var i = 0; i < f.length; i++) { if (e.r.indexOf(f[i]) < 0) return; }
+      var k = e.r.slice().sort().join('|');
+      if (seenSet[k] !== undefined) { seenSet[k]++; return; }
+      seenSet[k] = 1;
+      out.push({ i: idx, extra: e.r.length - f.length });
+    });
+    out.forEach(function (o) {
+      var e = BANK[o.i];
+      o.variants = seenSet[e.r.slice().sort().join('|')] || 1;
+    });
+    out.sort(function (a, b) { return a.extra - b.extra || a.i - b.i; });
+    return out.slice(0, limit || 4).map(function (o) { return { i: o.i, typed: f, variants: o.variants || 1 }; });
+  }
+
+  function liveHtml() {
+    var txt = (state.input || '').trim();
+    if (!txt) return '';
+    var sp = splitInput(txt);
+    var curKey = keyOf(sp.cur);
+    var mats = (sp.cur ? matSuggest(sp.cur, 8) : []).filter(function (f) {
+      if (!curKey) return true;
+      if (keyOf(f) === curKey) return false;
+      var names = [SPECIES[f].ar].concat(SPECIES[f].al || []);
+      return !names.some(function (n) { return keyOf(n) === curKey; });
+    }).slice(0, 4);
+    /* لو الكلمة خلصت وبقت مادة معروفة، المواد بتختفى والتفاعلات هى اللى تظهر */
+    var curRd = readReactants(sp.cur);
+    if (sp.cur && curRd.formulas.length === 1 && !curRd.unknown.length) mats = [];
+    var reacts = reactionSugs(txt, 4);
+    if (!mats.length && !reacts.length) return '';
+    var h = '';
+    if (mats.length) {
+      h += '<div class="lvGroup"><div class="lvHead">مواد — دوس عليها تكمّل بيها</div>' +
+        mats.map(function (f) {
+          return '<button class="lvRow" type="button" data-mat="' + f + '">' +
+            '<span class="lvN">' + (arOf(f) || f) + '</span>' +
+            '<span class="lvF">' + fmt(f) + '</span></button>';
+        }).join('') + '</div>';
+    }
+    if (reacts.length) {
+      h += '<div class="lvGroup"><div class="lvHead">تفاعلات فيها اللي كتبته</div>' +
+        reacts.map(function (o) {
+          var e = BANK[o.i];
+          var mine = e.r.filter(function (f) { return o.typed.indexOf(f) >= 0; });
+          var rest = e.r.filter(function (f) { return o.typed.indexOf(f) < 0; });
+          var sub = o.variants > 1
+            ? 'أكتر من ناتج حسب الشرط — دوس تختار'
+            : '← ' + namesOf(e.p) + ' · ' + e.type + (e.cond ? ' · ' + e.cond : '');
+          return '<button class="pickBtn" type="button" data-pick="' + o.i + '"' + (o.variants > 1 ? ' data-cond="1"' : '') + '>' +
+            '<span class="pickEq">' + namesPlus(mine) + (rest.length ? ' + ' + namesPlus(rest) : '') + '</span>' +
+            '<span class="pickType">' + sub + '</span>' +
+            '</button>';
+        }).join('') + '</div>';
+    }
+    return h;
+  }
+
+  function addMaterial(f) {
+    var sp = splitInput(state.input || '');
+    var name = arOf(f) || f;
+    state.input = (sp.done ? sp.done + ' + ' : '') + name + ' + ';
+    state.err = '';
+    state.picks = [];
+    state.sugg = [];
+    var el = document.getElementById('askInput');
+    if (el) el.value = state.input;
+    var box = document.getElementById('liveBox');
+    if (box) box.innerHTML = liveHtml();
+    if (el) {
+      el.focus();
+      try { el.setSelectionRange(state.input.length, state.input.length); } catch (e) {}
+    }
+  }
+
   /* أقرب معادلات في البنك لما مفيش تطابق: اللى بتشارك أكتر مواد من اللى كتبها */
   function closestPicks(formulas) {
     var want = {}, out = [];
@@ -234,6 +342,9 @@
 
   function namesOf(list) {
     return list.map(function (f) { return arOf(f) || f; }).join(' و ');
+  }
+  function namesPlus(list) {
+    return list.map(function (f) { return arOf(f) || f; }).join(' + ');
   }
 
   /* ---------------- رسم الجزيء ---------------- */
@@ -601,6 +712,7 @@
             'placeholder="الميثان + الأكسجين" value="' + (state.input || '').replace(/"/g, '&quot;') + '">' +
           '<button class="askGo" type="submit">كوّن</button>' +
         '</form>' +
+        '<div id="liveBox">' + liveHtml() + '</div>' +
         stage +
         stateHtml +
         picks +
@@ -690,6 +802,16 @@
     var out = [], i;
     for (i = 0; i < EXAMPLES.length && out.length < 3; i++) out.push(EXAMPLES[i]);
     return out;
+  }
+
+  function openChooser(idx) {
+    if (!(idx >= 0 && idx < BANK.length)) return;
+    var cands = findCandidates(BANK[idx].r);
+    state.i = -1;
+    state.err = '';
+    state.pickLabel = 'نفس المتفاعلات بتدّي نواتج مختلفة حسب الشرط — اختار الحالة: ';
+    state.picks = condChoices(cands);
+    render();
   }
 
   function startEquation(idx) {
@@ -831,8 +953,14 @@
       bump(+el.getAttribute('data-bump'), +el.getAttribute('data-d'));
       return;
     }
+    el = ev.target.closest('[data-mat]');
+    if (el) { addMaterial(el.getAttribute('data-mat')); return; }
     el = ev.target.closest('[data-pick]');
-    if (el) { startEquation(+el.getAttribute('data-pick')); return; }
+    if (el) {
+      if (el.getAttribute('data-cond')) openChooser(+el.getAttribute('data-pick'));
+      else startEquation(+el.getAttribute('data-pick'));
+      return;
+    }
     el = ev.target.closest('[data-ex]');
     if (el) { state.input = el.getAttribute('data-ex'); submit(); return; }
     el = ev.target.closest('[data-act]');
@@ -840,7 +968,20 @@
   });
 
   root.addEventListener('input', function (ev) {
-    if (ev.target && ev.target.id === 'askInput') state.input = ev.target.value;
+    if (!ev.target || ev.target.id !== 'askInput') return;
+    state.input = ev.target.value;
+    if (state.i >= 0 || state.err || state.picks.length) {
+      state.i = -1; state.err = ''; state.picks = [];
+      render();
+      var el = document.getElementById('askInput');
+      if (el) {
+        el.focus();
+        try { el.setSelectionRange(el.value.length, el.value.length); } catch (e) {}
+      }
+      return;
+    }
+    var box = document.getElementById('liveBox');
+    if (box) box.innerHTML = liveHtml();
   });
 
   root.addEventListener('submit', function (ev) {

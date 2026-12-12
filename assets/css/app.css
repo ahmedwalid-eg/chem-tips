@@ -638,3 +638,19 @@ img{display:block;max-width:100%}
   background:rgba(255,255,255,.05);border:1px solid var(--line2);
   border-radius:calc(7 * var(--p));padding:calc(1.5 * var(--p)) calc(5 * var(--p));
 }
+
+/* اقتراحات حيّة وانت بتكتب */
+#liveBox{margin-top:calc(8 * var(--p))}
+.lvGroup{margin-top:calc(6 * var(--p))}
+.lvGroup:first-child{margin-top:0}
+.lvHead{font-size:calc(10.5 * var(--p));color:#7F93AC;margin-bottom:calc(4 * var(--p));text-align:right}
+.lvRow{
+  display:flex;align-items:center;gap:calc(8 * var(--p));width:100%;text-align:right;
+  padding:calc(7 * var(--p)) calc(10 * var(--p));border-radius:calc(10 * var(--p));
+  background:rgba(255,255,255,.045);border:1px solid var(--line2);color:#DCE7F3;
+  font:inherit;font-size:calc(12.5 * var(--p));cursor:pointer;margin-bottom:calc(4 * var(--p));
+}
+.lvRow .lvN{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lvRow .lvF{flex:none;color:#8FEBDC;font-size:calc(11 * var(--p));direction:ltr}
+.lvRow:active{transform:scale(.995);background:rgba(45,212,191,.15)}
+#liveBox .pickBtn{margin-bottom:calc(4 * var(--p))}
