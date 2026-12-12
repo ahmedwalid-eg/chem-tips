@@ -632,7 +632,7 @@ img{display:block;max-width:100%}
 
 /* شرط التفاعل فوق السهم */
 .mOpCol{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end;gap:calc(4 * var(--p));padding-bottom:calc(15 * var(--p));min-width:calc(30 * var(--p))}
-.mOpCol .arw{position:relative;display:block;width:100%;height:calc(16 * var(--p));color:#8FA6BF}
+.mOpCol .arw{position:relative;display:block;width:calc(100% + 7 * var(--p));margin-left:calc(-3.5 * var(--p));height:calc(16 * var(--p));color:#8FA6BF}
 .mOpCol .arw::before{content:'';position:absolute;top:50%;left:0;right:calc(6 * var(--p));height:calc(2.3 * var(--p));margin-top:calc(-1.15 * var(--p));background:currentColor;border-radius:calc(2 * var(--p))}
 .mOpCol .arw i{position:absolute;top:50%;right:calc(1 * var(--p));width:calc(8 * var(--p));height:calc(8 * var(--p));border-top:calc(2.3 * var(--p)) solid currentColor;border-right:calc(2.3 * var(--p)) solid currentColor;border-top-right-radius:calc(1.6 * var(--p));transform:translateY(-50%) rotate(45deg)}
 .mOpCol .mOp{color:#8FA6BF}
