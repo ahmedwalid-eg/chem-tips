@@ -751,3 +751,13 @@ img{display:block;max-width:100%}
   padding-top:calc(1 * var(--p))}
 .lgTxt{flex:1 1 auto;color:#C6D6E8;line-height:1.5;text-align:right}
 .cfLine{display:inline-block;direction:ltr;unicode-bidi:isolate;font-size:calc(9.8 * var(--p));color:#EAF2FC}
+
+/* إطار منوّر لأزرار هنت / امسح / السجل */
+.bbtn.ghost.glowBtn,.bbtn.ghost.hintBtn,.histBtn{
+  border:1px solid rgba(127,240,220,.45);
+  box-shadow:0 0 0 1px rgba(127,240,220,.14),0 0 calc(11 * var(--p)) rgba(45,212,191,.38);
+  color:#9BF2E4;
+}
+.bbtn.ghost.glowBtn:active,.bbtn.ghost.hintBtn:active,.histBtn:active{
+  box-shadow:0 0 0 1px rgba(127,240,220,.22),0 0 calc(15 * var(--p)) rgba(45,212,191,.55);
+}

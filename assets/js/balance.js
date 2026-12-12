@@ -1044,11 +1044,11 @@
       ? '<div class="hintNote">' + p.hintMsg + '</div>'
       : '';
     if (p.solved) {
-      acts = '<button class="bbtn ghost" type="button" data-act="reset">صفّر</button>' +
+      acts = '<button class="bbtn ghost glowBtn" type="button" data-act="reset">امسح</button>' +
         '<button class="bbtn primary" type="button" data-act="restart">معادلة تانية</button>';
     } else {
       var hc = hintCount(p);
-      acts = '<button class="bbtn ghost" type="button" data-act="reset">صفّر</button>' +
+      acts = '<button class="bbtn ghost glowBtn" type="button" data-act="reset">امسح</button>' +
         '<button class="bbtn ghost hintBtn" type="button" data-act="hint">' +
         (hc ? 'هنت ' + toAr(hc) + '/٣' : 'هنت') + '</button>' +
         '<button class="bbtn primary" type="button" data-act="check2">اتأكد</button>';
