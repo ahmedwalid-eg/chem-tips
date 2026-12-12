@@ -99,7 +99,7 @@
           +'<div class="asmEn">'+(nm?nm.en:'—')+'</div>'
           +'<div class="asmDesc">'+desc+'</div>'
         +'</div>'
-        +'<div class="asmMol">'+molSVG(f)+'</div></div>'
+        +'<div class="asmMol">'+(nm?'<i class="spk s1"></i><i class="spk s2"></i><i class="spk s3"></i><i class="spk s4"></i><i class="spk s5"></i><i class="spk s6"></i>':'')+molSVG(f)+'</div></div>'
         +'<div class="atomRows">'+rows+'</div>'
         +(nm ? '<div class="okBar"><span class="okIco">✓</span>تم تركيب جزيء '+nm.ar+' بنجاح!</div><div class="prog"><i style="width:'+Math.min(100,30+syms.length*18)+'%"></i></div>' : '');
     }

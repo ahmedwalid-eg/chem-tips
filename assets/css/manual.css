@@ -79,3 +79,22 @@
 .pickedRow{display:flex;flex-wrap:wrap;gap:calc(6 * var(--p));margin-top:calc(9 * var(--p))}
 .pickChip{font:600 calc(11.5 * var(--p))/1 'Cairo',sans-serif;background:rgba(91,141,239,.14);
   border:1px solid rgba(91,141,239,.32);color:#CFE0FF;border-radius:calc(9 * var(--p));padding:calc(6 * var(--p)) calc(9 * var(--p));direction:ltr}
+
+/* ---- حركة الجزئ والتأثيرات بعد التركيب الصح ---- */
+.asmMol{position:relative}
+.asmMol svg{animation:molFloat 3.6s ease-in-out infinite;transform-origin:50% 50%}
+@keyframes molFloat{0%,100%{transform:translateY(0) rotate(-5deg) scale(1)}50%{transform:translateY(calc(-3 * var(--p))) rotate(5deg) scale(1.045)}}
+.asmMol::before{content:'';position:absolute;inset:calc(6 * var(--p));border-radius:50%;
+  background:radial-gradient(circle,rgba(45,212,191,.32),rgba(91,141,239,.10) 55%,transparent 72%);
+  animation:molGlow 2.6s ease-in-out infinite;filter:blur(calc(2 * var(--p)))}
+@keyframes molGlow{0%,100%{opacity:.45;transform:scale(.9)}50%{opacity:.95;transform:scale(1.08)}}
+.spk{position:absolute;width:calc(4 * var(--p));height:calc(4 * var(--p));border-radius:50%;
+  background:radial-gradient(circle,#fff,rgba(45,212,191,.15) 60%,transparent 70%);opacity:0;
+  animation:spkTw 2.2s ease-in-out infinite}
+.spk.s1{top:6%;left:14%;animation-delay:.1s}
+.spk.s2{top:22%;right:8%;animation-delay:.55s;width:calc(3 * var(--p));height:calc(3 * var(--p))}
+.spk.s3{bottom:16%;left:4%;animation-delay:1.05s;width:calc(5 * var(--p));height:calc(5 * var(--p))}
+.spk.s4{bottom:8%;right:18%;animation-delay:.35s}
+.spk.s5{top:46%;right:0;animation-delay:1.4s;width:calc(3 * var(--p));height:calc(3 * var(--p))}
+.spk.s6{top:0;right:44%;animation-delay:.85s;width:calc(3 * var(--p));height:calc(3 * var(--p))}
+@keyframes spkTw{0%,100%{opacity:0;transform:scale(.4)}45%{opacity:1;transform:scale(1.25)}}
