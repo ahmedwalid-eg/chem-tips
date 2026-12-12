@@ -1,7 +1,8 @@
 /* =========================================================
    لعبة وزن المعادلات — كارت واحد بمرحلتين
-   ١) كوّن: يختار المتفاعلات فنطلّع النواتج
-   ٢) وازن: يظبّط المعاملات لحد ما الذرات تتساوى
+   ١) كوّن: يختار جزيئات المتفاعلات فنطلّع النواتج
+   ٢) وازن: يغيّر المعاملات فعدد الجزيئات على الناحيتين بيتغيّر
+   الجزيئات كلها SVG (كرات + روابط) — مفيش صور خارجية
    ========================================================= */
 (function () {
   'use strict';
@@ -17,6 +18,26 @@
     { type: 'احتراق', r: ['C3H8', 'O2'], p: ['CO2', 'H2O'], pick: ['O2', 'C3H8', 'CO', 'H2'] },
     { type: 'أكسدة واختزال', r: ['Fe2O3', 'CO'], p: ['Fe', 'CO2'], pick: ['Fe2O3', 'CO', 'O2', 'C'] }
   ];
+
+  var COLORS = {
+    H: '#E9F0FA', C: '#4E5A6B', N: '#5B8DEF', O: '#E5484D', S: '#FFC06B',
+    Cl: '#6FCF97', Na: '#A78BFA', K: '#FF9F6B', Zn: '#9AA7B8', Fe: '#C58B6B',
+    Ba: '#7FD1C8', Cu: '#D08A5A'
+  };
+
+  var NAMES = {
+    H2: 'الهيدروجين', O2: 'الأكسجين', N2: 'النيتروجين', C: 'الكربون',
+    H2O: 'الماء', NH3: 'الأمونيا', CH4: 'الميثان', CO: 'أول أكسيد الكربون',
+    CO2: 'ثانى أكسيد الكربون', C3H8: 'البروبان',
+    KClO3: 'كلورات البوتاسيوم', KCl: 'كلوريد البوتاسيوم',
+    Zn: 'الزنك', ZnCl2: 'كلوريد الزنك', Cu: 'النحاس', Fe: 'الحديد',
+    HCl: 'حمض الهيدروكلوريك', NaCl: 'كلوريد الصوديوم',
+    BaCl2: 'كلوريد الباريوم', BaSO4: 'كبريتات الباريوم',
+    Na2SO4: 'كبريتات الصوديوم', H2SO4: 'حمض الكبريتيك',
+    NaOH: 'هيدروكسيد الصوديوم', KOH: 'هيدروكسيد البوتاسيوم',
+    KNO3: 'نترات البوتاسيوم', Fe2O3: 'أكسيد الحديد الثلاثى'
+  };
+  var NONMETAL = { H: 1, C: 1, N: 1, O: 1, S: 1, Cl: 1, P: 1, F: 1, Br: 1, I: 1 };
 
   /* ---------------- أدوات ---------------- */
   function parse(f) {
@@ -44,8 +65,83 @@
   }
 
   function fmt(f) { return f.replace(/(\d+)/g, '<sub>$1</sub>'); }
-
+  function nm(f) { return NAMES[f] ? '<span class="an" dir="rtl">(' + NAMES[f] + ')</span>' : ''; }
   function gcd(a, b) { return b ? gcd(b, a % b) : a; }
+  function col(sym) { return COLORS[sym] || '#8DA0BA'; }
+
+  /* ---------------- رسم الجزيء ---------------- */
+  function atomsOf(f) {
+    var d = parse(f), keys = Object.keys(d), hub;
+    if (keys.length === 1) hub = keys[0];
+    else {
+      var singles = keys.filter(function (k) { return d[k] === 1 && k !== 'H'; });
+      var cand = singles.filter(function (k) { return NONMETAL[k]; });
+      hub = cand.length ? cand[cand.length - 1] : (singles.length ? singles[singles.length - 1] : keys[0]);
+    }
+    var list = [hub];
+    keys.forEach(function (k) {
+      var n = d[k] - (k === hub ? 1 : 0);
+      for (var i = 0; i < n; i++) list.push(k);
+    });
+    return list;
+  }
+
+  function layout(f) {
+    var list = atomsOf(f), n = list.length, pts = [], r;
+    if (n === 1) { r = 23; pts = [{ x: 50, y: 50 }]; }
+    else if (n === 2) { r = 20; pts = [{ x: 29, y: 50 }, { x: 71, y: 50 }]; }
+    else {
+      r = n <= 5 ? 15 : (n <= 8 ? 12 : 9.5);
+      var R = 50 - r - 3, k = n - 1, bent = (f === 'H2O' || f === 'SO2');
+      pts = [{ x: 50, y: 50 }];
+      for (var i = 0; i < k; i++) {
+        var ang;
+        if (k === 2) ang = bent ? [-142, -38][i] : [180, 0][i];
+        else if (k === 3) ang = [-90, 30, 150][i];
+        else if (k === 4) ang = [-90, 0, 90, 180][i];
+        else ang = -90 + 360 * i / k;
+        var rad = ang * Math.PI / 180;
+        pts.push({ x: 50 + R * Math.cos(rad), y: 50 + R * Math.sin(rad) });
+      }
+    }
+    return { list: list, pts: pts, r: r };
+  }
+
+  function sphere(p, r, color) {
+    return '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + r.toFixed(1) + '" fill="' + color + '"/>' +
+      '<circle cx="' + (p.x - r * 0.3).toFixed(1) + '" cy="' + (p.y - r * 0.36).toFixed(1) + '" r="' + (r * 0.4).toFixed(1) + '" fill="#FFFFFF" opacity=".26"/>';
+  }
+
+  function moleculeSVG(f) {
+    var g = layout(f);
+    var s = '<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true">';
+    var bonds = [];
+    if (g.pts.length === 2) bonds.push([g.pts[0], g.pts[1]]);
+    else for (var i = 1; i < g.pts.length; i++) bonds.push([g.pts[0], g.pts[i]]);
+    bonds.forEach(function (b) {
+      s += '<line x1="' + b[0].x.toFixed(1) + '" y1="' + b[0].y.toFixed(1) + '" x2="' + b[1].x.toFixed(1) +
+        '" y2="' + b[1].y.toFixed(1) + '" stroke="#5F7186" stroke-width="' + (g.r * 0.34).toFixed(1) +
+        '" stroke-linecap="round" opacity=".9"/>';
+    });
+    for (var j = g.pts.length - 1; j >= 1; j--) s += sphere(g.pts[j], g.r, col(g.list[j]));
+    s += sphere(g.pts[0], g.r, col(g.list[0]));
+    return s + '</svg>';
+  }
+
+  var SIZES = [54, 40, 33, 29, 25];
+  function sizeFor(count) { return SIZES[Math.min(count, 5) - 1] || 22; }
+
+  function copies(f, count, anim) {
+    var sz = sizeFor(count), one = '';
+    var inner = moleculeSVG(f);
+    for (var i = 0; i < count; i++) {
+      one += '<span class="mOne" style="width:' + sz + 'px;height:' + sz + 'px">' + inner + '</span>';
+    }
+    return '<span class="mGrp' + (count > 2 ? '' : ' one') + '">' + one + '</span>';
+  }
+
+  var ARROW = '<svg width="15" height="11" viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8h18"/><path d="M14 2l6 6-6 6"/></svg>';
+  var PLUS = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg>';
 
   var root = document.getElementById('balStage');
   if (!root) return;
@@ -56,7 +152,7 @@
   var state = {
     i: 0,
     stage: 1,
-    prog: EQUATIONS.map(function () { return { sel: [], revealed: false, coef: null, solved: false, msg: '', msgKind: '' }; })
+    prog: EQUATIONS.map(function () { return { sel: [], revealed: false, anim: false, coef: null, solved: false, msg: '', msgKind: '' }; })
   };
 
   function eq() { return EQUATIONS[state.i]; }
@@ -87,16 +183,7 @@
     return { order: order, L: L, R: R, ok: ok };
   }
 
-  /* ---------------- رسم ---------------- */
-  function spHtml(i, f, c) {
-    return '<span class="sp">' +
-      '<span class="coef">' +
-      '<button class="cb" type="button" data-bump="' + i + '" data-d="-1" aria-label="تقليل">−</button>' +
-      '<span class="cv">' + c[i] + '</span>' +
-      '<button class="cb" type="button" data-bump="' + i + '" data-d="1" aria-label="زيادة">+</button>' +
-      '</span><span class="fx">' + fmt(f) + '</span></span>';
-  }
-
+  /* ---------------- رسم الشاشة ---------------- */
   function renderSteps() {
     var p = pr();
     Array.prototype.forEach.call(stepsEl.querySelectorAll('.step'), function (b) {
@@ -111,23 +198,27 @@
     var e = eq();
     pagerEl.innerHTML =
       '<button class="pgBtn" type="button" data-nav="-1" aria-label="المعادلة السابقة"' + (state.i === 0 ? ' disabled' : '') + '>' +
-      '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>' +
-      '<span class="pgLbl">' + e.type + ' · ' + (state.i + 1) + ' / ' + EQUATIONS.length + '</span>' +
+      '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>' +
+      '<span class="pgLbl">' + e.type + ' <span class="cnt">' + (state.i + 1) + ' / ' + EQUATIONS.length + '</span></span>' +
       '<button class="pgBtn" type="button" data-nav="1" aria-label="المعادلة اللي بعدها"' + (state.i === EQUATIONS.length - 1 ? ' disabled' : '') + '>' +
-      '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>';
+      '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>';
   }
 
   function renderStage1() {
     var e = eq(), p = pr();
     var picks = e.pick.map(function (f) {
-      return '<button class="pc' + (p.sel.indexOf(f) > -1 ? ' on' : '') + '" type="button" data-pick="' + f + '">' + fmt(f) + '</button>';
+      return '<button class="pmol' + (p.sel.indexOf(f) > -1 ? ' on' : '') + '" type="button" data-pick="' + f + '">' +
+        '<span class="mOne" style="width:100%;height:auto;aspect-ratio:1">' + moleculeSVG(f) + '</span>' +
+        '<span class="fm">' + fmt(f) + '</span>' + nm(f) + '</button>';
     }).join('');
+
     var left = p.sel.length
-      ? p.sel.map(function (f) { return '<span class="fx">' + fmt(f) + '</span>'; }).join('<span class="op">+</span>')
-      : '<span class="qmark">؟</span>';
+      ? p.sel.map(function (f) { return '<span class="mBlock"><span class="mGrp one"><span class="mOne" style="width:' + sizeFor(1) + 'px;height:' + sizeFor(1) + 'px">' + moleculeSVG(f) + '</span></span><span class="mCap"><span class="mCapTop"><span class="fm">' + fmt(f) + '</span></span>' + nm(f) + '</span></span>'; }).join('<span class="mOp">' + PLUS + '</span>')
+      : '<span class="qSlot">؟</span>';
+
     var right = p.revealed
-      ? e.p.map(function (f) { return '<span class="fx in">' + fmt(f) + '</span>'; }).join('<span class="op">+</span>')
-      : '<span class="qmark">؟</span>';
+      ? e.p.map(function (f) { return '<span class="mBlock' + (p.anim ? ' in' : '') + '"><span class="mGrp one"><span class="mOne" style="width:' + sizeFor(1) + 'px;height:' + sizeFor(1) + 'px">' + moleculeSVG(f) + '</span></span><span class="mCap"><span class="mCapTop"><span class="fm">' + fmt(f) + '</span></span>' + nm(f) + '</span></span>'; }).join('<span class="mOp">' + PLUS + '</span>')
+      : '<span class="qSlot">؟</span>';
 
     var acts = p.revealed
       ? '<button class="bbtn ghost" type="button" data-act="clear">امسح</button>' +
@@ -137,30 +228,31 @@
 
     var stateHtml = p.msg
       ? '<div class="state ' + p.msgKind + '">' + p.msg + '</div>'
-      : '<div class="state idle">اختار المتفاعلات من القايمة فوق</div>';
+      : '<div class="state idle">دوس على جزيئات المتفاعلات اللي بتدخل التفاعل</div>';
 
     root.innerHTML =
       '<div class="panel">' +
         '<div class="pHead"><div class="pTitle">كوّن المعادلة</div><div class="pMeta">المرحلة ١</div></div>' +
-        '<div class="prompt">اختار المتفاعلات اللي بتدخل التفاعل، وبعدين دوس «طلّع النواتج» عشان تشوف النواتج.</div>' +
-        '<div class="pick">' + picks + '</div>' +
-        '<div class="eqBox">' + left + '<span class="op">→</span>' + right + '</div>' +
+        '<div class="prompt">اختار جزيئات المتفاعلات، وبعدين دوس «طلّع النواتج» عشان تشوف النواتج.</div>' +
+        '<div class="pickMols">' + picks + '</div>' +
+        '<div class="eqStage">' + left + '<span class="mOp">' + ARROW + '</span>' + right + '</div>' +
         stateHtml +
         '<div class="acts">' + acts + '</div>' +
       '</div>';
+    p.anim = false;
   }
 
   function renderStage2() {
     var e = eq(), p = pr(), c = coefs(), t = tally();
     var parts = [], idx = 0;
     e.r.forEach(function (f, i) {
-      if (i) parts.push('<span class="op">+</span>');
-      parts.push(spHtml(idx++, f, c));
+      if (i) parts.push('<span class="mOp">' + PLUS + '</span>');
+      parts.push(block(idx++, f, c, false));
     });
-    parts.push('<span class="op">→</span>');
+    parts.push('<span class="mOp">' + ARROW + '</span>');
     e.p.forEach(function (f, j) {
-      if (j) parts.push('<span class="op">+</span>');
-      parts.push(spHtml(idx++, f, c));
+      if (j) parts.push('<span class="mOp">' + PLUS + '</span>');
+      parts.push(block(idx++, f, c, false));
     });
 
     var rows = t.order.map(function (k) {
@@ -192,12 +284,23 @@
     root.innerHTML =
       '<div class="panel">' +
         '<div class="pHead"><div class="pTitle">وازن المعادلة</div><div class="pMeta">المرحلة ٢</div></div>' +
-        '<div class="prompt">ظبّط الرقم اللي قبل كل مادة بـ + و − لحد ما عدد ذرات كل عنصر يتساوى على الناحيتين.</div>' +
-        '<div class="eqEdit">' + parts.join('') + '</div>' +
+        '<div class="prompt">غيّر المعامل اللي قبل كل مادة بـ − و + لحد ما عدد ذرات كل عنصر يتساوى على الناحيتين.</div>' +
+        '<div class="eqStage">' + parts.join('') + '</div>' +
         '<div class="tally">' + rows + '</div>' +
         stateHtml +
         '<div class="acts">' + acts + '</div>' +
       '</div>';
+  }
+
+  function block(i, f, c, anim) {
+    return '<span class="mBlock' + (anim ? ' in' : '') + '">' +
+      copies(f, c[i]) +
+      '<span class="coef">' +
+      '<button class="cb" type="button" data-bump="' + i + '" data-d="-1" aria-label="تقليل">−</button>' +
+      '<button class="cb" type="button" data-bump="' + i + '" data-d="1" aria-label="زيادة">+</button>' +
+      '</span>' +
+      '<span class="mCap"><span class="mCapTop"><span class="cf">' + c[i] + '</span><span class="fm">' + fmt(f) + '</span></span>' + nm(f) + '</span>' +
+      '</span>';
   }
 
   function render() {
@@ -224,6 +327,7 @@
       p.msg = 'صح! المتفاعلات مظبوطة — نروح للوزن.';
       p.msgKind = 'ok';
       p.revealed = true;
+      p.anim = false;
       render();
       setTimeout(function () {
         state.stage = 2;
@@ -247,18 +351,22 @@
   function doAct(act) {
     var p = pr();
     if (act === 'clear') { p.sel = []; p.revealed = false; p.msg = ''; render(); return; }
-    if (act === 'reveal') { if (!p.sel.length) return; p.revealed = true; p.msg = ''; render(); return; }
+    if (act === 'reveal') { if (!p.sel.length) return; p.revealed = true; p.anim = true; p.msg = ''; render(); return; }
     if (act === 'check1') { check1(); return; }
     if (act === 'reset') { p.coef = null; p.solved = false; render(); return; }
     if (act === 'check2') {
-      var t = tally();
-      if (!t.ok) { p.msg = 'bad'; render(); return; }
+      if (!tally().ok) return;
       p.solved = true;
       render();
       return;
     }
     if (act === 'next') { go(1); return; }
-    if (act === 'restart') { state.i = 0; state.stage = 1; state.prog = EQUATIONS.map(function () { return { sel: [], revealed: false, coef: null, solved: false, msg: '', msgKind: '' }; }); render(); return; }
+    if (act === 'restart') {
+      state.i = 0; state.stage = 1;
+      state.prog = EQUATIONS.map(function () { return { sel: [], revealed: false, anim: false, coef: null, solved: false, msg: '', msgKind: '' }; });
+      render();
+      return;
+    }
   }
 
   function go(d) {
