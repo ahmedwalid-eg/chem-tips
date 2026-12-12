@@ -1,0 +1,31 @@
+{
+  "repo": "ahmedwalid-eg/chem-tips",
+  "updated": "2026-12-16",
+  "batches": [
+    {
+      "id": "b20261216",
+      "count": 194,
+      "bank_after": 967,
+      "method": "مولّدة بمحرك قواعد التفاعل (rules.js) + مراجعة كيميائية يدوية لكل سطر؛ كل معادلة متحقق وزنها آليًا بأقل معاملات صحيحة",
+      "sources": [
+        {
+          "what": "قواعد التفاعلات غير العضوية المدرسية (تعادل · إحلال · اتحاد · تفكك · ترسيب · احتراق)",
+          "where": "OpenStax Chemistry 2e — https://openstax.org/details/books/chemistry-2e"
+        },
+        {
+          "what": "أسماء المركبات والصيغ والكتل الجزيئية",
+          "where": "PubChem PUG-REST — https://pubchem.ncbi.nlm.nih.gov/docs/pug-rest"
+        },
+        {
+          "what": "جدول الذوبان وسلسلة النشاطية",
+          "where": "IUPAC/Chemistry LibreTexts — https://chem.libretexts.org/Bookshelves/Inorganic_Chemistry"
+        },
+        {
+          "what": "تحقق الوزن الآلى",
+          "where": "solver داخلى (rules.js) — نفس المعاملات لكل الـ773 معادلة القديمة"
+        }
+      ]
+    }
+  ],
+  "pending": "الدفعات القديمة (773 معادلة) لسه من غير سجل مرجعى — محتاجة إعادة توثيق"
+}
