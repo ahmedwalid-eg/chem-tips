@@ -344,7 +344,7 @@
         '<div class="pHead"><div class="pTitle">كوّن المعادلة</div><div class="pMeta">المرحلة ١</div></div>' +
         '<div class="prompt">اختار جزيئات المتفاعلات، وبعدين دوس «طلّع النواتج» عشان تشوف النواتج.</div>' +
         '<div class="pickMols">' + picks + '</div>' +
-        '<div class="eqStage">' + left + '<span class="mOp">' + ARROW + '</span>' + right + '</div>' +
+        '<div class="eqStage' + (p.sel.length ? '' : ' bare') + '">' + left + '<span class="mOp">' + ARROW + '</span>' + right + '</div>' +
         stateHtml +
         '<div class="acts">' + acts + '</div>' +
       '</div>';
