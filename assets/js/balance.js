@@ -11,6 +11,12 @@
   var SPECIES = window.CHEM_SPECIES || {};
   var EXAMPLES = window.CHEM_EXAMPLES || [];
   var RULES = window.CHEM_RULES || null;
+  /* كل مادة فى البنك لازم يكون ليها اسم — الأيونية بتتسمى تلقائيًا */
+  if (RULES) {
+    BANK.forEach(function (e) {
+      e.r.concat(e.p).forEach(function (f) { if (!SPECIES[f]) RULES.ensureSpecies(f); });
+    });
+  }
   var AUTO_EQ = {};   /* معادلات مولّدة بقواعد التفاعل — بنحفظها مرة واحدة فى البنك */
 
   /* لون CPK + نصف قطر نسبى (فان دير فالس) لكل عنصر */
