@@ -2,6 +2,17 @@
    كيمياء — app.css
    design tokens مأخوذة من تصميم الجدول الدورى المعتمد
    ========================================================= */
+/* خط عربي واجهي: Cairo (مستضاف محليًا) — للترحيب والزراير */
+@font-face{font-family:'Cairo';font-style:normal;font-weight:500;font-display:swap;
+  src:url('../fonts/cairo-500.woff2') format('woff2');
+  unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC;}
+@font-face{font-family:'Cairo';font-style:normal;font-weight:600;font-display:swap;
+  src:url('../fonts/cairo-600.woff2') format('woff2');
+  unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC;}
+@font-face{font-family:'Cairo';font-style:normal;font-weight:700;font-display:swap;
+  src:url('../fonts/cairo-700.woff2') format('woff2');
+  unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC;}
+
 *,*::before,*::after{box-sizing:border-box}
 :root{
   --p:calc(1rem / 16);            /* وحدة تصميم = 1px عند 440px عرض */
@@ -60,6 +71,14 @@ img{display:block;max-width:100%}
 }
 .mark.xl i{width:calc(56 * var(--p));height:calc(56 * var(--p));border-width:1.5px}
 .mark.xl b{width:calc(11 * var(--p));height:calc(11 * var(--p))}
+.brandMark{
+  width:calc(32 * var(--p));height:calc(32 * var(--p));border-radius:calc(10 * var(--p));
+  background:rgba(255,255,255,.055);border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden;
+}
+.brandMark img{height:calc(26 * var(--p));width:auto;display:block}
+.brandMark.flat{background:none;border:0;overflow:visible}
+.brandMark.flat img{height:calc(32 * var(--p));width:auto}
 @keyframes markFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(calc(-6 * var(--p)))}}
 
 /* ---------- welcome ---------- */
@@ -70,21 +89,28 @@ img{display:block;max-width:100%}
   background:radial-gradient(circle,rgba(91,141,239,.20) 0%,rgba(45,212,191,.09) 42%,transparent 68%);
   filter:blur(calc(6 * var(--p)));pointer-events:none;
 }
-.wRings{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.wRings span{
-  position:absolute;top:34%;left:50%;width:calc(240 * var(--p));height:calc(240 * var(--p));
-  margin:calc(-120 * var(--p)) 0 0 calc(-120 * var(--p));
-  border:1px solid rgba(255,255,255,.045);border-radius:50%;
-  animation:ringPulse 6s ease-out infinite;
-}
-.wRings span:nth-child(2){animation-delay:2s}
-.wRings span:nth-child(3){animation-delay:4s}
-@keyframes ringPulse{0%{transform:scale(.6);opacity:0}35%{opacity:.9}100%{transform:scale(1.5);opacity:0}}
-
-.wLogo{
-  width:calc(166 * var(--p));height:auto;display:block;
-  filter:drop-shadow(0 calc(16 * var(--p)) calc(34 * var(--p)) rgba(45,212,191,.16));
+/* الدايرة المتحركة: واحدة بس، متوسّطة على صندوق اللوجو نفسه وبتبدأ من مقاسه */
+.wLogoWrap{
+  position:relative;width:calc(166 * var(--p));
+  display:flex;align-items:center;justify-content:center;
   animation:markFloat 5.5s ease-in-out infinite;
+}
+.wRing{
+  position:absolute;top:50%;left:50%;
+  width:calc(169 * var(--p));height:calc(169 * var(--p));
+  margin:calc(-84.5 * var(--p)) 0 0 calc(-84.5 * var(--p));
+  border:1px solid rgba(255,255,255,.10);border-radius:50%;
+  pointer-events:none;
+  animation:ringPulse 5.5s ease-out infinite;
+}
+@keyframes ringPulse{
+  0%{transform:scale(.97);opacity:0}
+  16%{opacity:.85}
+  100%{transform:scale(1.4);opacity:0}
+}
+.wLogo{
+  width:100%;height:auto;display:block;
+  filter:drop-shadow(0 calc(16 * var(--p)) calc(34 * var(--p)) rgba(45,212,191,.16));
 }
 .wInner{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;
   padding:0 calc(24 * var(--p));text-align:center;width:100%}
@@ -96,17 +122,22 @@ img{display:block;max-width:100%}
   background:linear-gradient(180deg,#FFFFFF,#BFD3EA 78%);
   -webkit-background-clip:text;background-clip:text;color:transparent;
 }
-.wSub{font-size:calc(12.5 * var(--p));color:var(--muted);margin:calc(9 * var(--p)) 0 0;line-height:1.6}
+.wSub{
+  font-family:'Cairo','Noto Sans Arabic','Noto Sans',system-ui,sans-serif;
+  font-size:calc(13.5 * var(--p));font-weight:600;color:#9FB2C9;
+  margin:calc(11 * var(--p)) 0 0;line-height:1.75;letter-spacing:0;
+}
 .cta{
   margin-top:calc(34 * var(--p));height:calc(48 * var(--p));min-width:calc(190 * var(--p));
   border-radius:calc(16 * var(--p));padding:0 calc(26 * var(--p));
+  display:inline-flex;align-items:center;justify-content:center;
   background:linear-gradient(135deg,#5B8DEF,#2DD4BF);
-  color:#06121F;font-weight:700;font-size:calc(14.5 * var(--p));
+  color:#06121F;font-family:'Cairo','Noto Sans Arabic','Noto Sans',system-ui,sans-serif;
+  font-weight:700;font-size:calc(15 * var(--p));line-height:1;letter-spacing:0;
   box-shadow:0 calc(12 * var(--p)) calc(28 * var(--p)) rgba(45,212,191,.26), 0 1px 0 rgba(255,255,255,.35) inset;
   transition:transform .16s ease, box-shadow .2s ease;
 }
 .cta:active{transform:scale(.965);box-shadow:0 calc(6 * var(--p)) calc(16 * var(--p)) rgba(45,212,191,.22)}
-.wFoot{margin-top:calc(26 * var(--p));font-size:calc(10 * var(--p));color:var(--muted2);letter-spacing:.2px}
 
 /* ---------- home ---------- */
 .hdr{padding:calc(14 * var(--p)) calc(14 * var(--p)) 0}
@@ -133,12 +164,12 @@ img{display:block;max-width:100%}
   overflow-y:auto;-webkit-overflow-scrolling:touch;
 }
 .card{
-  display:flex;align-items:center;gap:calc(13 * var(--p));
-  padding:calc(13 * var(--p));border-radius:calc(20 * var(--p));
+  display:block;
+  padding:calc(16 * var(--p));border-radius:calc(20 * var(--p));
   background:linear-gradient(180deg,rgba(22,34,58,.96),rgba(11,19,34,.96));
   border:1px solid var(--line);text-align:right;position:relative;overflow:hidden;
   transition:transform .16s ease, border-color .2s ease, box-shadow .2s ease;
-  min-height:calc(84 * var(--p));
+  min-height:calc(100 * var(--p));
 }
 .card::after{
   content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
@@ -151,12 +182,13 @@ img{display:block;max-width:100%}
 .card.off{opacity:.62}
 .card.off:active{transform:scale(.985)}
 .thumb{
-  width:calc(58 * var(--p));height:calc(58 * var(--p));border-radius:calc(16 * var(--p));flex:none;
+  position:absolute;left:calc(15 * var(--p));bottom:calc(15 * var(--p));
+  width:calc(62 * var(--p));height:calc(62 * var(--p));border-radius:calc(17 * var(--p));flex:none;
   background:radial-gradient(circle at 50% 40%,rgba(91,141,239,.20),rgba(7,11,20,.9));
   border:1px solid rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center;overflow:hidden;
 }
 .thumb img{width:88%;height:88%;object-fit:contain}
-.cardTxt{flex:1;min-width:0;display:flex;flex-direction:column;gap:calc(5 * var(--p))}
+.cardTxt{display:flex;flex-direction:column;gap:calc(5 * var(--p));padding-left:calc(78 * var(--p))}
 .cardTop{display:flex;align-items:center;gap:calc(8 * var(--p))}
 .cardName{font-size:calc(14.5 * var(--p));font-weight:700;letter-spacing:-.2px}
 .cardDesc{font-size:calc(9.6 * var(--p));color:var(--muted);line-height:1.5}
@@ -165,8 +197,9 @@ img{display:block;max-width:100%}
   border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:#A7B8CE;flex:none;
 }
 .tag.on{background:rgba(45,212,191,.14);border-color:rgba(45,212,191,.4);color:#7FE7D6}
-.cardArrow{color:#7E92AB;font-size:calc(18 * var(--p));line-height:1;padding-left:calc(2 * var(--p))}
-.cardLock{width:calc(26 * var(--p));height:calc(26 * var(--p));border-radius:50%;flex:none;
+.cardArrow{position:absolute;top:calc(15 * var(--p));left:calc(15 * var(--p));color:#7E92AB;font-size:calc(18 * var(--p));line-height:1}
+.cardLock{position:absolute;top:calc(14 * var(--p));left:calc(14 * var(--p));
+  width:calc(26 * var(--p));height:calc(26 * var(--p));border-radius:50%;
   display:flex;align-items:center;justify-content:center;color:#8DA0BA;background:rgba(255,255,255,.05);border:1px solid var(--line2)}
 
 /* ---------- table screen ---------- */

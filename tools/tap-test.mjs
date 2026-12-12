@@ -115,8 +115,50 @@ try {
     brand.text === 'Chem Tips' && brand.dir === 'ltr' && brand.bidi === 'isolate' && /^Chem Tips/.test(brand.title) && brand.tag === 'مفاهيم الكيمياء بأبسط شكل', JSON.stringify(brand));
   const logo = await ev("(()=>{const i=document.querySelector('.wLogo');const r=i.getBoundingClientRect();return {loaded:i.complete&&i.naturalWidth>0,w:Math.round(r.width),h:Math.round(r.height),alt:i.getAttribute('alt')};})()");
   check('welcome shows the cut-out logo above the wordmark', logo.loaded && logo.w > 80 && logo.h > 80 && logo.alt === 'Chem Tips', JSON.stringify(logo));
+
+  const foot = await ev('(()=>{const f=document.querySelector(".wFoot");const w=document.querySelector("#s-welcome").innerText;return {el:!!f,text:/118/.test(w)};})()');
+  check('no «118 عنصر · تفاعلى» line under the CTA', !foot.el && !foot.text, JSON.stringify(foot));
+
+  const arFonts = await ev(`(()=>{
+    const sub=getComputedStyle(document.querySelector('.wSub'));
+    const cta=getComputedStyle(document.querySelector('#startBtn'));
+    const title=getComputedStyle(document.querySelector('.wTitle'));
+    return {
+      subFam:sub.fontFamily, subW:sub.fontWeight, subSize:sub.fontSize, subLh:sub.lineHeight,
+      ctaFam:cta.fontFamily, ctaW:cta.fontWeight, ctaSize:cta.fontSize,
+      titleFam:title.fontFamily,
+      cairo600:document.fonts.check('600 13px Cairo'),
+      cairo700:document.fonts.check('700 15px Cairo'),
+      loaded:[...document.fonts].filter(f=>/Cairo/.test(f.family)).map(f=>f.family+' '+f.weight+' '+f.status)
+    };})()`);
+  check('tagline + CTA use Cairo (loaded), wordmark stays Outfit',
+    /^Cairo/.test(arFonts.subFam) && /^Cairo/.test(arFonts.ctaFam) && /^Outfit/.test(arFonts.titleFam) &&
+    arFonts.cairo600 && arFonts.cairo700 && arFonts.subW === '600' && arFonts.ctaW === '700', JSON.stringify(arFonts));
+
+  const ring = await ev(`(()=>{
+    const rs=[...document.querySelectorAll('#s-welcome .wRing')];
+    if(rs.length!==1) return {count:rs.length};
+    const ring=rs[0].getBoundingClientRect(), lg=document.querySelector('.wLogo').getBoundingClientRect();
+    return {count:1,
+      dx:+(Math.abs((ring.left+ring.width/2)-(lg.left+lg.width/2))).toFixed(2),
+      dy:+(Math.abs((ring.top+ring.height/2)-(lg.top+lg.height/2))).toFixed(2),
+      ringD:Math.round(ring.width), logoW:Math.round(lg.width), logoH:Math.round(lg.height)};})()`);
+  check('one ring, centred on the logo box, starting at the logo size',
+    ring.count === 1 && ring.dx <= 2 && ring.dy <= 2 && ring.ringD >= Math.max(ring.logoW, ring.logoH) * 0.9, JSON.stringify(ring));
   const homeBrand = await ev('(()=>{const a=document.querySelector("#s-home .appName");return {t:a.textContent.trim(),dir:getComputedStyle(a).direction};})()');
   check('home header brand is Chem Tips', homeBrand.t === 'Chem Tips' && homeBrand.dir === 'ltr', JSON.stringify(homeBrand));
+  const homeMark = await ev(`(()=>{const i=document.querySelector('#s-home .brand img');if(!i)return {img:false};
+    const r=i.getBoundingClientRect();
+    return {img:true,src:i.getAttribute('src'),w:Math.round(r.width),h:Math.round(r.height),
+      loaded:i.complete&&i.naturalWidth>0,leftoverMark:!!document.querySelector('#s-home .brand .mark'),};})()`);
+  check('home header icon is the logo mark',
+    homeMark.img && /logo-mark(-tight)?\.png$/.test(homeMark.src) && homeMark.loaded && homeMark.w >= 18 && homeMark.h >= 18 && !homeMark.leftoverMark, JSON.stringify(homeMark));
+  const tblMark = await ev(`(()=>{const i=document.querySelector('#s-table .brand img');if(!i)return {img:false};
+    const r=i.getBoundingClientRect();
+    return {img:true,src:i.getAttribute('src'),h:Math.round(r.height),
+      loaded:i.complete&&i.naturalWidth>0,leftoverMark:!!document.querySelector('#s-table .brand .mark')};})()`);
+  check('table header icon is the periodic-table icon',
+    tblMark.img && /periodic-table\.png$/.test(tblMark.src) && tblMark.loaded && tblMark.h >= 20 && !tblMark.leftoverMark, JSON.stringify(tblMark));
   await shot('01-welcome');
 
   await tapSel('#startBtn', 600);
@@ -126,6 +168,12 @@ try {
 
   const cardsInfo = await ev('[...document.querySelectorAll(".card")].map(c=>({on:c.classList.contains("on"),name:c.querySelector(".cardName").textContent}))');
   check('home has 3 stacked cards, first active', cardsInfo.length === 3 && cardsInfo[0].on && !cardsInfo[1].on && !cardsInfo[2].on, JSON.stringify(cardsInfo));
+  const cardGeo = await ev(`[...document.querySelectorAll('.card')].map(c=>{const r=c.getBoundingClientRect();
+    const t=c.querySelector('.thumb').getBoundingClientRect();const x=c.querySelector('.cardTxt').getBoundingClientRect();
+    return {h:Math.round(r.height),thumbBottomLeft: (r.left+t.left+r.width-t.width-r.left) >= 0 && (t.left-r.left) < 30 && (r.bottom-t.bottom) < 26,
+      thumbLeft:Math.round(t.left-r.left), thumbBottom:Math.round(r.bottom-t.bottom), textRight:Math.round(r.right-x.right)};})`);
+  check('home cards are taller and the icon sits bottom-left of the card',
+    cardGeo.length===3 && cardGeo.every(g=>g.h>=86 && g.thumbLeft<30 && g.thumbBottom<26 && g.textRight<30 && g.h-Math.min(...cardGeo.map(z=>z.h))<=2), JSON.stringify(cardGeo));
   check('second card is «لعبة وزن المعادلات» and stays locked', cardsInfo[1].name === 'لعبة وزن المعادلات' && !cardsInfo[1].on, cardsInfo[1].name);
 
   await tapSel('.card.on', 700);
