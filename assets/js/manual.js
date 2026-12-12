@@ -4,7 +4,7 @@
   var SP  = window.CHEM_SPECIES || {};
   var BANK= window.CHEM_BANK || [];
   var METALS = {alkali:1, alkaline:1, transition:1, other:1, lanthan:1, actin:1};
-  var COL = {H:'#E9F0FA', C:'#93A4BD', N:'#5B8DEF', O:'#FF6B6B', F:'#8DE08D', Cl:'#4ADE80', Br:'#C98B5E', I:'#A78BFA',
+  var COL = {H:'#D3DFEF', C:'#93A4BD', N:'#5B8DEF', O:'#FF6B6B', F:'#8DE08D', Cl:'#4ADE80', Br:'#C98B5E', I:'#A78BFA',
              S:'#F2C14E', P:'#F59E5B', Na:'#A78BFA', K:'#A78BFA', Li:'#A78BFA', Mg:'#5EEAD4', Ca:'#5EEAD4',
              Fe:'#E4A15B', Cu:'#F0876B', Zn:'#9FB3C8', Al:'#9FB3C8', Pb:'#8E9BAE', Ag:'#CBD5E1'};
   var st = {counts:{}, picks:[], q:''};

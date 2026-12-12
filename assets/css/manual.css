@@ -46,8 +46,8 @@
 /* لوحة التركيب */
 .asm{border:1px solid var(--line);border-radius:calc(16 * var(--p));padding:calc(12 * var(--p));
   background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));margin-bottom:calc(10 * var(--p))}
-.asmTop{display:flex;align-items:flex-start;justify-content:space-between;gap:calc(8 * var(--p))}
-.asmMol{width:calc(120 * var(--p));height:calc(120 * var(--p));flex:0 0 auto}
+.asmTop{display:flex;align-items:center;justify-content:space-between;gap:calc(10 * var(--p))}
+.asmMol{width:calc(138 * var(--p));height:calc(138 * var(--p));flex:0 0 auto}
 .asmMol svg{width:100%;height:100%;display:block}
 .asmInfo{flex:1;min-width:0;text-align:right}
 .asmForm{font:700 calc(28 * var(--p))/1 'Cairo',sans-serif;letter-spacing:.4px;direction:ltr;text-align:right}
