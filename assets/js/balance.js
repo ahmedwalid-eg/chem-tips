@@ -1,48 +1,29 @@
 /* =========================================================
    لعبة وزن المعادلات — كارت واحد بمرحلتين
-   ١) كوّن: يختار جزيئات المتفاعلات فنطلّع النواتج
-   ٢) وازن: يغيّر المعاملات فعدد الجزيئات على الناحيتين بيتغيّر
-   الجزيئات كلها SVG (كرات + روابط) — مفيش صور خارجية
+   ١) كوّن: الطالب بيكتب المتفاعلات، وإحنا نطابقها مع بنك المعادلات
+   ٢) وازن: يغيّر المعاملات لحد ما الذرات تتساوى
+   الجزيئات كلها SVG (كرات 3D + روابط) — مفيش صور خارجية
    ========================================================= */
 (function () {
   'use strict';
 
-  var EQUATIONS = [
-    { type: 'اتحاد', r: ['H2', 'O2'], p: ['H2O'], pick: ['O2', 'N2', 'H2', 'CO2'] },
-    { type: 'اتحاد', r: ['N2', 'H2'], p: ['NH3'], pick: ['H2', 'O2', 'N2', 'H2O'] },
-    { type: 'تفكك', r: ['KClO3'], p: ['KCl', 'O2'], pick: ['KClO3', 'NaCl', 'H2O', 'H2'] },
-    { type: 'احتراق', r: ['CH4', 'O2'], p: ['CO2', 'H2O'], pick: ['O2', 'CH4', 'H2', 'N2'] },
-    { type: 'إحلال بسيط', r: ['Zn', 'HCl'], p: ['ZnCl2', 'H2'], pick: ['Zn', 'HCl', 'Cu', 'NaCl'] },
-    { type: 'إحلال مزدوج', r: ['BaCl2', 'Na2SO4'], p: ['BaSO4', 'NaCl'], pick: ['BaCl2', 'Na2SO4', 'KNO3', 'HCl'] },
-    { type: 'تعادل', r: ['H2SO4', 'NaOH'], p: ['Na2SO4', 'H2O'], pick: ['H2SO4', 'NaOH', 'HCl', 'KOH'] },
-    { type: 'احتراق', r: ['C3H8', 'O2'], p: ['CO2', 'H2O'], pick: ['O2', 'C3H8', 'CO', 'H2'] },
-    { type: 'أكسدة واختزال', r: ['Fe2O3', 'CO'], p: ['Fe', 'CO2'], pick: ['Fe2O3', 'CO', 'O2', 'C'] }
-  ];
+  var BANK = window.CHEM_BANK || [];
+  var SPECIES = window.CHEM_SPECIES || {};
+  var EXAMPLES = window.CHEM_EXAMPLES || [];
 
   var COLORS = {
     H: '#E9F0FA', C: '#4E5A6B', N: '#5B8DEF', O: '#E5484D', S: '#FFC06B',
     Cl: '#6FCF97', Na: '#A78BFA', K: '#FF9F6B', Zn: '#9AA7B8', Fe: '#C58B6B',
-    Ba: '#7FD1C8', Cu: '#D08A5A', X: '#8DA0BA'
+    Ba: '#7FD1C8', Cu: '#D08A5A', Mg: '#7FC77F', Al: '#B0B7C0', Pb: '#6B7280',
+    I: '#A855F7', Mn: '#B08FA8', Ag: '#C8D0DA', X: '#8DA0BA'
   };
-
-  var NAMES = {
-    H2: 'الهيدروجين', O2: 'الأكسجين', N2: 'النيتروجين', C: 'الكربون',
-    H2O: 'الماء', NH3: 'الأمونيا', CH4: 'الميثان', CO: 'أول أكسيد الكربون',
-    CO2: 'ثانى أكسيد الكربون', C3H8: 'البروبان',
-    KClO3: 'كلورات البوتاسيوم', KCl: 'كلوريد البوتاسيوم',
-    Zn: 'الزنك', ZnCl2: 'كلوريد الزنك', Cu: 'النحاس', Fe: 'الحديد',
-    HCl: 'حمض الهيدروكلوريك', NaCl: 'كلوريد الصوديوم',
-    BaCl2: 'كلوريد الباريوم', BaSO4: 'كبريتات الباريوم',
-    Na2SO4: 'كبريتات الصوديوم', H2SO4: 'حمض الكبريتيك',
-    NaOH: 'هيدروكسيد الصوديوم', KOH: 'هيدروكسيد البوتاسيوم',
-    KNO3: 'نترات البوتاسيوم', Fe2O3: 'أكسيد الحديد الثلاثى'
-  };
+  var NONMETAL = { H: 1, C: 1, N: 1, O: 1, S: 1, Cl: 1, P: 1, F: 1, Br: 1, I: 1 };
   var ELEM_AR = {
     H: 'الهيدروجين', C: 'الكربون', N: 'النيتروجين', O: 'الأكسجين', S: 'الكبريت',
     Cl: 'الكلور', K: 'البوتاسيوم', Na: 'الصوديوم', Zn: 'الزنك', Fe: 'الحديد',
-    Ba: 'الباريوم', Cu: 'النحاس'
+    Ba: 'الباريوم', Cu: 'النحاس', Mg: 'المغنيسيوم', Al: 'الألومنيوم', Pb: 'الرصاص',
+    I: 'اليود', Mn: 'المنجنيز', Ag: 'الفضة'
   };
-  var NONMETAL = { H: 1, C: 1, N: 1, O: 1, S: 1, Cl: 1, P: 1, F: 1, Br: 1, I: 1 };
 
   /* ---------------- أدوات ---------------- */
   function parse(f) {
@@ -70,9 +51,100 @@
   }
 
   function fmt(f) { return f.replace(/(\d+)/g, '<sub>$1</sub>'); }
-  function nm(f) { return NAMES[f] ? '<span class="an" dir="rtl">(' + NAMES[f] + ')</span>' : ''; }
+  function arOf(f) { return (SPECIES[f] && SPECIES[f].ar) || ''; }
+  function nm(f) { var a = arOf(f); return a ? '<span class="an" dir="rtl">(' + a + ')</span>' : ''; }
   function gcd(a, b) { return b ? gcd(b, a % b) : a; }
-  function col(sym) { return COLORS[sym] || '#8DA0BA'; }
+
+  /* ---------------- فهم أسماء المواد ---------------- */
+  function norm(s) {
+    var t = (s || '').toString().toLowerCase()
+      .replace(/[\u064B-\u0652\u0640\u0670]/g, '')
+      .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+      .replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
+      .replace(/[٠-٩]/g, function (d) { return String(d.charCodeAt(0) - 1632); });
+    return t.split(/[\s+,،\/\-]+/).filter(Boolean).map(function (w) {
+      return w.replace(/^ال/, '');
+    }).join('+');
+  }
+  function keyOf(s) { return norm(s).replace(/\+/g, ''); }
+
+  var PATTERNS = null;
+  function buildPatterns() {
+    if (PATTERNS) return PATTERNS;
+    PATTERNS = {};
+    Object.keys(SPECIES).forEach(function (f) {
+      var keys = [keyOf(f)];
+      (SPECIES[f].al || []).forEach(function (a) { keys.push(keyOf(a)); });
+      if (SPECIES[f].ar) keys.push(keyOf(SPECIES[f].ar));
+      keys.forEach(function (k) { if (k && !PATTERNS[k]) PATTERNS[k] = f; });
+    });
+    return PATTERNS;
+  }
+
+  function lev(a, b) {
+    var m = a.length, n = b.length, i, j;
+    if (!m) return n;
+    if (!n) return m;
+    var prev = [], cur = [];
+    for (j = 0; j <= n; j++) prev[j] = j;
+    for (i = 1; i <= m; i++) {
+      cur[0] = i;
+      for (j = 1; j <= n; j++) {
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1));
+      }
+      prev = cur.slice();
+    }
+    return prev[n];
+  }
+
+  /* بيرجّع { formulas: [...], unknown: [...] } */
+  function readReactants(text) {
+    var P = buildPatterns();
+    var tokens = norm(text).split('+').filter(Boolean);
+    var formulas = [], unknown = [], i = 0;
+    while (i < tokens.length) {
+      var hit = null, len, k, cand, tok;
+      for (len = Math.min(5, tokens.length - i); len >= 1; len--) {
+        cand = tokens.slice(i, i + len).join('');
+        if (P[cand]) { hit = P[cand]; break; }
+        if (cand.charAt(0) === 'و' && P[cand.slice(1)]) { hit = P[cand.slice(1)]; break; }
+        if (cand.charAt(0) === 'و' && P[cand.slice(1).replace(/^ال/, '')]) { hit = P[cand.slice(1).replace(/^ال/, '')]; break; }
+      }
+      if (hit) {
+        if (formulas.indexOf(hit) < 0) formulas.push(hit);
+        i += len;
+        continue;
+      }
+      tok = tokens[i];
+      if (tok.charAt(0) === 'و' && tok.length > 2) { tokens[i] = tok.slice(1); continue; }
+      if (tok.charAt(0) === 'ا' && tok.charAt(1) === 'ل' && tok.length > 3) { tokens[i] = tok.slice(2); continue; }
+      var best = null, bestD = 99;
+      Object.keys(P).forEach(function (p) {
+        var d = lev(tok, p);
+        if (d < bestD) { bestD = d; best = p; }
+      });
+      var tol = tok.length <= 5 ? 1 : (tok.length <= 9 ? 2 : 3);
+      if (best && bestD <= tol && tok.length >= 3) {
+        if (formulas.indexOf(P[best]) < 0) formulas.push(P[best]);
+      } else {
+        unknown.push(tok);
+      }
+      i++;
+    }
+    return { formulas: formulas, unknown: unknown };
+  }
+
+  function findEquation(formulas) {
+    var key = formulas.slice().sort().join('|');
+    for (var i = 0; i < BANK.length; i++) {
+      if (BANK[i].r.slice().sort().join('|') === key) return i;
+    }
+    return -1;
+  }
+
+  function namesOf(list) {
+    return list.map(function (f) { return arOf(f) || f; }).join(' و ');
+  }
 
   /* ---------------- رسم الجزيء ---------------- */
   function atomsOf(f) {
@@ -193,7 +265,7 @@
   var SIZES = [54, 40, 33, 29, 25];
   function sizeFor(count) { return SIZES[Math.min(count, 5) - 1] || 22; }
 
-  function copies(f, count, anim) {
+  function copies(f, count) {
     var sz = sizeFor(count), one = '';
     var inner = moleculeSVG(f);
     for (var i = 0; i < count; i++) {
@@ -212,25 +284,33 @@
   var root = document.getElementById('balStage');
   if (!root) return;
   var stepsEl = document.getElementById('balSteps');
-  var pagerEl = document.getElementById('balPager');
   var backBtn = document.getElementById('balBack');
 
   var state = {
-    i: 0,
+    i: -1,
     stage: 1,
-    prog: EQUATIONS.map(function () { return { sel: [], revealed: false, anim: false, pending: false, coef: null, solved: false, msg: '', msgKind: '', culprit: -1 }; })
+    input: '',
+    err: '',
+    sugg: [],
+    prog: {}
   };
 
-  function eq() { return EQUATIONS[state.i]; }
-  function pr() { return state.prog[state.i]; }
+  function eq() { return state.i >= 0 ? BANK[state.i] : null; }
+  function pr() {
+    if (state.i < 0) return null;
+    if (!state.prog[state.i]) state.prog[state.i] = { coef: null, solved: false, msg: '', msgKind: '', culprit: -1 };
+    return state.prog[state.i];
+  }
   function coefs() {
     var p = pr(), e = eq();
+    if (!p) return [];
     if (!p.coef) p.coef = e.r.concat(e.p).map(function () { return 1; });
     return p.coef;
   }
 
   function tally() {
     var e = eq(), c = coefs(), L = {}, R = {}, order = [];
+    if (!e) return { order: [], L: {}, R: {}, ok: false };
     e.r.forEach(function (f, i) {
       var d = parse(f);
       Object.keys(d).forEach(function (k) {
@@ -249,7 +329,6 @@
     return { order: order, L: L, R: R, ok: ok };
   }
 
-  /* ---------------- التقييم والشرح ---------------- */
   function speciesWith(el, side) {
     var e = eq(), out = [];
     var arr = side === 'L' ? e.r : e.p;
@@ -266,7 +345,8 @@
   }
 
   function evaluate() {
-    var t = tally(), c = coefs(), e = eq(), p = pr();
+    var t = tally(), c = coefs(), p = pr();
+    if (!p) return;
     p.culprit = -1;
     if (t.ok) {
       var g = c.reduce(function (a, b) { return gcd(a, b); });
@@ -281,8 +361,8 @@
     }
     var bad = t.order.filter(function (k) { return (t.L[k] || 0) !== (t.R[k] || 0); });
     var k = bad[0], l = t.L[k] || 0, r = t.R[k] || 0;
-    var short = l < r ? 'L' : 'R';
-    var cands = speciesWith(k, short);
+    var shortSide = l < r ? 'L' : 'R';
+    var cands = speciesWith(k, shortSide);
     cands.sort(function (a, b) { return a.n - b.n; });
     var who = cands.length ? cands[0] : null;
     if (who) p.culprit = who.i;
@@ -297,62 +377,75 @@
     var p = pr();
     Array.prototype.forEach.call(stepsEl.querySelectorAll('.step'), function (b) {
       var s = +b.getAttribute('data-step');
+      var done1 = !!(p && p.solved);
       b.classList.toggle('on', s === state.stage);
-      b.classList.toggle('done', s === 1 ? p.revealed || p.solved : p.solved);
-      b.classList.toggle('locked', s === 2 && !(p.revealed || p.solved));
+      b.classList.toggle('done', s === 1 ? done1 : !!(p && p.solved));
+      b.classList.toggle('locked', s === 2 && !p);
     });
   }
 
-  function renderPager() {
-    var e = eq();
-    pagerEl.innerHTML =
-      '<button class="pgBtn" type="button" data-nav="-1" aria-label="المعادلة السابقة"' + (state.i === 0 ? ' disabled' : '') + '>' +
-      '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>' +
-      '<span class="pgLbl">' + e.type + ' <span class="cnt">' + (state.i + 1) + ' / ' + EQUATIONS.length + '</span></span>' +
-      '<button class="pgBtn" type="button" data-nav="1" aria-label="المعادلة اللي بعدها"' + (state.i === EQUATIONS.length - 1 ? ' disabled' : '') + '>' +
-      '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>';
+  function block(i, f, c, culprit) {
+    return '<span class="mBlock' + (culprit ? ' culprit' : '') + '">' +
+      copies(f, c[i]) +
+      '<span class="coef">' +
+      '<button class="cb" type="button" data-bump="' + i + '" data-d="-1" aria-label="تقليل">−</button>' +
+      '<button class="cb" type="button" data-bump="' + i + '" data-d="1" aria-label="زيادة">+</button>' +
+      '</span>' +
+      '<span class="mCap"><span class="mCapTop"><span class="cf">' + c[i] + '</span><span class="fm">' + fmt(f) + '</span></span>' + nm(f) + '</span>' +
+      '</span>';
+  }
+
+  function molBlock(f, cls) {
+    var s = sizeFor(1);
+    return '<span class="mBlock' + (cls || '') + '"><span class="mGrp one"><span class="mOne" style="width:' + s + 'px;height:' + s + 'px">' +
+      moleculeSVG(f) + '</span></span><span class="mCap"><span class="mCapTop"><span class="fm">' + fmt(f) + '</span></span>' + nm(f) + '</span></span>';
   }
 
   function renderStage1() {
-    var e = eq(), p = pr();
-    var picks = e.pick.map(function (f) {
-      return '<button class="pmol' + (p.sel.indexOf(f) > -1 ? ' on' : '') + '" type="button" data-pick="' + f + '">' +
-        '<span class="mOne" style="width:100%;height:auto;aspect-ratio:1">' + moleculeSVG(f) + '</span>' +
-        '<span class="fm">' + fmt(f) + '</span>' + nm(f) + '</button>';
-    }).join('');
+    var e = eq();
+    var sugg = state.sugg.length
+      ? '<div class="sugg">' + state.sugg.map(function (s) {
+        return '<button class="suggBtn" type="button" data-ex="' + s + '">' + s + '</button>';
+      }).join('') + '</div>'
+      : '';
 
-    var left = p.sel.length
-      ? p.sel.map(function (f) { return '<span class="mBlock"><span class="mGrp one"><span class="mOne" style="width:' + sizeFor(1) + 'px;height:' + sizeFor(1) + 'px">' + moleculeSVG(f) + '</span></span><span class="mCap"><span class="mCapTop"><span class="fm">' + fmt(f) + '</span></span>' + nm(f) + '</span></span>'; }).join('<span class="mOp">' + PLUS + '</span>')
-      : '<span class="qSlot">؟</span>';
+    var stage;
+    if (e) {
+      stage = '<div class="eqStage">' +
+        e.r.map(function (f) { return molBlock(f); }).join('<span class="mOp">' + PLUS + '</span>') +
+        '<span class="mOp">' + ARROW + '</span>' +
+        e.p.map(function (f) { return molBlock(f, ' in'); }).join('<span class="mOp">' + PLUS + '</span>') +
+        '</div>';
+    } else {
+      stage = '<div class="eqStage bare"><div class="hintBox">اكتب المتفاعلات فوق، وإحنا نطلّعلك النواتج والمعادلة غير موزونة.</div></div>';
+    }
 
-    var right = p.revealed
-      ? e.p.map(function (f) { return '<span class="mBlock' + (p.anim ? ' in' : '') + '"><span class="mGrp one"><span class="mOne" style="width:' + sizeFor(1) + 'px;height:' + sizeFor(1) + 'px">' + moleculeSVG(f) + '</span></span><span class="mCap"><span class="mCapTop"><span class="fm">' + fmt(f) + '</span></span>' + nm(f) + '</span></span>'; }).join('<span class="mOp">' + PLUS + '</span>')
-      : '<span class="qSlot">؟</span>';
-
-    var acts = p.revealed
-      ? '<button class="bbtn ghost" type="button" data-act="clear">امسح</button>' +
-        '<button class="bbtn primary" type="button" data-act="check1"' + (p.pending ? ' disabled' : '') + '>' + (p.pending ? 'بنجهّز الوزن…' : 'اتأكد') + '</button>'
-      : '<button class="bbtn ghost" type="button" data-act="clear">امسح</button>' +
-        '<button class="bbtn primary" type="button" data-act="reveal"' + (p.sel.length ? '' : ' disabled') + '>طلّع النواتج</button>';
-
-    var stateHtml = p.msg
-      ? '<div class="state ' + p.msgKind + '">' + p.msg + '</div>'
-      : '<div class="state idle">دوس على جزيئات المتفاعلات اللي بتدخل التفاعل</div>';
+    var stateHtml = state.err
+      ? '<div class="state bad">' + state.err + '</div>'
+      : (e
+        ? '<div class="state ok">المعادلة اتكوّنت — يلا نوزنها.</div>'
+        : '<div class="state idle">مثال: الميثان + الأكسجين · أو CH4 + O2</div>');
 
     root.innerHTML =
       '<div class="panel">' +
         '<div class="pHead"><div class="pTitle">كوّن المعادلة</div><div class="pMeta">المرحلة ١</div></div>' +
-        '<div class="prompt">اختار جزيئات المتفاعلات، وبعدين دوس «طلّع النواتج» عشان تشوف النواتج.</div>' +
-        '<div class="pickMols">' + picks + '</div>' +
-        '<div class="eqStage' + (p.sel.length ? '' : ' bare') + '">' + left + '<span class="mOp">' + ARROW + '</span>' + right + '</div>' +
+        '<div class="prompt">اكتب المتفاعلات اللي بتدخل التفاعل — بالعربي أو بالصيغة.</div>' +
+        '<form class="ask" autocomplete="off" novalidate>' +
+          '<input class="askInput" id="askInput" type="text" dir="auto" enterkeyhint="go" ' +
+            'placeholder="الميثان + الأكسجين" value="' + (state.input || '').replace(/"/g, '&quot;') + '">' +
+          '<button class="askGo" type="submit">كوّن</button>' +
+        '</form>' +
+        stage +
         stateHtml +
-        '<div class="acts">' + acts + '</div>' +
+        sugg +
+        '<div class="acts"><button class="bbtn ghost" type="button" data-act="clear">امسح</button></div>' +
       '</div>';
-    p.anim = false;
   }
 
   function renderStage2() {
-    var e = eq(), p = pr(), c = coefs(), t = tally();
+    var e = eq();
+    if (!e) { state.stage = 1; renderStage1(); return; }
+    var p = pr(), c = coefs(), t = tally();
     var parts = [], idx = 0;
     e.r.forEach(function (f, i) {
       if (i) parts.push('<span class="mOp">' + PLUS + '</span>');
@@ -379,12 +472,9 @@
       stateHtml = '<div class="state idle">لسه مش موزونة — شوف العناصر اللي بالأصفر فوق</div>';
     }
 
-    if (p.solved && state.i < EQUATIONS.length - 1) {
+    if (p.solved) {
       acts = '<button class="bbtn ghost" type="button" data-act="reset">صفّر</button>' +
-        '<button class="bbtn primary" type="button" data-act="next">المعادلة اللي بعدها</button>';
-    } else if (p.solved) {
-      acts = '<button class="bbtn ghost" type="button" data-act="reset">صفّر</button>' +
-        '<button class="bbtn primary" type="button" data-act="restart">من الأول</button>';
+        '<button class="bbtn primary" type="button" data-act="restart">معادلة تانية</button>';
     } else {
       acts = '<button class="bbtn ghost" type="button" data-act="reset">صفّر</button>' +
         '<button class="bbtn primary" type="button" data-act="check2">اتأكد</button>';
@@ -392,7 +482,7 @@
 
     root.innerHTML =
       '<div class="panel">' +
-        '<div class="pHead"><div class="pTitle">وازن المعادلة</div><div class="pMeta">المرحلة ٢</div></div>' +
+        '<div class="pHead"><div class="pTitle">وازن المعادلة</div><div class="pMeta">' + e.type + '</div></div>' +
         '<div class="prompt">غيّر المعامل اللي قبل كل مادة بـ − و + لحد ما عدد ذرات كل عنصر يتساوى على الناحيتين.</div>' +
         '<div class="eqStage">' + parts.join('') + '</div>' +
         '<div class="tally">' + rows + '</div>' +
@@ -401,64 +491,69 @@
       '</div>';
   }
 
-  function block(i, f, c, culprit) {
-    return '<span class="mBlock' + (culprit ? ' culprit' : '') + '">' +
-      copies(f, c[i]) +
-      '<span class="coef">' +
-      '<button class="cb" type="button" data-bump="' + i + '" data-d="-1" aria-label="تقليل">−</button>' +
-      '<button class="cb" type="button" data-bump="' + i + '" data-d="1" aria-label="زيادة">+</button>' +
-      '</span>' +
-      '<span class="mCap"><span class="mCapTop"><span class="cf">' + c[i] + '</span><span class="fm">' + fmt(f) + '</span></span>' + nm(f) + '</span>' +
-      '</span>';
-  }
-
   function render() {
     renderSteps();
-    renderPager();
     if (state.stage === 1) renderStage1(); else renderStage2();
   }
 
   /* ---------------- أفعال ---------------- */
   var chainT = null;
 
-  function togglePick(f) {
-    var p = pr();
-    clearTimeout(chainT);
-    p.pending = false;
-    var k = p.sel.indexOf(f);
-    if (k > -1) p.sel.splice(k, 1); else p.sel.push(f);
-    p.revealed = false;
-    p.msg = '';
-    render();
+  function suggestions() {
+    var out = [], i;
+    for (i = 0; i < EXAMPLES.length && out.length < 3; i++) out.push(EXAMPLES[i]);
+    return out;
   }
 
-  function check1() {
-    var e = eq(), p = pr();
-    clearTimeout(chainT);
-    p.pending = false;
-    var a = p.sel.slice().sort().join('|');
-    var b = e.r.slice().sort().join('|');
-    if (a === b) {
-      p.msg = 'صح! المتفاعلات مظبوطة — نروح للوزن.';
-      p.msgKind = 'ok';
-      p.revealed = true;
-      p.anim = false;
+  function submit() {
+    var txt = (state.input || '').trim();
+    if (!txt) return;
+    state.err = '';
+    state.sugg = [];
+    var read = readReactants(txt);
+    if (read.unknown.length) {
+      state.err = 'مش فاهم «' + read.unknown.join('» و«') + '» — جرّب تكتب الاسم بالعربي أو بالصيغة.';
+      state.sugg = suggestions();
       render();
-      setTimeout(function () {
-        if (state.stage !== 1) return;   // لو هو قلب المرحلة بنفسه، مانغيّرهاش عليه
-        state.stage = 2;
-        p.msg = '';
-        render();
-      }, 850);
-    } else {
-      p.msg = 'مش صح — فيه حاجة زيادة أو ناقصة. راجع اختيارك وجرّب تانى.';
-      p.msgKind = 'bad';
-      render();
+      focusInput();
+      return;
     }
+    if (!read.formulas.length) {
+      state.err = 'اكتب اسم مادة واحدة على الأقل.';
+      state.sugg = suggestions();
+      render();
+      focusInput();
+      return;
+    }
+    var idx = findEquation(read.formulas);
+    if (idx < 0) {
+      state.err = 'مفيش تفاعل محفوظ بين ' + namesOf(read.formulas) + '.';
+      state.sugg = suggestions();
+      render();
+      focusInput();
+      return;
+    }
+    state.i = idx;
+    state.prog[idx] = { coef: null, solved: false, msg: '', msgKind: '', culprit: -1 };
+    render();
+    clearTimeout(chainT);
+    chainT = setTimeout(function () {
+      if (state.stage !== 1) return;
+      state.stage = 2;
+      render();
+    }, 1600);
+  }
+
+  function focusInput() {
+    var el = document.getElementById('askInput');
+    if (!el) return;
+    el.focus();
+    try { el.setSelectionRange(el.value.length, el.value.length); } catch (err) {}
   }
 
   function bump(i, d) {
     var c = coefs(), p = pr();
+    if (!p) return;
     c[i] = Math.min(9, Math.max(1, c[i] + d));
     p.solved = false; p.msg = ''; p.culprit = -1;
     render();
@@ -466,62 +561,50 @@
 
   function doAct(act) {
     var p = pr();
-    if (act === 'clear') { clearTimeout(chainT); p.sel = []; p.revealed = false; p.pending = false; p.msg = ''; render(); return; }
-    if (act === 'reveal') {
-      if (!p.sel.length) return;
-      p.revealed = true; p.anim = true; p.msg = ''; p.pending = true;
-      render();
+    if (act === 'clear') {
       clearTimeout(chainT);
-      chainT = setTimeout(function () { p.pending = false; check1(); }, 1500);
+      state.i = -1; state.input = ''; state.err = ''; state.sugg = [];
+      render();
+      focusInput();
       return;
     }
-    if (act === 'check1') { check1(); return; }
+    if (!p) return;
     if (act === 'reset') { p.coef = null; p.solved = false; p.msg = ''; p.culprit = -1; render(); return; }
-    if (act === 'check2') {
-      evaluate();
-      p.solved = tally().ok && p.msgKind === 'ok';
-      render();
-      return;
-    }
-    if (act === 'next') { go(1); return; }
+    if (act === 'check2') { evaluate(); p.solved = tally().ok && p.msgKind === 'ok'; render(); return; }
     if (act === 'restart') {
-      state.i = 0; state.stage = 1;
-      state.prog = EQUATIONS.map(function () { return { sel: [], revealed: false, anim: false, pending: false, coef: null, solved: false, msg: '', msgKind: '', culprit: -1 }; });
+      clearTimeout(chainT);
+      state.i = -1; state.input = ''; state.err = ''; state.sugg = [];
+      state.stage = 1;
       render();
+      focusInput();
       return;
     }
-  }
-
-  function go(d) {
-    clearTimeout(chainT);
-    var n = state.i + d;
-    if (n < 0 || n >= EQUATIONS.length) return;
-    state.i = n;
-    state.stage = state.prog[n].revealed || state.prog[n].solved ? 2 : 1;
-    state.prog[n].msg = '';
-    render();
   }
 
   root.addEventListener('click', function (ev) {
-    var el = ev.target.closest('[data-pick]');
-    if (el) { togglePick(el.getAttribute('data-pick')); return; }
-    el = ev.target.closest('[data-bump]');
+    var el = ev.target.closest('[data-bump]');
     if (el) { bump(+el.getAttribute('data-bump'), +el.getAttribute('data-d')); return; }
+    el = ev.target.closest('[data-ex]');
+    if (el) { state.input = el.getAttribute('data-ex'); submit(); return; }
     el = ev.target.closest('[data-act]');
     if (el && !el.hasAttribute('disabled')) { doAct(el.getAttribute('data-act')); return; }
   });
 
-  pagerEl.addEventListener('click', function (ev) {
-    var el = ev.target.closest('[data-nav]');
-    if (el && !el.hasAttribute('disabled')) go(+el.getAttribute('data-nav'));
+  root.addEventListener('input', function (ev) {
+    if (ev.target && ev.target.id === 'askInput') state.input = ev.target.value;
+  });
+
+  root.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    submit();
   });
 
   stepsEl.addEventListener('click', function (ev) {
     var el = ev.target.closest('[data-step]');
     if (!el) return;
     var s = +el.getAttribute('data-step');
-    var p = pr();
-    if (s === 2 && !(p.revealed || p.solved)) return;
+    if (s === 2 && !pr()) return;
+    clearTimeout(chainT);
     state.stage = s;
     render();
   });

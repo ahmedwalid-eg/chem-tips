@@ -413,6 +413,38 @@ img{display:block;max-width:100%}
 }
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
+/* ---------- خانة كتابة المتفاعلات ---------- */
+.ask{display:flex;gap:calc(6 * var(--p));margin-top:calc(11 * var(--p))}
+.askInput{
+  flex:1;min-width:0;height:calc(42 * var(--p));border-radius:calc(13 * var(--p));
+  background:rgba(255,255,255,.055);border:1px solid var(--line);color:var(--txt);
+  font-family:'Noto Sans Arabic','Noto Sans',sans-serif;font-size:calc(11 * var(--p));
+  padding:0 calc(12 * var(--p));outline:none;transition:border-color .2s ease,background .2s ease;
+}
+.askInput:focus{border-color:rgba(45,212,191,.45);background:rgba(255,255,255,.08)}
+.askInput::placeholder{color:#7A8DA8}
+.askGo{
+  flex:none;height:calc(42 * var(--p));padding:0 calc(15 * var(--p));border-radius:calc(13 * var(--p));
+  background:linear-gradient(135deg,#5B8DEF,#2DD4BF);color:#06121F;
+  font-family:'Cairo','Noto Sans Arabic','Noto Sans',sans-serif;font-weight:700;font-size:calc(11.5 * var(--p));
+  box-shadow:0 calc(8 * var(--p)) calc(20 * var(--p)) rgba(45,212,191,.22);
+  transition:transform .15s ease;
+}
+.askGo:active{transform:scale(.97)}
+.sugg{display:flex;flex-wrap:wrap;gap:calc(6 * var(--p));margin-top:calc(9 * var(--p))}
+.suggBtn{
+  padding:calc(6 * var(--p)) calc(11 * var(--p));border-radius:999px;
+  background:rgba(255,255,255,.05);border:1px solid var(--line2);color:#B4C4D9;
+  font-family:'Cairo','Noto Sans Arabic','Noto Sans',sans-serif;font-size:calc(9.4 * var(--p));font-weight:600;
+  transition:background .18s ease,color .18s ease,transform .14s ease;
+}
+.suggBtn:active{transform:scale(.96);background:rgba(45,212,191,.14);color:#9BF2E4}
+.hintBox{
+  display:flex;align-items:center;justify-content:center;text-align:center;
+  min-height:calc(84 * var(--p));padding:calc(6 * var(--p)) calc(10 * var(--p));
+  color:#7E92AB;font-size:calc(9.6 * var(--p));line-height:1.85;
+}
+
 @media (prefers-reduced-motion: reduce){
   *{animation-duration:.001ms !important;transition-duration:.001ms !important}
   .orbit{animation:none !important}
