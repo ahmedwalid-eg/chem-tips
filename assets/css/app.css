@@ -439,9 +439,9 @@ img{display:block;max-width:100%}
 }
 .step.on{background:linear-gradient(135deg,#5B8DEF,#2DD4BF);border-color:transparent;color:#06121F;
   box-shadow:0 calc(8 * var(--p)) calc(20 * var(--p)) rgba(45,212,191,.22)}
-.step.on b{background:rgba(6,18,31,.16);color:#06121F}
+.step.on b{background:rgba(255,255,255,.72);color:#0B1B2A}
 .step.done{background:rgba(45,212,191,.10);border-color:rgba(45,212,191,.34);color:#7FE7D6}
-.step.done b{background:rgba(45,212,191,.18);color:#9BF2E4}
+.step.done b{background:rgba(45,212,191,.22);color:#9BF2E4}
 .step.locked{opacity:.55}
 .step:active{transform:scale(.98)}
 
