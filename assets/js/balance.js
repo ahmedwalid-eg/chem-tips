@@ -1032,7 +1032,64 @@
     });
     return syms;
   }
+  /* ترتيب الصيغة الأيونية: الفلز الأول وبعده الأيون السالب فى شكله المعروف (SO4 · NO3 · OH ...) */
+  var M_METAL = { Li:1,Na:1,K:1,Rb:1,Cs:1,Ag:1,Mg:1,Ca:1,Sr:1,Ba:1,Zn:1,Cu:1,Fe:1,Mn:1,Co:1,Ni:1,Sn:1,Pb:1,Hg:1,Al:1,Cr:1,Bi:1,Ti:1,Cd:1 };
+  var M_ANION = [
+    { f: 'CH3COO', d: { C: 2, H: 3, O: 2 } }, { f: 'H2PO4', d: { H: 2, P: 1, O: 4 } },
+    { f: 'HSO4', d: { H: 1, S: 1, O: 4 } }, { f: 'HCO3', d: { H: 1, C: 1, O: 3 } },
+    { f: 'HPO4', d: { H: 1, P: 1, O: 4 } }, { f: 'Cr2O7', d: { Cr: 2, O: 7 } },
+    { f: 'CrO4', d: { Cr: 1, O: 4 } }, { f: 'MnO4', d: { Mn: 1, O: 4 } },
+    { f: 'S2O3', d: { S: 2, O: 3 } }, { f: 'C2O4', d: { C: 2, O: 4 } },
+    { f: 'SiO3', d: { Si: 1, O: 3 } }, { f: 'ClO4', d: { Cl: 1, O: 4 } },
+    { f: 'ClO3', d: { Cl: 1, O: 3 } }, { f: 'PO4', d: { P: 1, O: 4 } },
+    { f: 'SO4', d: { S: 1, O: 4 } }, { f: 'SO3', d: { S: 1, O: 3 } },
+    { f: 'CO3', d: { C: 1, O: 3 } }, { f: 'NO3', d: { N: 1, O: 3 } },
+    { f: 'NO2', d: { N: 1, O: 2 } }, { f: 'SCN', d: { S: 1, C: 1, N: 1 } },
+    { f: 'ClO', d: { Cl: 1, O: 1 } }, { f: 'OH', d: { O: 1, H: 1 } },
+    { f: 'CN', d: { C: 1, N: 1 } }, { f: 'O2', d: { O: 2 } },
+    { f: 'Cl', d: { Cl: 1 } }, { f: 'Br', d: { Br: 1 } }, { f: 'I', d: { I: 1 } },
+    { f: 'F', d: { F: 1 } }, { f: 'S', d: { S: 1 } }, { f: 'O', d: { O: 1 } },
+    { f: 'N', d: { N: 1 } }, { f: 'P', d: { P: 1 } }, { f: 'C2', d: { C: 2 } }
+  ];
+  function mIonicFormula() {
+    var counts = state.m.counts, syms = Object.keys(counts).filter(function (k) { return counts[k] > 0; });
+    if (!syms.length) return null;
+    var cat = null, i;
+    for (i = 0; i < syms.length; i++) if (M_METAL[syms[i]]) { cat = syms[i]; break; }
+    if (!cat && counts.N > 0 && counts.H === counts.N * 4) cat = 'NH4';
+    if (!cat && counts.H > 0 && syms.length > 1) cat = 'H';
+    if (!cat) return null;
+    var rest = {};
+    syms.forEach(function (k) { rest[k] = counts[k]; });
+    var nCat = 1;
+    if (cat === 'NH4') {
+      nCat = counts.N;
+      delete rest.N; delete rest.H;
+    } else if (cat === 'H') { nCat = counts.H; delete rest.H; }
+    else { nCat = counts[cat]; delete rest[cat]; }
+    var keys = Object.keys(rest).filter(function (k) { return rest[k] > 0; });
+    if (!keys.length) return null;
+    var total = keys.reduce(function (a, k) { return a + rest[k]; }, 0);
+    var an = null;
+    for (i = 0; i < M_ANION.length; i++) {
+      var a = M_ANION[i], ak = Object.keys(a.d);
+      if (ak.length !== keys.length) continue;
+      var ok = ak.every(function (k) { return rest[k] && rest[k] % a.d[k] === 0; });
+      if (!ok) continue;
+      var mult = rest[ak[0]] / a.d[ak[0]];
+      if (!(mult >= 1) || ak.some(function (k) { return rest[k] / a.d[k] !== mult; })) continue;
+      an = { f: a.f, n: mult, multi: ak.length > 1 };
+      break;
+    }
+    if (!an) return null;
+    var catTxt = cat === 'NH4' ? (nCat > 1 ? '(NH4)' + nCat : 'NH4') : cat + (nCat > 1 ? nCat : '');
+    var anTxt = (an.multi && an.n > 1 ? '(' + an.f + ')' : an.f) + (an.n > 1 ? an.n : '');
+    if (cat === 'H') { catTxt = 'H' + (nCat > 1 ? nCat : ''); anTxt = (an.multi && an.n > 1 ? '(' + an.f + ')' : an.f) + (an.n > 1 ? an.n : ''); }
+    return catTxt + anTxt;
+  }
   function mFormula() {
+    var ionic = mIonicFormula();
+    if (ionic) return ionic;
     var syms = mOrdered();
     if (!syms.length) return '';
     return syms.map(function (k) { return k + (state.m.counts[k] > 1 ? state.m.counts[k] : ''); }).join('');
