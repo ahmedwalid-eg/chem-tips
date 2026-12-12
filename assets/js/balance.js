@@ -541,8 +541,9 @@
 
   var ARROW = '<svg width="15" height="11" viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8h18"/><path d="M14 2l6 6-6 6"/></svg>';
   function arrowOp(cond) {
-    return '<span class="mOpCol"><span class="mOp">' + ARROW + '</span>' +
-      (cond ? '<span class="mCond">' + cond + '</span>' : '') + '</span>';
+    return '<span class="mOpCol">' +
+      (cond ? '<span class="mCond">' + cond + '</span>' : '') +
+      '<span class="mOp">' + ARROW + '</span></span>';
   }
   var PLUS = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg>';
 

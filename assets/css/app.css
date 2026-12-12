@@ -631,7 +631,8 @@ img{display:block;max-width:100%}
 }
 
 /* شرط التفاعل فوق السهم */
-.mOpCol{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:calc(3 * var(--p))}
+.mOpCol{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:calc(3 * var(--p));padding-bottom:calc(15 * var(--p))}
+.mOpCol .mOp{padding-bottom:0}
 .mCond{
   max-width:calc(96 * var(--p));white-space:normal;text-align:center;
   font-size:calc(9.5 * var(--p));line-height:1.2;color:#A9BDD4;direction:rtl;
