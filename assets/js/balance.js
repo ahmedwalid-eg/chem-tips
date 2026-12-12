@@ -508,6 +508,11 @@
         '<stop offset="62%" stop-color="#000" stop-opacity="0"/>' +
         '<stop offset="86%" stop-color="#000" stop-opacity=".16"/>' +
         '<stop offset="100%" stop-color="#000" stop-opacity=".5"/>' +
+        '</radialGradient>' +
+        '<radialGradient id="sh-' + k + '" cx="74%" cy="84%" r="76%">' +
+        '<stop offset="0%" stop-color="#000" stop-opacity=".30"/>' +
+        '<stop offset="45%" stop-color="#000" stop-opacity=".14"/>' +
+        '<stop offset="100%" stop-color="#000" stop-opacity="0"/>' +
         '</radialGradient>';
     });
     out += '<radialGradient id="specGlow" cx="50%" cy="50%" r="50%">' +
@@ -525,30 +530,43 @@
 
   function sphere(p, r, sym) {
     var id = ELEM[sym] ? sym : 'X';
-    var X = p.x.toFixed(1), Y = p.y.toFixed(1), R = r.toFixed(1);
+    var X = p.x.toFixed(2), Y = p.y.toFixed(2), R = r.toFixed(2);
+    var hx = (p.x - r * 0.30).toFixed(2), hy = (p.y - r * 0.34).toFixed(2);
+    var cx2 = (p.x - r * 0.36).toFixed(2), cy2 = (p.y - r * 0.42).toFixed(2);
+    var bx = (p.x + r * 0.20).toFixed(2), by = (p.y + r * 0.36).toFixed(2);
     return '<circle cx="' + X + '" cy="' + Y + '" r="' + R + '" fill="url(#cg-' + id + ')"/>' +
       '<circle cx="' + X + '" cy="' + Y + '" r="' + R + '" fill="url(#rim-' + id + ')"/>' +
-      '<ellipse cx="' + (p.x - r * 0.30).toFixed(1) + '" cy="' + (p.y - r * 0.33).toFixed(1) + '" rx="' + (r * 0.46).toFixed(1) +
-      '" ry="' + (r * 0.36).toFixed(1) + '" fill="url(#specGlow)" opacity=".5"/>' +
-      '<ellipse cx="' + (p.x - r * 0.34).toFixed(1) + '" cy="' + (p.y - r * 0.40).toFixed(1) + '" rx="' + (r * 0.17).toFixed(1) +
-      '" ry="' + (r * 0.12).toFixed(1) + '" fill="#FFFFFF" opacity=".95" transform="rotate(-28 ' + (p.x - r * 0.34).toFixed(1) + ' ' + (p.y - r * 0.40).toFixed(1) + ')"/>';
+      '<circle cx="' + X + '" cy="' + Y + '" r="' + R + '" fill="url(#sh-' + id + ')"/>' +
+      '<ellipse cx="' + hx + '" cy="' + hy + '" rx="' + (r * 0.60).toFixed(2) + '" ry="' + (r * 0.50).toFixed(2) +
+        '" fill="url(#specGlow)" opacity=".55"/>' +
+      '<ellipse cx="' + cx2 + '" cy="' + cy2 + '" rx="' + (r * 0.21).toFixed(2) + '" ry="' + (r * 0.14).toFixed(2) +
+        '" fill="#FFFFFF" opacity=".96" transform="rotate(-26 ' + cx2 + ' ' + cy2 + ')"/>' +
+      '<ellipse cx="' + bx + '" cy="' + by + '" rx="' + (r * 0.34).toFixed(2) + '" ry="' + (r * 0.20).toFixed(2) +
+        '" fill="#FFFFFF" opacity=".10"/>' +
+      '<circle cx="' + X + '" cy="' + Y + '" r="' + (r * 0.985).toFixed(2) +
+        '" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="' + (r * 0.055).toFixed(2) + '"/>';
   }
 
+  var STICK_N = 0;
   function stick(a, b, w) {
     var dx = b.x - a.x, dy = b.y - a.y;
     var len = Math.sqrt(dx * dx + dy * dy) || 1;
-    var px = -dy / len, py = dx / len;
+    var ux = dx / len, uy = dy / len;
+    var px = -uy, py = ux;
     if (py > 0) { px = -px; py = -py; }
-    function seg(off, width, color, op) {
-      return '<line x1="' + (a.x + px * off).toFixed(1) + '" y1="' + (a.y + py * off).toFixed(1) +
-        '" x2="' + (b.x + px * off).toFixed(1) + '" y2="' + (b.y + py * off).toFixed(1) +
-        '" stroke="' + color + '" stroke-width="' + width.toFixed(1) + '" stroke-linecap="round"' +
+    var wa = w * 0.62, wb = w;                 /* الرابطة بترقّ عند الطرفين زى الأسطوانة */
+    function poly(w1, w2, off, fill, op) {
+      var p1 = (a.x + px * (off + w1 / 2)).toFixed(2) + ',' + (a.y + py * (off + w1 / 2)).toFixed(2);
+      var p2 = (b.x + px * (off + w2 / 2)).toFixed(2) + ',' + (b.y + py * (off + w2 / 2)).toFixed(2);
+      var p3 = (b.x + px * (off - w2 / 2)).toFixed(2) + ',' + (b.y + py * (off - w2 / 2)).toFixed(2);
+      var p4 = (a.x + px * (off - w1 / 2)).toFixed(2) + ',' + (a.y + py * (off - w1 / 2)).toFixed(2);
+      return '<polygon points="' + p1 + ' ' + p2 + ' ' + p3 + ' ' + p4 + '" fill="' + fill + '"' +
         (op ? ' opacity="' + op + '"' : '') + '/>';
     }
-    return seg(0, w, '#151C27') +
-      seg(w * 0.08, w * 0.9, '#3D4A5D') +
-      seg(w * 0.22, w * 0.5, '#8FA2B9', '.95') +
-      seg(w * 0.30, w * 0.2, '#EDF4FF', '.75');
+    return poly(wa, wb, 0, '#101720') +
+      poly(wa * 0.82, wb * 0.82, 0, '#33404F') +
+      poly(wa * 0.46, wb * 0.46, w * 0.13, '#7C8FA6', '.95') +
+      poly(wa * 0.18, wb * 0.18, w * 0.22, '#EAF3FF', '.85');
   }
 
   function moleculeSVG(f) {
@@ -560,9 +578,9 @@
       minY = Math.min(minY, atoms[i].y - rr[i]); maxY = Math.max(maxY, atoms[i].y + rr[i]);
     }
     var w = Math.max(0.001, maxX - minX), h = Math.max(0.001, maxY - minY);
-    var boxW = 92, boxH = 80, sc = Math.min(boxW / w, boxH / h);
+    var boxW = 97, boxH = 88, sc = Math.min(boxW / w, boxH / h);
     var cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
-    var tx = 50, ty = 43;
+    var tx = 50, ty = 45;
     function px(a) { return tx + (a.x - cx) * sc; }
     function py(a) { return ty + (a.y - cy) * sc; }
 
@@ -572,7 +590,7 @@
 
     g.bonds.forEach(function (b) {
       var a = atoms[b[0]], c = atoms[b[1]];
-      var w2 = Math.min(rr[b[0]], rr[b[1]]) * sc * 0.40;
+      var w2 = Math.min(rr[b[0]], rr[b[1]]) * sc * 0.52;
       s += stick({ x: px(a), y: py(a) }, { x: px(c), y: py(c) }, Math.max(1.2, w2));
     });
 
