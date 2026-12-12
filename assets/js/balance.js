@@ -37,6 +37,11 @@
     NaOH: 'هيدروكسيد الصوديوم', KOH: 'هيدروكسيد البوتاسيوم',
     KNO3: 'نترات البوتاسيوم', Fe2O3: 'أكسيد الحديد الثلاثى'
   };
+  var ELEM_AR = {
+    H: 'الهيدروجين', C: 'الكربون', N: 'النيتروجين', O: 'الأكسجين', S: 'الكبريت',
+    Cl: 'الكلور', K: 'البوتاسيوم', Na: 'الصوديوم', Zn: 'الزنك', Fe: 'الحديد',
+    Ba: 'الباريوم', Cu: 'النحاس'
+  };
   var NONMETAL = { H: 1, C: 1, N: 1, O: 1, S: 1, Cl: 1, P: 1, F: 1, Br: 1, I: 1 };
 
   /* ---------------- أدوات ---------------- */
@@ -152,7 +157,7 @@
   var state = {
     i: 0,
     stage: 1,
-    prog: EQUATIONS.map(function () { return { sel: [], revealed: false, anim: false, coef: null, solved: false, msg: '', msgKind: '' }; })
+    prog: EQUATIONS.map(function () { return { sel: [], revealed: false, anim: false, pending: false, coef: null, solved: false, msg: '', msgKind: '', culprit: -1 }; })
   };
 
   function eq() { return EQUATIONS[state.i]; }
@@ -181,6 +186,49 @@
     });
     var ok = order.every(function (k) { return (L[k] || 0) === (R[k] || 0); });
     return { order: order, L: L, R: R, ok: ok };
+  }
+
+  /* ---------------- التقييم والشرح ---------------- */
+  function speciesWith(el, side) {
+    var e = eq(), out = [];
+    var arr = side === 'L' ? e.r : e.p;
+    arr.forEach(function (f, j) {
+      if (parse(f)[el]) out.push({ f: f, i: (side === 'L' ? 0 : e.r.length) + j, n: parse(f)[el] });
+    });
+    return out;
+  }
+
+  function tallyLine(t) {
+    return t.order.map(function (k) {
+      return '<span dir="ltr">' + k + ' ' + (t.L[k] || 0) + ' = ' + (t.R[k] || 0) + '</span>';
+    }).join(' · ');
+  }
+
+  function evaluate() {
+    var t = tally(), c = coefs(), e = eq(), p = pr();
+    p.culprit = -1;
+    if (t.ok) {
+      var g = c.reduce(function (a, b) { return gcd(a, b); });
+      if (g > 1) {
+        p.msgKind = 'bad';
+        p.msg = 'الأرقام متساوية بس مش أصغر نسبة — كلها بتتقسم على ' + g + '. صغّرها.';
+        return;
+      }
+      p.msgKind = 'ok';
+      p.msg = 'مظبوطة ✓ عدد الذرات متساوي على الناحيتين: ' + tallyLine(t) + '.';
+      return;
+    }
+    var bad = t.order.filter(function (k) { return (t.L[k] || 0) !== (t.R[k] || 0); });
+    var k = bad[0], l = t.L[k] || 0, r = t.R[k] || 0;
+    var short = l < r ? 'L' : 'R';
+    var cands = speciesWith(k, short);
+    cands.sort(function (a, b) { return a.n - b.n; });
+    var who = cands.length ? cands[0] : null;
+    if (who) p.culprit = who.i;
+    p.msgKind = 'bad';
+    p.msg = 'مش مظبوطة — ' + (ELEM_AR[k] || k) + ': ' + l + ' في الشمال و' + r + ' في اليمين' +
+      (who ? ' · راجع معامل ' + fmt(who.f) : '') +
+      (bad.length > 1 ? ' · وكمان ' + (ELEM_AR[bad[1]] || bad[1]) + ' مش متساوي' : '') + '.';
   }
 
   /* ---------------- رسم الشاشة ---------------- */
@@ -222,7 +270,7 @@
 
     var acts = p.revealed
       ? '<button class="bbtn ghost" type="button" data-act="clear">امسح</button>' +
-        '<button class="bbtn primary" type="button" data-act="check1">اتأكد</button>'
+        '<button class="bbtn primary" type="button" data-act="check1"' + (p.pending ? ' disabled' : '') + '>' + (p.pending ? 'بنجهّز الوزن…' : 'اتأكد') + '</button>'
       : '<button class="bbtn ghost" type="button" data-act="clear">امسح</button>' +
         '<button class="bbtn primary" type="button" data-act="reveal"' + (p.sel.length ? '' : ' disabled') + '>طلّع النواتج</button>';
 
@@ -247,12 +295,12 @@
     var parts = [], idx = 0;
     e.r.forEach(function (f, i) {
       if (i) parts.push('<span class="mOp">' + PLUS + '</span>');
-      parts.push(block(idx++, f, c, false));
+      parts.push(block(idx++, f, c, p.culprit === idx - 1));
     });
     parts.push('<span class="mOp">' + ARROW + '</span>');
     e.p.forEach(function (f, j) {
       if (j) parts.push('<span class="mOp">' + PLUS + '</span>');
-      parts.push(block(idx++, f, c, false));
+      parts.push(block(idx++, f, c, p.culprit === idx - 1));
     });
 
     var rows = t.order.map(function (k) {
@@ -261,11 +309,11 @@
     }).join('');
 
     var stateHtml, acts;
-    if (t.ok) {
+    if (p.msg) {
+      stateHtml = '<div class="state ' + p.msgKind + '">' + p.msg + '</div>';
+    } else if (t.ok) {
       var g = c.reduce(function (a, b) { return gcd(a, b); });
-      stateHtml = '<div class="state ok">' + (g > 1
-        ? 'متوازنة، بس مش أصغر نسبة — اقسم الأرقام على ' + g
-        : (p.solved ? 'تمام! دي معادلة موزونة صح' : 'وزن مظبوط ✓')) + '</div>';
+      stateHtml = '<div class="state ok">' + (g > 1 ? 'متوازنة، بس مش أصغر نسبة' : 'وزن مظبوط ✓ — دوس «اتأكد»') + '</div>';
     } else {
       stateHtml = '<div class="state idle">لسه مش موزونة — شوف العناصر اللي بالأصفر فوق</div>';
     }
@@ -292,8 +340,8 @@
       '</div>';
   }
 
-  function block(i, f, c, anim) {
-    return '<span class="mBlock' + (anim ? ' in' : '') + '">' +
+  function block(i, f, c, culprit) {
+    return '<span class="mBlock' + (culprit ? ' culprit' : '') + '">' +
       copies(f, c[i]) +
       '<span class="coef">' +
       '<button class="cb" type="button" data-bump="' + i + '" data-d="-1" aria-label="تقليل">−</button>' +
@@ -310,8 +358,12 @@
   }
 
   /* ---------------- أفعال ---------------- */
+  var chainT = null;
+
   function togglePick(f) {
     var p = pr();
+    clearTimeout(chainT);
+    p.pending = false;
     var k = p.sel.indexOf(f);
     if (k > -1) p.sel.splice(k, 1); else p.sel.push(f);
     p.revealed = false;
@@ -321,6 +373,8 @@
 
   function check1() {
     var e = eq(), p = pr();
+    clearTimeout(chainT);
+    p.pending = false;
     var a = p.sel.slice().sort().join('|');
     var b = e.r.slice().sort().join('|');
     if (a === b) {
@@ -344,32 +398,40 @@
   function bump(i, d) {
     var c = coefs(), p = pr();
     c[i] = Math.min(9, Math.max(1, c[i] + d));
-    p.solved = false;
+    p.solved = false; p.msg = ''; p.culprit = -1;
     render();
   }
 
   function doAct(act) {
     var p = pr();
-    if (act === 'clear') { p.sel = []; p.revealed = false; p.msg = ''; render(); return; }
-    if (act === 'reveal') { if (!p.sel.length) return; p.revealed = true; p.anim = true; p.msg = ''; render(); return; }
+    if (act === 'clear') { clearTimeout(chainT); p.sel = []; p.revealed = false; p.pending = false; p.msg = ''; render(); return; }
+    if (act === 'reveal') {
+      if (!p.sel.length) return;
+      p.revealed = true; p.anim = true; p.msg = ''; p.pending = true;
+      render();
+      clearTimeout(chainT);
+      chainT = setTimeout(function () { p.pending = false; check1(); }, 1500);
+      return;
+    }
     if (act === 'check1') { check1(); return; }
-    if (act === 'reset') { p.coef = null; p.solved = false; render(); return; }
+    if (act === 'reset') { p.coef = null; p.solved = false; p.msg = ''; p.culprit = -1; render(); return; }
     if (act === 'check2') {
-      if (!tally().ok) return;
-      p.solved = true;
+      evaluate();
+      p.solved = tally().ok && p.msgKind === 'ok';
       render();
       return;
     }
     if (act === 'next') { go(1); return; }
     if (act === 'restart') {
       state.i = 0; state.stage = 1;
-      state.prog = EQUATIONS.map(function () { return { sel: [], revealed: false, anim: false, coef: null, solved: false, msg: '', msgKind: '' }; });
+      state.prog = EQUATIONS.map(function () { return { sel: [], revealed: false, anim: false, pending: false, coef: null, solved: false, msg: '', msgKind: '', culprit: -1 }; });
       render();
       return;
     }
   }
 
   function go(d) {
+    clearTimeout(chainT);
     var n = state.i + d;
     if (n < 0 || n >= EQUATIONS.length) return;
     state.i = n;
