@@ -22,7 +22,7 @@
   var COLORS = {
     H: '#E9F0FA', C: '#4E5A6B', N: '#5B8DEF', O: '#E5484D', S: '#FFC06B',
     Cl: '#6FCF97', Na: '#A78BFA', K: '#FF9F6B', Zn: '#9AA7B8', Fe: '#C58B6B',
-    Ba: '#7FD1C8', Cu: '#D08A5A'
+    Ba: '#7FD1C8', Cu: '#D08A5A', X: '#8DA0BA'
   };
 
   var NAMES = {
@@ -109,27 +109,84 @@
         pts.push({ x: 50 + R * Math.cos(rad), y: 50 + R * Math.sin(rad) });
       }
     }
+    for (var z = 0; z < pts.length; z++) {
+      pts[z].x = 50 + (pts[z].x - 50) * 0.9;
+      pts[z].y = 47 + (pts[z].y - 50) * 0.9;
+    }
+    r = r * 0.9;
     return { list: list, pts: pts, r: r };
   }
 
-  function sphere(p, r, color) {
-    return '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + r.toFixed(1) + '" fill="' + color + '"/>' +
-      '<circle cx="' + (p.x - r * 0.3).toFixed(1) + '" cy="' + (p.y - r * 0.36).toFixed(1) + '" r="' + (r * 0.4).toFixed(1) + '" fill="#FFFFFF" opacity=".26"/>';
+  function mix(hex, toWhite, amt) {
+    var c = hex.replace('#', '');
+    var r = parseInt(c.substr(0, 2), 16), g = parseInt(c.substr(2, 2), 16), b = parseInt(c.substr(4, 2), 16);
+    var t = toWhite ? 255 : 0;
+    function f(v) { return Math.round(v + (t - v) * amt); }
+    return 'rgb(' + f(r) + ',' + f(g) + ',' + f(b) + ')';
+  }
+
+  function molDefs() {
+    var out = '<svg id="molDefs" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">';
+    Object.keys(COLORS).forEach(function (k) {
+      var base = COLORS[k];
+      out += '<radialGradient id="cg-' + k + '" cx="33%" cy="26%" r="84%">' +
+        '<stop offset="0%" stop-color="' + mix(base, true, 0.62) + '"/>' +
+        '<stop offset="34%" stop-color="' + mix(base, true, 0.16) + '"/>' +
+        '<stop offset="70%" stop-color="' + base + '"/>' +
+        '<stop offset="100%" stop-color="' + mix(base, false, 0.52) + '"/>' +
+        '</radialGradient>';
+    });
+    out += '<radialGradient id="molShadow" cx="50%" cy="50%" r="50%">' +
+      '<stop offset="0%" stop-color="#000000" stop-opacity=".42"/>' +
+      '<stop offset="55%" stop-color="#000000" stop-opacity=".18"/>' +
+      '<stop offset="100%" stop-color="#000000" stop-opacity="0"/>' +
+      '</radialGradient>';
+    return out + '</svg>';
+  }
+
+  function sphere(p, r, sym) {
+    var id = COLORS[sym] ? sym : 'X';
+    return '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + r.toFixed(1) + '" fill="url(#cg-' + id + ')"/>' +
+      '<ellipse cx="' + (p.x - r * 0.30).toFixed(1) + '" cy="' + (p.y - r * 0.36).toFixed(1) + '" rx="' + (r * 0.31).toFixed(1) +
+      '" ry="' + (r * 0.25).toFixed(1) + '" fill="#FFFFFF" opacity=".42"/>' +
+      '<circle cx="' + (p.x - r * 0.36).toFixed(1) + '" cy="' + (p.y - r * 0.42).toFixed(1) + '" r="' + (r * 0.11).toFixed(1) +
+      '" fill="#FFFFFF" opacity=".85"/>';
+  }
+
+  function stick(a, b, w) {
+    var dx = b.x - a.x, dy = b.y - a.y;
+    var len = Math.sqrt(dx * dx + dy * dy) || 1;
+    var px = -dy / len, py = dx / len;
+    if (py > 0) { px = -px; py = -py; }
+    var off = w * 0.24;
+    return '<line x1="' + a.x.toFixed(1) + '" y1="' + a.y.toFixed(1) + '" x2="' + b.x.toFixed(1) + '" y2="' + b.y.toFixed(1) +
+      '" stroke="#26303E" stroke-width="' + w.toFixed(1) + '" stroke-linecap="round"/>' +
+      '<line x1="' + (a.x + px * off).toFixed(1) + '" y1="' + (a.y + py * off).toFixed(1) + '" x2="' + (b.x + px * off).toFixed(1) +
+      '" y2="' + (b.y + py * off).toFixed(1) + '" stroke="#8598AE" stroke-width="' + (w * 0.42).toFixed(1) +
+      '" stroke-linecap="round" opacity=".8"/>';
   }
 
   function moleculeSVG(f) {
     var g = layout(f);
-    var s = '<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true">';
-    var bonds = [];
-    if (g.pts.length === 2) bonds.push([g.pts[0], g.pts[1]]);
-    else for (var i = 1; i < g.pts.length; i++) bonds.push([g.pts[0], g.pts[i]]);
-    bonds.forEach(function (b) {
-      s += '<line x1="' + b[0].x.toFixed(1) + '" y1="' + b[0].y.toFixed(1) + '" x2="' + b[1].x.toFixed(1) +
-        '" y2="' + b[1].y.toFixed(1) + '" stroke="#5F7186" stroke-width="' + (g.r * 0.34).toFixed(1) +
-        '" stroke-linecap="round" opacity=".9"/>';
+    var i, s = '<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true">';
+    var maxY = 0, ext = 0;
+    for (i = 0; i < g.pts.length; i++) {
+      maxY = Math.max(maxY, g.pts[i].y + g.r);
+      ext = Math.max(ext, Math.abs(g.pts[i].x - 50) + g.r * 0.8);
+    }
+    s += '<ellipse cx="50" cy="' + Math.min(97, maxY + g.r * 0.14).toFixed(1) + '" rx="' + ext.toFixed(1) +
+      '" ry="' + (g.r * 0.34).toFixed(1) + '" fill="url(#molShadow)"/>';
+    if (g.pts.length === 2) s += stick(g.pts[0], g.pts[1], g.r * 0.5);
+    else for (i = 1; i < g.pts.length; i++) s += stick(g.pts[0], g.pts[i], g.r * 0.5);
+    var order = g.pts.map(function (p, k) { return k; });
+    order.sort(function (a, b) {
+      var d = g.pts[a].y - g.pts[b].y;
+      if (Math.abs(d) > 0.5) return d;
+      if (a === 0) return 1;
+      if (b === 0) return -1;
+      return 0;
     });
-    for (var j = g.pts.length - 1; j >= 1; j--) s += sphere(g.pts[j], g.r, col(g.list[j]));
-    s += sphere(g.pts[0], g.r, col(g.list[0]));
+    order.forEach(function (k) { s += sphere(g.pts[k], g.r, g.list[k]); });
     return s + '</svg>';
   }
 
@@ -147,6 +204,10 @@
 
   var ARROW = '<svg width="15" height="11" viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8h18"/><path d="M14 2l6 6-6 6"/></svg>';
   var PLUS = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg>';
+
+  if (!document.getElementById('molDefs')) {
+    document.body.insertAdjacentHTML('beforeend', molDefs());
+  }
 
   var root = document.getElementById('balStage');
   if (!root) return;
