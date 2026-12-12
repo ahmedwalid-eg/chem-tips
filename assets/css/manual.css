@@ -7,9 +7,12 @@
   border-radius:calc(24 * var(--p)) calc(24 * var(--p)) 0 0;padding:calc(10 * var(--p)) calc(14 * var(--p)) calc(16 * var(--p));
   box-shadow:0 -20px 40px rgba(0,0,0,.45)}
 
-/* التابات */
+/* التابات = مبدّل صفحات */
 .mtabs{display:flex;gap:calc(6 * var(--p));background:rgba(255,255,255,.045);border:1px solid var(--line);
-  border-radius:calc(14 * var(--p));padding:calc(4 * var(--p));margin:0 0 calc(12 * var(--p))}
+  border-radius:calc(14 * var(--p));padding:calc(4 * var(--p));margin:0 0 calc(11 * var(--p))}
+.pgTabs{margin-top:0}
+.pgPage{display:flex;flex-direction:column;gap:calc(9 * var(--p));animation:pgIn .22s ease both}
+@keyframes pgIn{from{opacity:0;transform:translateY(calc(5 * var(--p)))}to{opacity:1;transform:none}}
 .mtab{flex:1;border:0;background:transparent;color:var(--muted);font:600 calc(15 * var(--p))/1 'Cairo',sans-serif;
   padding:calc(11 * var(--p)) 0;border-radius:calc(11 * var(--p));cursor:pointer;transition:.18s}
 .mtab.on{color:#04121A;background:linear-gradient(135deg,var(--teal),var(--blue));
@@ -23,10 +26,10 @@
 .mSearch input::placeholder{color:var(--muted2)}
 
 /* الجدول الدورى */
-.ptWrap{overflow:auto;margin:0 calc(-2 * var(--p)) calc(12 * var(--p));padding:0 calc(2 * var(--p))}
-.ptGrid{display:grid;grid-template-columns:repeat(18,calc(21 * var(--p)));gap:calc(2.5 * var(--p));
-  direction:ltr;justify-content:center}
-.ptCell{grid-column:auto;aspect-ratio:1;border:1px solid rgba(255,255,255,.07);border-radius:calc(4 * var(--p));
+.ptWrap{overflow:visible;margin:0 calc(-7 * var(--p)) calc(11 * var(--p));padding:0}
+.ptGrid{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:calc(1.7 * var(--p));
+  direction:ltr;width:100%;container-type:inline-size}
+.ptCell{grid-column:auto;aspect-ratio:1;min-width:0;border:1px solid rgba(255,255,255,.07);border-radius:calc(3.2 * var(--p));
   background:rgba(255,255,255,.045);color:var(--txt);font:600 calc(9.5 * var(--p))/1 'Cairo',sans-serif;
   display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;transition:.15s}
 .ptCell.alkali{background:rgba(244,114,182,.16);border-color:rgba(244,114,182,.28)}
@@ -38,8 +41,8 @@
 .ptCell.other{background:rgba(148,163,184,.14);border-color:rgba(148,163,184,.24)}
 .ptCell:active{transform:scale(.9)}
 .ptCell.has{outline:calc(1.6 * var(--p)) solid var(--teal);outline-offset:calc(1 * var(--p))}
-.ptCell .cnt{position:absolute;font-size:calc(7 * var(--p));transform:translate(calc(6 * var(--p)),calc(-6 * var(--p)));
-  color:var(--teal);font-weight:700}
+.ptCell .cnt{position:absolute;top:calc(.5 * var(--p));right:calc(1.4 * var(--p));
+  font-size:calc(7 * var(--p));color:var(--teal);font-weight:700;line-height:1}
 .ptCell{position:relative}
 .ptSpacer{visibility:hidden}
 
@@ -145,3 +148,22 @@
 .modeBtn:last-child{margin-bottom:0}
 .modeBtn b{font:700 calc(16 * var(--p))/1.2 'Cairo',sans-serif;color:var(--teal)}
 .modeBtn span{font:500 calc(11.5 * var(--p))/1.5 'Cairo',sans-serif;color:var(--muted)}
+
+
+/* ---- الجدول كله على عرض الشاشة (خلايا بتصغر مع العرض) ---- */
+@supports (container-type:inline-size){
+  .ptGrid .ptCell{font-size:2.95cqw}
+  .ptGrid .ptCell .cnt{font-size:1.95cqw;top:0;right:calc(.8 * var(--p))}
+}
+
+/* ---- شرائح الذرات: كل واحدة زرار حذف ---- */
+button.atomChip{appearance:none;-webkit-appearance:none;color:var(--txt);cursor:pointer;transition:.15s}
+button.atomChip:active{transform:scale(.94);border-color:rgba(248,113,113,.5);background:rgba(248,113,113,.12)}
+.atomChip .chipX{font-size:calc(13 * var(--p));line-height:1;color:#8DA0BA;margin-inline-start:calc(1 * var(--p))}
+button.atomChip:active .chipX{color:#FCA5A5}
+
+/* ---- أزرار الصفحة: مسح الكل · رجوع خطوة · أضف ---- */
+.asmBtns{flex-wrap:wrap;align-items:stretch}
+.asmBtns .btnGhost{font-size:calc(12.4 * var(--p));padding:calc(11 * var(--p)) calc(10 * var(--p))}
+.asmBtns .btnGhost:disabled{opacity:.4}
+.asmBtns .btnMain{flex:1 1 calc(150 * var(--p));min-width:calc(140 * var(--p))}
