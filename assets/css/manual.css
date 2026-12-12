@@ -106,3 +106,27 @@
 .mInline .mSearch{margin-bottom:calc(10 * var(--p))}
 .lockTag{font:700 calc(10.5 * var(--p))/1 'Cairo',sans-serif;color:var(--muted2);
   border:1px dashed var(--line);border-radius:calc(7 * var(--p));padding:calc(5 * var(--p)) calc(7 * var(--p))}
+
+/* ---- شريط المتفاعلات ---- */
+.reactBar{border:1px solid var(--line);border-radius:calc(14 * var(--p));padding:calc(10 * var(--p));
+  background:rgba(255,255,255,.035);margin-bottom:calc(10 * var(--p))}
+.rbHead{font:700 calc(12.5 * var(--p))/1 'Cairo',sans-serif;color:var(--muted);margin-bottom:calc(8 * var(--p))}
+.rbRow{display:flex;gap:calc(8 * var(--p));overflow-x:auto;padding-bottom:calc(2 * var(--p))}
+.rbCard{position:relative;flex:0 0 auto;display:flex;align-items:center;gap:calc(7 * var(--p));
+  background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:calc(11 * var(--p));
+  padding:calc(7 * var(--p)) calc(9 * var(--p))}
+.rbMol{width:calc(44 * var(--p));height:calc(44 * var(--p));flex:0 0 auto}
+.rbMol svg{width:100%;height:100%;display:block}
+.rbTxt{display:flex;flex-direction:column;gap:calc(3 * var(--p));text-align:right}
+.rbTxt b{font:700 calc(13 * var(--p))/1 'Cairo',sans-serif;color:var(--txt)}
+.rbTxt b sub{font-size:.6em}
+.rbTxt i{font:600 calc(10.5 * var(--p))/1.2 'Cairo',sans-serif;color:var(--muted);font-style:normal}
+.rbDel{position:absolute;top:calc(-6 * var(--p));left:calc(-6 * var(--p));width:calc(20 * var(--p));height:calc(20 * var(--p));
+  border-radius:50%;border:1px solid var(--line);background:#1B2740;color:#FF8A8A;font:700 calc(12 * var(--p))/1 'Cairo',sans-serif;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.rbEmpty{font:500 calc(11.5 * var(--p))/1.5 'Cairo',sans-serif;color:var(--muted2)}
+.eqPrev{margin-top:calc(9 * var(--p));font:700 calc(15 * var(--p))/1.4 'Cairo',sans-serif;color:var(--txt);text-align:center}
+.eqPrev sub{font-size:.62em}
+.eqArr{color:var(--teal);margin:0 calc(4 * var(--p))}
+.eqPrevNote{font:500 calc(11 * var(--p))/1.4 'Cairo',sans-serif;color:var(--muted2);text-align:center;margin-top:calc(3 * var(--p))}
+.rbGo{margin-top:calc(9 * var(--p));width:100%;display:block}

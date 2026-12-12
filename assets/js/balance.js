@@ -615,7 +615,7 @@
     prog: {},
     hist: null,
     mode: 'auto',
-    m: { counts: {}, picks: [], q: '', msg: '', msgKind: '' }
+    m: { counts: {}, picks: [], q: '', msg: '', msgKind: '', eqIdx: -1 }
   };
 
   function eq() { return state.i >= 0 ? BANK[state.i] : null; }
@@ -1040,9 +1040,18 @@
         (nm ? '<div class="okBar"><span class="okIco">✓</span>تم تركيب جزيء ' + nm.ar + ' بنجاح!</div>' +
           '<div class="prog"><i style="width:' + Math.min(100, 30 + syms.length * 18) + '%"></i></div>' : '');
     }
-    var chips = state.m.picks.length
-      ? '<div class="pickedRow">' + state.m.picks.map(function (pk, i) { return '<span class="pickChip">' + (i + 1) + '. ' + fmt(pk) + '</span>'; }).join('') + '</div>'
-      : '';
+    var chips = '<div class="reactBar"><div class="rbHead">المتفاعلات</div>' +
+      (state.m.picks.length
+        ? '<div class="rbRow">' + state.m.picks.map(function (pk, i) {
+            var pm = SPECIES[pk] || {};
+            return '<div class="rbCard">' +
+              '<span class="rbMol">' + moleculeSVG(pk) + '</span>' +
+              '<span class="rbTxt"><b dir="ltr">' + fmt(pk) + '</b><i>' + (pm.ar || '') + '</i></span>' +
+              '<button class="rbDel" type="button" data-mdel="' + i + '" aria-label="حذف">×</button>' +
+              '</div>';
+          }).join('') + '</div>'
+        : '<div class="rbEmpty">لسه مفيش متفاعلات — ركّب مركب من الجدول تحت.</div>') +
+      eqPreviewHtml() + '</div>';
     var msg = state.m.msg ? '<div class="state ' + (state.m.msgKind || 'idle') + '">' + state.m.msg + '</div>' : '';
     return '<div class="mInline">' +
       '<div class="mSearch"><input type="text" id="mQ" dir="auto" placeholder="ابحث عن عنصر… (C / كربون / Carbon)" value="' + (q || '').replace(/"/g, '&quot;') + '"></div>' +
@@ -1054,11 +1063,29 @@
           (state.m.picks.length ? 'أضف المتفاعل التانى (التالي)' : 'أضف إلى المعادلة (التالي)') + '</button>' +
       '</div></div>';
   }
+  function eqPreviewHtml() {
+    var picks = state.m.picks;
+    if (!picks.length) return '';
+    if (picks.length === 1) {
+      return '<div class="eqPrev" dir="ltr">' + fmt(picks[0]) + ' + ؟ <span class="eqArr">&rarr;</span> ؟</div>' +
+        '<div class="eqPrevNote">ضيف المتفاعل التانى عشان المعادلة تتكوّن.</div>';
+    }
+    if (state.m.eqIdx < 0) return '';
+    var e = BANK[state.m.eqIdx], c = e.c || [];
+    var prods = e.p.map(function (f, j) {
+      var k = c[e.r.length + j] || 1;
+      return (k > 1 ? k : '') + fmt(f);
+    }).join(' + ');
+    return '<div class="eqPrev" dir="ltr">' + picks.map(function (f) { return fmt(f); }).join(' + ') +
+      ' <span class="eqArr">&rarr;</span> ' + prods + '</div>' +
+      '<button class="btnMain rbGo" type="button" data-mact="balance">وازن المعادلة (المتفاعلات بس)</button>';
+  }
   function mNext() {
     var f = mFormula();
     if (!f) return;
     if (!SPECIES[f]) { state.m.msg = 'المركب «' + f + '» مش في المكتبة — جرّب تركيب تانى.'; state.m.msgKind = 'bad'; render(); return; }
     state.m.picks.push(f);
+    state.m.eqIdx = -1;
     state.m.counts = {}; state.m.q = '';
     if (state.m.picks.length >= 2) {
       var two = state.m.picks.slice(0, 2);
@@ -1077,8 +1104,9 @@
     }
     var idx = cands.length === 1 ? cands[0] : -1;
     if (idx < 0) { var ex = findEquation(two); idx = ex >= 0 ? ex : cands[0]; }
-    state.m.counts = {}; state.m.picks = []; state.m.msg = '';
-    startEquation(idx, true);
+    state.m.counts = {}; state.m.msg = '';
+    state.m.eqIdx = idx;
+    render();
   }
 
   function renderStage1() {
@@ -1426,9 +1454,18 @@
       render();
       return;
     }
+    el = ev.target.closest('[data-mdel]');
+    if (el) {
+      state.m.picks.splice(+el.getAttribute('data-mdel'), 1);
+      state.m.eqIdx = -1; state.m.msg = '';
+      render();
+      return;
+    }
     el = ev.target.closest('[data-mact]');
     if (el && !el.hasAttribute('disabled')) {
-      if (el.getAttribute('data-mact') === 'clear') { state.m.counts = {}; state.m.picks = []; state.m.msg = ''; render(); }
+      var ma = el.getAttribute('data-mact');
+      if (ma === 'clear') { state.m.counts = {}; state.m.picks = []; state.m.eqIdx = -1; state.m.msg = ''; render(); }
+      else if (ma === 'balance') { if (state.m.eqIdx >= 0) startEquation(state.m.eqIdx, true); }
       else mNext();
       return;
     }
