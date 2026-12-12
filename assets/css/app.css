@@ -525,7 +525,7 @@ img{display:block;max-width:100%}
 .mGrp.one{grid-template-columns:auto}
 .mOne{display:flex;align-items:center;justify-content:center;flex:none}
 .mOne svg{width:100%;height:100%;display:block}
-.mCap{display:flex;flex-direction:column;align-items:center;gap:calc(2 * var(--p))}
+.mCap{display:flex;flex-direction:column;align-items:center;gap:calc(5 * var(--p));line-height:1.35}
 .mCapTop{display:flex;align-items:center;gap:calc(2 * var(--p));direction:ltr;unicode-bidi:isolate;line-height:1}
 .mCap .cf{font-size:calc(14 * var(--p));font-weight:700;color:#EAF2FC}
 .mCap .fm{font-size:calc(12 * var(--p));font-weight:600;color:#C6D6E8}
@@ -702,7 +702,7 @@ img{display:block;max-width:100%}
 .ionHint{color:#7F93AC;font-size:calc(10 * var(--p));margin-top:calc(6 * var(--p))}
 
 /* ===== اسم المادة بالإنجليزى + سطر سبب التفاعل + تفصيل الغلط + السجل ===== */
-.mCap .en{font-size:calc(9.2 * var(--p));line-height:1.15;color:#7E92AB;text-align:center;font-weight:500}
+.mCap .en{font-size:calc(9.2 * var(--p));line-height:1.2;color:#7E92AB;text-align:center;font-weight:500}
 .whyLine{display:flex;align-items:flex-start;gap:calc(6 * var(--p));margin-top:calc(8 * var(--p));
   font-size:calc(10.4 * var(--p));line-height:1.5;color:#9FB2C9;text-align:right}
 .whyTag{flex:0 0 auto;background:rgba(45,212,191,.14);border:1px solid rgba(45,212,191,.32);color:#9BF2E4;
