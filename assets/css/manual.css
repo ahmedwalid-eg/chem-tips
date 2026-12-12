@@ -167,3 +167,14 @@ button.atomChip:active .chipX{color:#FCA5A5}
 .asmBtns .btnGhost{font-size:calc(12.4 * var(--p));padding:calc(11 * var(--p)) calc(10 * var(--p))}
 .asmBtns .btnGhost:disabled{opacity:.4}
 .asmBtns .btnMain{flex:1 1 calc(150 * var(--p));min-width:calc(140 * var(--p))}
+
+
+/* ---- اختيار قاعدة التفاعل لما المتفاعلين مش فى البنك ---- */
+.rulePick{margin-top:calc(10 * var(--p));display:flex;flex-direction:column;gap:calc(6 * var(--p))}
+.rpHead{font:600 calc(11.5 * var(--p))/1.5 'Cairo',sans-serif;color:var(--muted)}
+.rpBtn{display:flex;flex-direction:column;gap:calc(3 * var(--p));text-align:right;cursor:pointer;
+  background:rgba(45,212,191,.08);border:1px solid rgba(45,212,191,.28);border-radius:calc(11 * var(--p));
+  padding:calc(9 * var(--p)) calc(11 * var(--p));color:var(--txt)}
+.rpBtn b{font:700 calc(12.5 * var(--p))/1.4 'Cairo',sans-serif;direction:ltr;text-align:right}
+.rpBtn span{font:600 calc(10.5 * var(--p))/1 'Cairo',sans-serif;color:var(--teal)}
+.rpBtn:active{transform:scale(.98)}
