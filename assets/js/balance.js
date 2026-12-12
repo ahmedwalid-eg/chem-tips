@@ -1122,7 +1122,7 @@
         picks +
         sugg +
         '</div>' +
-        '<div class="acts"><button class="bbtn ghost" type="button" data-act="clear">امسح</button></div>' +
+        (state.mode === 'manual' ? '' : '<div class="acts"><button class="bbtn ghost" type="button" data-act="clear">امسح</button></div>') +
       '</div>';
   }
 
