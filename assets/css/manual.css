@@ -25,7 +25,7 @@
 /* الجدول الدورى */
 .ptWrap{overflow:auto;margin:0 calc(-2 * var(--p)) calc(12 * var(--p));padding:0 calc(2 * var(--p))}
 .ptGrid{display:grid;grid-template-columns:repeat(18,calc(19 * var(--p)));gap:calc(2.5 * var(--p));
-  direction:ltr;justify-content:start}
+  direction:ltr;justify-content:center}
 .ptCell{grid-column:auto;aspect-ratio:1;border:1px solid rgba(255,255,255,.07);border-radius:calc(4 * var(--p));
   background:rgba(255,255,255,.045);color:var(--txt);font:600 calc(8.5 * var(--p))/1 'Cairo',sans-serif;
   display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;transition:.15s}
