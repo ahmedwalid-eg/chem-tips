@@ -165,37 +165,40 @@
     return null;
   }
 
-  function matchCatHead(str) {
-    var inner = null, rest = str;
+  function catHeads(str) {
+    var out = [], inner = null, rest = str;
     if (str.charAt(0) === '(') {
       var close = str.indexOf(')');
-      if (close < 0) return null;
+      if (close < 0) return out;
       inner = str.slice(1, close);
       rest = str.slice(close + 1);
     }
     for (var i = 0; i < CATS_SORT.length; i++) {
-      var c = CATS_SORT[i];
+      var c = CATS_SORT[i], body;
       if (inner) {
         if (inner !== c.sym) continue;
+        body = rest;
       } else {
         if (str.slice(0, c.sym.length) !== c.sym) continue;
-        rest = str.slice(c.sym.length);
+        body = str.slice(c.sym.length);
       }
-      var got = leadNum(rest);
-      return { cat: c, n: got.n, rest: got.rest };
+      var got = leadNum(body);
+      out.push({ cat: c, n: got.n, rest: got.rest });
     }
-    return null;
+    return out;
   }
 
   function ionicSplit(f) {
     if (!f || typeof f !== 'string') return null;
-    var head = matchCatHead(f);
-    if (!head) return null;
-    var tail = matchAnionTail(head.rest);
-    if (!tail) return null;
-    if (head.n * head.cat.ch - tail.n * tail.an.ch !== 0) return null;
-    if (!sameAtoms(f, head.cat.sym, head.n, tail.an.sym, tail.n)) return null;
-    return { cat: head.cat, catN: head.n, an: tail.an, anN: tail.n };
+    var heads = catHeads(f), i;
+    for (i = 0; i < heads.length; i++) {
+      var h = heads[i], t = matchAnionTail(h.rest);
+      if (!t) continue;
+      if (h.n * h.cat.ch - t.n * t.an.ch !== 0) continue;
+      if (!sameAtoms(f, h.cat.sym, h.n, t.an.sym, t.n)) continue;
+      return { cat: h.cat, catN: h.n, an: t.an, anN: t.n };
+    }
+    return null;
   }
 
   /* ---------- تسمية مركب أيونى ---------- */
@@ -219,13 +222,11 @@
 
   function ionicFormula(cat, catN, an, anN) {
     function wrap(sym, n) {
-      var s = (/^[A-Z][a-z]?\d*$/.test(sym) || !/\)/.test(sym)) ? sym : sym;
-      var multi = parseF(sym) && Object.keys(parseF(sym)).length > 1;
-      if (n === 1) return multi ? '(' + sym + ')' : sym;
+      var multi = Object.keys(parseF(sym)).length > 1;
+      if (n === 1) return sym;
       return (multi ? '(' + sym + ')' : sym) + n;
     }
-    var a = wrap(cat.sym, catN), b = wrap(an.sym, anN);
-    return a + b;
+    return wrap(cat.sym, catN) + wrap(an.sym, anN);
   }
 
   /* اسم عربى/إنجليزى لأى مركب أيونى (حتى لو مش فى المكتبة) */
@@ -309,7 +310,11 @@
       out.cat = sp.cat; out.an = sp.an;
       return out;
     }
-    /* مش أيونى: أكسيد لافلز · عضوى */
+    /* مش أيونى: عضوى · أكسيد لافلز */
+    if (d.C && d.H && els.every(function (k) { return k === 'C' || k === 'H' || k === 'O'; })) {
+      out.kind = 'organic';
+      return out;
+    }
     var nonO = els.filter(function (k) { return k !== 'O'; });
     if (d.O && nonO.length && nonO.every(function (k) { return NONMETALS[k]; })) {
       out.kind = 'acidicOxide';
@@ -480,7 +485,8 @@
 
   /* فلز + لافلز → ملح */
   rule('metal', 'nonmetal', function (A, B) {
-    var x = B.f;
+    var x = Object.keys(B.d)[0];
+    if (Object.keys(B.d).length !== 1) return null;
     if (!NONMETAL_CHARGE[x] || x === 'O') return null;
     if (x === 'H') {
       var mc0 = CAT_BY_SYM[A.f].filter(function (q) { return q.ch === (COMMON_CHARGE[A.f] || 1); })[0];
@@ -590,6 +596,7 @@
   rule('acid', 'salt', function (A, B) {
     var cat = B.sp.cat, anB = B.sp.an, anA = A.sp.an;
     if (cat.sym === 'H') return null;
+    if (anB.sym === 'CO3' || anB.sym === 'HCO3' || anB.sym === 'SO3' || anB.sym === 'S') return null;
     var L1 = lcm2(cat.ch, anA.ch);
     var salt1 = ionicFormula(cat, L1 / cat.ch, anA, L1 / anA.ch);
     var H = CATS.filter(function (q) { return q.sym === 'H'; })[0];
@@ -649,12 +656,14 @@
 
   /* هالوجين + ملح هاليد → إحلال */
   rule('nonmetal', 'salt', function (A, B) {
-    if (!HALOGENS[A.f] || A.d[A.f] !== 2) return null;
+    var halo = Object.keys(A.d)[0];
+    if (!HALOGENS[halo] || A.d[halo] !== 2) return null;
+    if (Object.keys(A.d).length !== 1) return null;
     var anSym = B.sp.an.sym;
-    if (!HALIDE_AN[anSym] || anSym === A.f) return null;
-    if (HALOGEN_ACT.indexOf(A.f) > HALOGEN_ACT.indexOf(anSym)) return null;
+    if (!HALIDE_AN[anSym] || anSym === halo) return null;
+    if (HALOGEN_ACT.indexOf(halo) > HALOGEN_ACT.indexOf(anSym)) return null;
     var cat = B.sp.cat;
-    var anNew = ANS.filter(function (q) { return q.sym === A.f; })[0];
+    var anNew = ANS.filter(function (q) { return q.sym === halo; })[0];
     var L = lcm2(cat.ch, anNew.ch);
     var salt = ionicFormula(cat, L / cat.ch, anNew, L / anNew.ch);
     return mk([A.f, B.f], [salt, anSym + '2'], 'إحلال بسيط',
@@ -774,7 +783,6 @@
     ensureSpecies: ensureSpecies,
     nameIonic: nameIonic,
     note: note,
-    version: 1,
-    _dbg: { matchCatHead: matchCatHead, matchAnionTail: matchAnionTail, sameAtoms: sameAtoms, CATS_SORT: CATS_SORT, ANS_SORT: ANS_SORT }
+    version: 2
   };
 })();
