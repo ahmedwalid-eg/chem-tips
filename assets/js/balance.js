@@ -1028,7 +1028,7 @@
         return '<span class="atomChip"><i class="atomDot" style="background:' + elemOf(k).c + '"></i>' +
           (e2.ar || k) + ' <b>' + state.m.counts[k] + '</b></span>';
       }).join('');
-      var desc = syms.map(function (k) { var e3 = mEl(k) || {}; return state.m.counts[k] + ' ' + (e3.ar || k); }).join(' و');
+      var desc = (window.CHEM_DESC && window.CHEM_DESC[f]) || syms.map(function (k) { var e3 = mEl(k) || {}; return state.m.counts[k] + ' ' + (e3.ar || k); }).join(' و');
       body = '<div class="asmTop">' +
         '<div class="asmInfo"><div class="asmForm">' + fmt(f) + '</div>' +
           '<div class="asmAr">' + (nm ? nm.ar : 'مش في المكتبة') + '</div>' +
