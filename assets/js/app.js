@@ -58,6 +58,7 @@
     welcome: $('#s-welcome'),
     home: $('#s-home'),
     table: $('#s-table'),
+    balance: $('#s-balance'),
     elec: $('#s-elec')
   };
   var currentView = null;
@@ -87,6 +88,10 @@
         closeSheet(true);
         closeElectrons(true);
       }
+    } else if (r.view === 'balance') {
+      showView('balance');
+      closeSheet(true);
+      closeElectrons(true);
     } else if (r.view === 'home') {
       showView('home');
       closeSheet(true);
@@ -598,6 +603,7 @@
     var card = ev.target.closest('.card');
     if (!card) return;
     if (card.dataset.go === 'table') { go('#/table'); return; }
+    if (card.dataset.go === 'balance') { go('#/balance'); return; }
     toast('لسه مش جاهز — قريبًا');
   });
   q.addEventListener('input', filterTable);

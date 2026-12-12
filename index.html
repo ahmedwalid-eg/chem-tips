@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans:wght@400;600;700&family=Outfit:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/app.css?v=20261212b">
+<link rel="stylesheet" href="assets/css/app.css?v=20261212c">
 <link rel="icon" href="assets/icons/atom.png">
 </head>
 <body>
@@ -54,13 +54,13 @@
         <span class="cardArrow" aria-hidden="true">‹</span>
       </button>
 
-      <button class="card off" type="button" data-soon="1">
+      <button class="card on" type="button" data-go="balance">
         <span class="thumb"><img src="assets/icons/reaction.png" alt="" width="512" height="512"></span>
         <span class="cardTxt">
-          <span class="cardTop"><span class="cardName">لعبة وزن المعادلات</span><span class="tag">قريبًا</span></span>
-          <span class="cardDesc">لعبة توازن المعادلات الكيميائية</span>
+          <span class="cardTop"><span class="cardName">لعبة وزن المعادلات</span><span class="tag on">شغال</span></span>
+          <span class="cardDesc">كوّن المعادلة، وبعدين وازنها</span>
         </span>
-        <span class="cardLock" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="10" rx="2.5"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/></svg></span>
+        <span class="cardArrow" aria-hidden="true">‹</span>
       </button>
 
       <button class="card off" type="button" data-soon="1">
@@ -112,6 +112,33 @@
     <div class="tblFoot" id="tblFoot">دوس على أى عنصر يفتح الكارت</div>
   </section>
 
+  <!-- ============ 4. لعبة وزن المعادلات ============ -->
+  <section class="screen bal" id="s-balance">
+    <header class="hdr">
+      <div class="titleRow">
+        <div class="brand">
+          <span class="brandMark flat"><img src="assets/icons/reaction.png" alt="" width="512" height="512"></span>
+          <div class="brandTxt">
+            <div class="appName">لعبة وزن المعادلات</div>
+            <div class="appSub">كوّن المعادلة، وبعدين وازنها</div>
+          </div>
+        </div>
+        <button class="iconBtn back" id="balBack" type="button" aria-label="رجوع">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+      <div class="steps" id="balSteps">
+        <button class="step on" type="button" data-step="1"><b>١</b> كوّن</button>
+        <button class="step locked" type="button" data-step="2"><b>٢</b> وازن</button>
+      </div>
+    </header>
+
+    <div class="balBody">
+      <div id="balStage"></div>
+      <div class="pager" id="balPager"></div>
+    </div>
+  </section>
+
   <!-- ============ element card (sheet) ============ -->
   <div class="sheetWrap" id="sheetWrap" hidden>
     <div class="scrim" id="scrim"></div>
@@ -144,7 +171,8 @@
   <div class="toast" id="toast"></div>
 </div>
 
-<script src="assets/js/data.js?v=20261212b"></script>
-<script src="assets/js/app.js?v=20261212b"></script>
+<script src="assets/js/data.js?v=20261212c"></script>
+<script src="assets/js/balance.js?v=20261212c"></script>
+<script src="assets/js/app.js?v=20261212c"></script>
 </body>
 </html>
