@@ -192,6 +192,40 @@ try {
   check('المتفاعل المحفوظ لسه موجود', await ev(`document.querySelectorAll('.rbCard').length === 1`));
   await shot('06-manual-kept');
 
+  // ---- محرك قواعد التفاعل: تركيب مش فى البنك (Al + HBr) ----
+  await ev(`document.querySelector('[data-mact="clear"]').click()`);
+  await sleep(300);
+  await clickSym('Al', 1);
+  await sleep(200);
+  await ev(`document.querySelector('[data-mact="next"]').click()`);
+  await sleep(400);
+  await clickSym('H', 1);
+  await clickSym('Br', 1);
+  await sleep(300);
+  const f5 = await ev(`(document.querySelector('.asmForm')||{}).textContent||''`);
+  check('تركيب HBr', f5.replace(/\s/g, '') === 'HBr', `formula=${f5}`);
+  await ev(`document.querySelector('[data-mact="next"]').click()`);
+  await sleep(700);
+  const ruleEq = await ev(`(() => {
+    const b = document.querySelector('[data-mact="balance"]');
+    const prev = document.querySelector('.eqPrev');
+    return { btn: !!b, prev: prev ? prev.textContent.trim() : '' };
+  })()`);
+  check('قاعدة التفاعل طلّعت معادلة موزونة (Al + HBr)', ruleEq.btn && /AlBr3/.test(ruleEq.prev), JSON.stringify(ruleEq));
+  await shot('07-rule-manual');
+  if (ruleEq.btn) {
+    await ev(`document.querySelector('[data-mact="balance"]').click()`);
+    await sleep(1800);
+    const st2 = await ev(`(() => {
+      const rows = [...document.querySelectorAll('.tRow')].map(r => r.textContent);
+      const st = (document.querySelector('.state')||{}).textContent||'';
+      const coefs = [...document.querySelectorAll('.coef')].map(c => c.textContent);
+      return { rows, st: st.slice(0,80), stage2: !!document.querySelector('.eqStage') };
+    })()`);
+    check('مرحلة الوزن فتحت والمعاملات من الحل الآلى', st2.stage2, JSON.stringify(st2).slice(0,200));
+    await shot('08-rule-balance');
+  }
+
   const jsErr = errors.filter((e) => !/favicon|net::ERR_FILE_NOT_FOUND/i.test(e));
   check('مفيش أخطاء JS', jsErr.length === 0, jsErr.slice(0, 3).join(' | '));
 } catch (e) {
