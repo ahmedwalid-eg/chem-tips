@@ -24,10 +24,10 @@
 
 /* الجدول الدورى */
 .ptWrap{overflow:auto;margin:0 calc(-2 * var(--p)) calc(12 * var(--p));padding:0 calc(2 * var(--p))}
-.ptGrid{display:grid;grid-template-columns:repeat(18,calc(19 * var(--p)));gap:calc(2.5 * var(--p));
+.ptGrid{display:grid;grid-template-columns:repeat(18,calc(21 * var(--p)));gap:calc(2.5 * var(--p));
   direction:ltr;justify-content:center}
 .ptCell{grid-column:auto;aspect-ratio:1;border:1px solid rgba(255,255,255,.07);border-radius:calc(4 * var(--p));
-  background:rgba(255,255,255,.045);color:var(--txt);font:600 calc(8.5 * var(--p))/1 'Cairo',sans-serif;
+  background:rgba(255,255,255,.045);color:var(--txt);font:600 calc(9.5 * var(--p))/1 'Cairo',sans-serif;
   display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;transition:.15s}
 .ptCell.alkali{background:rgba(244,114,182,.16);border-color:rgba(244,114,182,.28)}
 .ptCell.alkaline{background:rgba(251,146,60,.16);border-color:rgba(251,146,60,.28)}
@@ -47,7 +47,7 @@
 .asm{border:1px solid var(--line);border-radius:calc(16 * var(--p));padding:calc(12 * var(--p));
   background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));margin-bottom:calc(10 * var(--p))}
 .asmTop{display:flex;align-items:flex-start;justify-content:space-between;gap:calc(8 * var(--p))}
-.asmMol{width:calc(96 * var(--p));height:calc(96 * var(--p));flex:0 0 auto}
+.asmMol{width:calc(120 * var(--p));height:calc(120 * var(--p));flex:0 0 auto}
 .asmMol svg{width:100%;height:100%;display:block}
 .asmInfo{flex:1;min-width:0;text-align:right}
 .asmForm{font:700 calc(28 * var(--p))/1 'Cairo',sans-serif;letter-spacing:.4px;direction:ltr;text-align:right}

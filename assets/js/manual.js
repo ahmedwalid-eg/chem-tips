@@ -41,11 +41,11 @@
   function molSVG(f){
     var atoms=[]; parse(f).forEach(function(a){ for(var i=0;i<a.n;i++) atoms.push(a.sym); });
     if (!atoms.length) return '';
-    var cx=50, cy=47, pts=[];
+    var cx=50, cy=46, pts=[];
     if (atoms.length===1){ pts=[[cx,cy,1.1]]; }
     else if (atoms.length===2){ pts=[[cx-19,cy,1.06],[cx+19,cy,1.06]]; }
     else {
-      var rest=atoms.slice(1), R=atoms.length>5?27:29;
+      var rest=atoms.slice(1), R=atoms.length>5?30:32;
       pts.push([cx,cy,1.08]);
       rest.forEach(function(s,i){
         var ang=-Math.PI/2 + i*(2*Math.PI/rest.length) + (rest.length===2?0.6:0);
@@ -78,7 +78,7 @@
     }
     /* الذرات */
     pts.forEach(function(p,idx){
-      var r=(idx===0?14:9.4)*p[2], sym=atoms[idx];
+      var r=(idx===0?13.4:9.2)*p[2], sym=atoms[idx];
       s+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="'+r.toFixed(1)+'" fill="url(#g'+sym+')" filter="url(#mSh)"/>';
       s+='<ellipse cx="'+(p[0]-r*0.3).toFixed(1)+'" cy="'+(p[1]-r*0.38).toFixed(1)+'" rx="'+(r*0.34).toFixed(1)+'" ry="'+(r*0.24).toFixed(1)+'" fill="#fff" opacity=".5"/>';
       if (r>8.5) s+='<text x="'+p[0].toFixed(1)+'" y="'+(p[1]+3.1).toFixed(1)+'" text-anchor="middle" font-family="Cairo,sans-serif" font-size="9" font-weight="700" fill="#0B1322" opacity=".92">'+sym+'</text>';
