@@ -771,3 +771,13 @@ img{display:block;max-width:100%}
   background:linear-gradient(135deg,var(--teal),var(--blue));border-radius:calc(7 * var(--p));
   padding:calc(4 * var(--p)) calc(6 * var(--p));margin-top:calc(1 * var(--p))}
 .storyTxt{font:600 calc(11.5 * var(--p))/1.75 'Cairo',sans-serif;color:#C6EDE7}
+
+/* ---------- مجسم الذرة 3D ---------- */
+.ring3d{fill:none;stroke:rgba(255,255,255,.14);stroke-width:1.1;
+  filter:drop-shadow(0 0 6px rgba(45,212,191,.12))}
+.ring3d.on{stroke:rgba(255,255,255,.42)}
+.electron.back{opacity:.62}
+.nucHalo{animation:nucPulse 3.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.nucBall{filter:drop-shadow(0 0 10px rgba(45,212,191,.35))}
+.nucSym{pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+@keyframes nucPulse{0%,100%{opacity:.75;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
