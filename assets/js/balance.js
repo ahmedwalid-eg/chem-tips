@@ -1124,7 +1124,7 @@
       var desc = (window.CHEM_DESC && window.CHEM_DESC[f]) || syms.map(function (k) { var e3 = mEl(k) || {}; return state.m.counts[k] + ' ' + (e3.ar || k); }).join(' و');
       body = '<div class="asmTop">' +
         '<div class="asmInfo"><div class="asmForm">' + fmt(f) + '</div>' +
-          '<div class="asmAr">' + (nm ? nm.ar : 'مش في المكتبة') + '</div>' +
+          '<div class="asmAr">' + (nm ? nm.ar : 'دا مش مركب سليم') + '</div>' +
           '<div class="asmEn">' + (nm ? nm.en : '—') + '</div>' +
           '<div class="asmDesc">' + desc + '</div></div>' +
         '<div class="asmMol">' + (nm ? '<i class="spk s1"></i><i class="spk s2"></i><i class="spk s3"></i><i class="spk s4"></i><i class="spk s5"></i><i class="spk s6"></i>' : '') + moleculeSVG(f) + '</div>' +
@@ -1192,7 +1192,7 @@
     var f = mFormula();
     if (!f) return;
     if (!SPECIES[f] && RULES) RULES.ensureSpecies(f);
-    if (!SPECIES[f]) { state.m.msg = 'المركب «' + f + '» مش في المكتبة — جرّب تركيب تانى.'; state.m.msgKind = 'bad'; render(); return; }
+    if (!SPECIES[f]) { state.m.msg = 'المركب «' + f + '» دا مش مركب سليم — جرّب تركيب تانى.'; state.m.msgKind = 'bad'; render(); return; }
     state.m.picks.push(f);
     state.m.eqIdx = -1;
     state.m.counts = {}; state.m.q = '';
@@ -1396,8 +1396,20 @@
   function fitMols() {
     var stage = root.querySelector('.eqStage');
     if (!stage || stage.classList.contains('bare')) return;
-    var k = Math.max(1, Math.min(1.32, stage.clientWidth / 340));
-    if (k <= 1.02) return;
+    /* السطر كله على صف واحد: نصغّر كل المقاسات (--p) لحد ما يدخل عرض الشاشة */
+    var baseP = parseFloat(getComputedStyle(stage).getPropertyValue('--p')) || 1;
+    stage.classList.remove('xs');
+    stage.style.setProperty('--p', baseP + 'px');
+    void stage.offsetWidth;
+    var k = 1, guard = 0;
+    while (guard++ < 7) {
+      var avail = stage.clientWidth - 2, need = stage.scrollWidth;
+      if (need <= avail + 1) break;
+      k = k * (avail / need) * 0.995;
+      stage.style.setProperty('--p', Math.max(0.35, baseP * k).toFixed(4) + 'px');
+      void stage.offsetWidth;
+    }
+    if (k < 0.62) stage.classList.add('xs');
     Array.prototype.forEach.call(stage.querySelectorAll('.mOne'), function (el) {
       var base = parseFloat(el.getAttribute('data-sz'));
       if (!base) return;
