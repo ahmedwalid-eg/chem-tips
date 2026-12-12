@@ -659,7 +659,7 @@
     var who = cands.length ? cands[0] : null;
     if (who) p.culprit = who.i;
     p.diff = bad.map(function (kk) {
-      return { el: kk, ar: ELEM_AR[kk] || kk, l: t.L[kk] || 0, r: t.R[kk] || 0 };
+      return { el: kk, ar: elemAr(kk), l: t.L[kk] || 0, r: t.R[kk] || 0 };
     });
     p.msgKind = 'bad';
     p.msg = 'مش مظبوطة — لسه ' + toAr(bad.length) + (bad.length === 1 ? ' عنصر ' : ' عناصر ') +
