@@ -614,7 +614,7 @@
     pickLabel: '',
     prog: {},
     hist: null,
-    mode: 'auto',
+    mode: null,
     m: { counts: {}, picks: [], q: '', msg: '', msgKind: '', eqIdx: -1 }
   };
 
@@ -1169,6 +1169,21 @@
         '</div>' +
         (state.mode === 'manual' ? '' : '<div class="acts"><button class="bbtn ghost" type="button" data-act="clear">امسح</button></div>') +
       '</div>';
+
+    if (state.mode === null) {
+      var pn = root.querySelector('.panel');
+      if (pn) {
+        pn.classList.add('modeDim');
+        pn.insertAdjacentHTML('beforeend',
+          '<div class="modeOv"><div class="modeCard">' +
+            '<div class="modeTitle">اختار طريقة تكوين المعادلة</div>' +
+            '<button class="modeBtn" type="button" data-mtab="manual">' +
+              '<b>يدوى</b><span>الطالب يكوّن المركب عنصر عنصر من الجدول الدورى</span></button>' +
+            '<button class="modeBtn" type="button" data-mtab="auto">' +
+              '<b>أوتوماتيك</b><span>يكتب المتفاعلات بالعربي أو بالصيغة وإحنا نطلّع المعادلة</span></button>' +
+          '</div></div>');
+      }
+    }
   }
 
   function renderStage2() {
