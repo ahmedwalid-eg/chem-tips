@@ -23,6 +23,8 @@
     Zn: { c: '#8E90C8', r: 139 }, Ag: { c: '#CBCFD6', r: 172 }, Pb: { c: '#6C6F78', r: 202 },
     Mn: { c: '#9C7AC7', r: 205 }, X:  { c: '#8DA0BA', r: 170 }
   };
+  /* أقصى معامل يقدر الطالب يوصله — عشان المعادلات اللى أقل معاملاتها كبير (البنزين ١٥، الأوكتان ٢٥) */
+  var MAXCOEF = 25;
   function elemOf(sym) { return ELEM[sym] || ELEM.X; }
   var RU = 11.8;
   function rrel(sym) {
@@ -166,6 +168,21 @@
       if (BANK[i].r.slice().sort().join('|') === key) return i;
     }
     return -1;
+  }
+
+  /* أقرب معادلات في البنك لما مفيش تطابق: اللى بتشارك أكتر مواد من اللى كتبها */
+  function closestPicks(formulas) {
+    var want = {}, out = [];
+    (formulas || []).forEach(function (f) { want[f] = 1; });
+    BANK.forEach(function (e, idx) {
+      var shared = e.r.filter(function (f) { return want[f]; }).length;
+      if (!shared) return;
+      out.push({ i: idx, shared: shared, missing: e.r.length - shared });
+    });
+    out.sort(function (a, b) {
+      return (b.shared - a.shared) || (a.missing - b.missing) || (a.i - b.i);
+    });
+    return out.slice(0, 3);
   }
 
   function namesOf(list) {
@@ -347,12 +364,15 @@
   function sizeFor(count) { return SIZES[Math.min(count, 5) - 1] || 22; }
 
   function copies(f, count) {
-    var sz = sizeFor(count), one = '';
+    /* المعاملات الكبيرة (١٥، ٢٥) مش منطقية نرسمها كلها — بنرسم ٢ ونكتب ×العدد */
+    var shown = count <= 3 ? count : 2;
+    var sz = sizeFor(shown), one = '';
     var inner = moleculeSVG(f);
-    for (var i = 0; i < count; i++) {
+    for (var i = 0; i < shown; i++) {
       one += '<span class="mOne" data-sz="' + sz + '" style="width:' + sz + 'px;height:' + sz + 'px">' + inner + '</span>';
     }
-    return '<span class="mGrp' + (count > 2 ? '' : ' one') + '">' + one + '</span>';
+    if (count > 3) one += '<span class="mTimes" data-sz="' + sz + '">×' + count + '</span>';
+    return '<span class="mGrp' + (shown > 2 ? '' : ' one') + '">' + one + '</span>';
   }
 
   var ARROW = '<svg width="15" height="11" viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8h18"/><path d="M14 2l6 6-6 6"/></svg>';
@@ -373,6 +393,7 @@
     input: '',
     err: '',
     sugg: [],
+    picks: [],
     prog: {}
   };
 
@@ -490,6 +511,18 @@
       }).join('') + '</div>'
       : '';
 
+    var picks = (!e && state.picks.length)
+      ? '<div class="pickLabel">أقرب معادلات موجودة في البنك — دوس على اللي تقصدها:</div>' +
+        '<div class="picks">' + state.picks.map(function (k) {
+          var pe = BANK[k];
+          if (!pe) return '';
+          return '<button class="pickBtn" type="button" data-pick="' + k + '">' +
+            '<span class="pickEq">' + namesOf(pe.r) + ' ← ' + namesOf(pe.p) + '</span>' +
+            '<span class="pickType">' + pe.type + '</span>' +
+            '</button>';
+        }).join('') + '</div>'
+      : '';
+
     var stage;
     if (e) {
       stage = '<div class="eqStage">' +
@@ -518,6 +551,7 @@
         '</form>' +
         stage +
         stateHtml +
+        picks +
         sugg +
         '<div class="acts"><button class="bbtn ghost" type="button" data-act="clear">امسح</button></div>' +
       '</div>';
@@ -564,7 +598,7 @@
     root.innerHTML =
       '<div class="panel">' +
         '<div class="pHead"><div class="pTitle">وازن المعادلة</div><div class="pMeta">' + e.type + '</div></div>' +
-        '<div class="prompt">غيّر المعامل اللي قبل كل مادة بـ − و + لحد ما عدد ذرات كل عنصر يتساوى على الناحيتين.</div>' +
+        '<div class="prompt">غيّر المعامل اللي قبل كل مادة بـ − و + لحد ما عدد ذرات كل عنصر يتساوى على الناحيتين. (لو ضغطت مطوّل على + أو − بتزيد بسرعة)</div>' +
         '<div class="eqStage">' + parts.join('') + '</div>' +
         '<div class="tally">' + rows + '</div>' +
         stateHtml +
@@ -606,15 +640,34 @@
     return out;
   }
 
+  function startEquation(idx) {
+    if (!(idx >= 0 && idx < BANK.length)) return;
+    clearTimeout(chainT);
+    state.i = idx;
+    state.err = '';
+    state.sugg = [];
+    state.picks = [];
+    state.input = namesOf(BANK[idx].r);
+    state.prog[idx] = { coef: null, solved: false, msg: '', msgKind: '', culprit: -1 };
+    render();
+    chainT = setTimeout(function () {
+      if (state.stage !== 1 || state.i !== idx) return;
+      state.stage = 2;
+      render();
+    }, 1600);
+  }
+
   function submit() {
     var txt = (state.input || '').trim();
     if (!txt) return;
     state.err = '';
     state.sugg = [];
+    state.picks = [];
     var read = readReactants(txt);
     if (read.unknown.length) {
       state.err = 'مش فاهم «' + read.unknown.join('» و«') + '» — جرّب تكتب الاسم بالعربي أو بالصيغة.';
       state.sugg = suggestions();
+      if (read.formulas.length) state.picks = closestPicks(read.formulas);
       render();
       focusInput();
       return;
@@ -629,20 +682,13 @@
     var idx = findEquation(read.formulas);
     if (idx < 0) {
       state.err = 'مفيش تفاعل محفوظ بين ' + namesOf(read.formulas) + '.';
-      state.sugg = suggestions();
+      state.picks = closestPicks(read.formulas);
+      if (!state.picks.length) state.sugg = suggestions();
       render();
       focusInput();
       return;
     }
-    state.i = idx;
-    state.prog[idx] = { coef: null, solved: false, msg: '', msgKind: '', culprit: -1 };
-    render();
-    clearTimeout(chainT);
-    chainT = setTimeout(function () {
-      if (state.stage !== 1) return;
-      state.stage = 2;
-      render();
-    }, 1600);
+    startEquation(idx);
   }
 
   function focusInput() {
@@ -655,16 +701,26 @@
   function bump(i, d) {
     var c = coefs(), p = pr();
     if (!p) return;
-    c[i] = Math.min(9, Math.max(1, c[i] + d));
+    c[i] = Math.min(MAXCOEF, Math.max(1, c[i] + d));
     p.solved = false; p.msg = ''; p.culprit = -1;
     render();
   }
+
+  /* ضغط مطوّل على + أو − يزوّد بسرعة (المعاملات الكبيرة زى ١٥ و٢٥) */
+  var holdT = null, holdI = null, holdUsed = false;
+  function stopHold() {
+    if (holdT) { clearTimeout(holdT); holdT = null; }
+    if (holdI) { clearInterval(holdI); holdI = null; }
+  }
+  document.addEventListener('pointerup', stopHold);
+  document.addEventListener('pointercancel', stopHold);
+  document.addEventListener('pointerleave', stopHold);
 
   function doAct(act) {
     var p = pr();
     if (act === 'clear') {
       clearTimeout(chainT);
-      state.i = -1; state.input = ''; state.err = ''; state.sugg = [];
+      state.i = -1; state.input = ''; state.err = ''; state.sugg = []; state.picks = [];
       render();
       focusInput();
       return;
@@ -674,7 +730,7 @@
     if (act === 'check2') { evaluate(); p.solved = tally().ok && p.msgKind === 'ok'; render(); return; }
     if (act === 'restart') {
       clearTimeout(chainT);
-      state.i = -1; state.input = ''; state.err = ''; state.sugg = [];
+      state.i = -1; state.input = ''; state.err = ''; state.sugg = []; state.picks = [];
       state.stage = 1;
       render();
       focusInput();
@@ -682,9 +738,31 @@
     }
   }
 
+  root.addEventListener('pointerdown', function (ev) {
+    var el = ev.target.closest('[data-bump]');
+    if (!el || ev.button) return;
+    var i = +el.getAttribute('data-bump'), d = +el.getAttribute('data-d');
+    holdUsed = true;
+    stopHold();
+    bump(i, d);
+    holdT = setTimeout(function () {
+      holdI = setInterval(function () {
+        var c = coefs();
+        if (!c.length || (d > 0 && c[i] >= MAXCOEF) || (d < 0 && c[i] <= 1)) { stopHold(); return; }
+        bump(i, d);
+      }, 110);
+    }, 380);
+  });
+
   root.addEventListener('click', function (ev) {
     var el = ev.target.closest('[data-bump]');
-    if (el) { bump(+el.getAttribute('data-bump'), +el.getAttribute('data-d')); return; }
+    if (el) {
+      if (holdUsed) { holdUsed = false; return; }
+      bump(+el.getAttribute('data-bump'), +el.getAttribute('data-d'));
+      return;
+    }
+    el = ev.target.closest('[data-pick]');
+    if (el) { startEquation(+el.getAttribute('data-pick')); return; }
     el = ev.target.closest('[data-ex]');
     if (el) { state.input = el.getAttribute('data-ex'); submit(); return; }
     el = ev.target.closest('[data-act]');
