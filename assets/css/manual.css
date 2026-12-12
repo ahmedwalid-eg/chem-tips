@@ -52,8 +52,9 @@
 .asmInfo{flex:1;min-width:0;text-align:right}
 .asmForm{font:700 calc(28 * var(--p))/1 'Cairo',sans-serif;letter-spacing:.4px;direction:ltr;text-align:right}
 .asmForm sub{font-size:.55em;vertical-align:-.25em}
-.asmEn{font:600 calc(12.5 * var(--p))/1.3 inherit;color:var(--muted);margin-top:calc(6 * var(--p));direction:ltr;text-align:left}
-.asmAr{font:600 calc(13 * var(--p))/1.3 'Cairo',sans-serif;color:var(--txt);margin-top:calc(2 * var(--p))}
+.asmAr{font:700 calc(14 * var(--p))/1.3 'Cairo',sans-serif;color:var(--txt);margin-top:calc(6 * var(--p))}
+.asmEn{font:600 calc(11.5 * var(--p))/1.3 inherit;color:var(--muted);margin-top:calc(2 * var(--p));direction:ltr;text-align:right}
+.asmDesc{font:500 calc(11 * var(--p))/1.5 'Cairo',sans-serif;color:var(--muted2);margin-top:calc(5 * var(--p))}
 .asmEmpty{font:500 calc(13 * var(--p))/1.6 'Cairo',sans-serif;color:var(--muted);text-align:center;padding:calc(10 * var(--p)) 0}
 .atomRows{display:flex;flex-wrap:wrap;gap:calc(6 * var(--p));margin-top:calc(10 * var(--p))}
 .atomChip{display:flex;align-items:center;gap:calc(5 * var(--p));background:rgba(255,255,255,.06);

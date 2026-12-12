@@ -91,13 +91,15 @@
         var e=el(s)||{};
         return '<span class="atomChip"><i class="atomDot" style="background:'+col(s)+'"></i>'+e.ar+' <b>'+st.counts[s]+'</b></span>';
       }).join('');
+      var desc = syms.map(function(s){ var e=el(s)||{}; return st.counts[s]+' '+(e.ar||s); }).join(' و');
       body='<div class="asmTop">'
-        +'<div class="asmMol">'+molSVG(f)+'</div>'
         +'<div class="asmInfo">'
           +'<div class="asmForm">'+f.replace(/(\d+)/g,'<sub>$1</sub>')+'</div>'
-          +'<div class="asmEn">'+(nm?nm.en:'— غير مسجّل —')+'</div>'
           +'<div class="asmAr">'+(nm?nm.ar:'المركب ده مش في المكتبة')+'</div>'
-        +'</div></div>'
+          +'<div class="asmEn">'+(nm?nm.en:'—')+'</div>'
+          +'<div class="asmDesc">'+desc+'</div>'
+        +'</div>'
+        +'<div class="asmMol">'+molSVG(f)+'</div></div>'
         +'<div class="atomRows">'+rows+'</div>'
         +(nm ? '<div class="okBar"><span class="okIco">✓</span>تم تركيب جزيء '+nm.ar+' بنجاح!</div><div class="prog"><i style="width:'+Math.min(100,30+syms.length*18)+'%"></i></div>' : '');
     }
