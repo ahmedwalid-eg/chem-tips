@@ -550,7 +550,7 @@
     return '<span class="mGrp' + (shown > 2 ? '' : ' one') + '">' + one + '</span>';
   }
 
-  var ARROW = '<svg width="26" height="16" viewBox="0 0 30 18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9h24"/><path d="M18 2l8 7-8 7"/></svg>';
+  var ARROW = '<span class="arw"><i></i></span>';
   function arrowOp(cond) {
     return '<span class="mOpCol">' +
       (cond ? '<span class="mCond">' + cond + '</span>' : '') +
