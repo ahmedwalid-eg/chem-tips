@@ -348,7 +348,7 @@
     var sz = sizeFor(count), one = '';
     var inner = moleculeSVG(f);
     for (var i = 0; i < count; i++) {
-      one += '<span class="mOne" style="width:' + sz + 'px;height:' + sz + 'px">' + inner + '</span>';
+      one += '<span class="mOne" data-sz="' + sz + '" style="width:' + sz + 'px;height:' + sz + 'px">' + inner + '</span>';
     }
     return '<span class="mGrp' + (count > 2 ? '' : ' one') + '">' + one + '</span>';
   }
@@ -476,7 +476,7 @@
 
   function molBlock(f, cls) {
     var s = sizeFor(1);
-    return '<span class="mBlock' + (cls || '') + '"><span class="mGrp one"><span class="mOne" style="width:' + s + 'px;height:' + s + 'px">' +
+    return '<span class="mBlock' + (cls || '') + '"><span class="mGrp one"><span class="mOne" data-sz="' + s + '" style="width:' + s + 'px;height:' + s + 'px">' +
       moleculeSVG(f) + '</span></span><span class="mCap"><span class="mCapTop"><span class="fm">' + fmt(f) + '</span></span>' + nm(f) + '</span></span>';
   }
 
@@ -570,9 +570,29 @@
       '</div>';
   }
 
+  function fitMols() {
+    var stage = root.querySelector('.eqStage');
+    if (!stage || stage.classList.contains('bare')) return;
+    var k = Math.max(1, Math.min(1.32, stage.clientWidth / 340));
+    if (k <= 1.02) return;
+    Array.prototype.forEach.call(stage.querySelectorAll('.mOne'), function (el) {
+      var base = parseFloat(el.getAttribute('data-sz'));
+      if (!base) return;
+      el.style.width = (base * k).toFixed(1) + 'px';
+      el.style.height = (base * k).toFixed(1) + 'px';
+    });
+  }
+
+  var fitT = null;
+  window.addEventListener('resize', function () {
+    clearTimeout(fitT);
+    fitT = setTimeout(fitMols, 150);
+  });
+
   function render() {
     renderSteps();
     if (state.stage === 1) renderStage1(); else renderStage2();
+    fitMols();
   }
 
   /* ---------------- أفعال ---------------- */
