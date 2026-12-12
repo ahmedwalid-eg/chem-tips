@@ -113,9 +113,12 @@
   function keyOf(s) { return norm(s).replace(/\+/g, ''); }
 
   var PATTERNS = null;
+  var EXACT = null; /* صيغ بحروفها الأصلية — عشان CO (أول أكسيد الكربون) ميتلخبطش مع Co (الكوبالت) */
   function buildPatterns() {
     if (PATTERNS) return PATTERNS;
     PATTERNS = {};
+    EXACT = {};
+    Object.keys(SPECIES).forEach(function (f) { EXACT[f] = f; });
     Object.keys(SPECIES).forEach(function (f) {
       var keys = [keyOf(f)];
       (SPECIES[f].al || []).forEach(function (a) { keys.push(keyOf(a)); });
@@ -153,6 +156,7 @@
   function readReactants(text) {
     var P = buildPatterns();
     var onlyReactants = (text || '').split(/->|=>|→|⇌|=|⟶/)[0];
+    var rawToks = (onlyReactants || '').split('+').map(function (x) { return x.trim(); });
     var tokens = norm(onlyReactants).split('+').filter(Boolean);
     var formulas = [], unknown = [], i = 0;
     while (i < tokens.length) {
@@ -160,6 +164,11 @@
       if (COND_WORDS[tokens[i]]) { i++; continue; }
       /* لو التوكن صيغة لاتينية (C · O2 · CH4) ممنوع نلزقه باللي بعده، وإلا C + O2 تتحوّل CO2 */
       var latin = /^[a-z0-9()]+$/.test(tokens[i]);
+      if (latin && EXACT[rawToks[i]]) {
+        if (formulas.indexOf(EXACT[rawToks[i]]) < 0) formulas.push(EXACT[rawToks[i]]);
+        i++;
+        continue;
+      }
       for (len = latin ? 1 : Math.min(5, tokens.length - i); len >= 1; len--) {
         cand = tokens.slice(i, i + len).join('');
         if (P[cand]) { hit = P[cand]; break; }
