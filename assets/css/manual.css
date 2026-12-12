@@ -1,0 +1,80 @@
+/* ============ التكوين اليدوى (معاينة) ============ */
+.previewBody .balBody{padding-bottom:calc(20 * var(--p))}
+.panel.dimmed{filter:blur(2px) brightness(.55);opacity:.55;pointer-events:none}
+.mtabScrim{position:absolute;inset:0;background:rgba(4,8,15,.55);backdrop-filter:blur(1px);z-index:5}
+.mSheet{position:absolute;left:0;right:0;bottom:0;z-index:6;max-height:96%;overflow:auto;
+  background:linear-gradient(180deg,#16223A,#0E1728 42%,#0B1322);border-top:1px solid var(--line);
+  border-radius:calc(24 * var(--p)) calc(24 * var(--p)) 0 0;padding:calc(10 * var(--p)) calc(14 * var(--p)) calc(16 * var(--p));
+  box-shadow:0 -20px 40px rgba(0,0,0,.45)}
+
+/* التابات */
+.mtabs{display:flex;gap:calc(6 * var(--p));background:rgba(255,255,255,.045);border:1px solid var(--line);
+  border-radius:calc(14 * var(--p));padding:calc(4 * var(--p));margin:0 0 calc(12 * var(--p))}
+.mtab{flex:1;border:0;background:transparent;color:var(--muted);font:600 calc(15 * var(--p))/1 'Cairo',sans-serif;
+  padding:calc(11 * var(--p)) 0;border-radius:calc(11 * var(--p));cursor:pointer;transition:.18s}
+.mtab.on{color:#04121A;background:linear-gradient(135deg,var(--teal),var(--blue));
+  box-shadow:0 calc(6 * var(--p)) calc(16 * var(--p)) rgba(45,212,191,.22)}
+
+/* البحث */
+.mSearch{display:flex;align-items:center;gap:calc(8 * var(--p));background:rgba(255,255,255,.05);
+  border:1px solid var(--line);border-radius:calc(13 * var(--p));padding:calc(10 * var(--p)) calc(12 * var(--p));
+  margin-bottom:calc(10 * var(--p))}
+.mSearch input{flex:1;border:0;background:transparent;color:var(--txt);font:500 calc(14 * var(--p))/1.4 inherit;outline:0}
+.mSearch input::placeholder{color:var(--muted2)}
+
+/* الجدول الدورى */
+.ptWrap{overflow:auto;margin:0 calc(-2 * var(--p)) calc(12 * var(--p));padding:0 calc(2 * var(--p))}
+.ptGrid{display:grid;grid-template-columns:repeat(18,calc(19 * var(--p)));gap:calc(2.5 * var(--p));
+  direction:ltr;justify-content:start}
+.ptCell{grid-column:auto;aspect-ratio:1;border:1px solid rgba(255,255,255,.07);border-radius:calc(4 * var(--p));
+  background:rgba(255,255,255,.045);color:var(--txt);font:600 calc(8.5 * var(--p))/1 'Cairo',sans-serif;
+  display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;transition:.15s}
+.ptCell.alkali{background:rgba(244,114,182,.16);border-color:rgba(244,114,182,.28)}
+.ptCell.alkaline{background:rgba(251,146,60,.16);border-color:rgba(251,146,60,.28)}
+.ptCell.transition{background:rgba(96,165,250,.14);border-color:rgba(96,165,250,.26)}
+.ptCell.nonmetal{background:rgba(45,212,191,.14);border-color:rgba(45,212,191,.26)}
+.ptCell.noble{background:rgba(167,139,250,.16);border-color:rgba(167,139,250,.28)}
+.ptCell.metalloid{background:rgba(163,230,53,.14);border-color:rgba(163,230,53,.26)}
+.ptCell.other{background:rgba(148,163,184,.14);border-color:rgba(148,163,184,.24)}
+.ptCell:active{transform:scale(.9)}
+.ptCell.has{outline:calc(1.6 * var(--p)) solid var(--teal);outline-offset:calc(1 * var(--p))}
+.ptCell .cnt{position:absolute;font-size:calc(7 * var(--p));transform:translate(calc(6 * var(--p)),calc(-6 * var(--p)));
+  color:var(--teal);font-weight:700}
+.ptCell{position:relative}
+.ptSpacer{visibility:hidden}
+
+/* لوحة التركيب */
+.asm{border:1px solid var(--line);border-radius:calc(16 * var(--p));padding:calc(12 * var(--p));
+  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));margin-bottom:calc(10 * var(--p))}
+.asmTop{display:flex;align-items:flex-start;justify-content:space-between;gap:calc(8 * var(--p))}
+.asmMol{width:calc(96 * var(--p));height:calc(96 * var(--p));flex:0 0 auto}
+.asmMol svg{width:100%;height:100%;display:block}
+.asmInfo{flex:1;min-width:0;text-align:right}
+.asmForm{font:700 calc(28 * var(--p))/1 'Cairo',sans-serif;letter-spacing:.4px;direction:ltr;text-align:right}
+.asmForm sub{font-size:.55em;vertical-align:-.25em}
+.asmEn{font:600 calc(12.5 * var(--p))/1.3 inherit;color:var(--muted);margin-top:calc(6 * var(--p));direction:ltr;text-align:left}
+.asmAr{font:600 calc(13 * var(--p))/1.3 'Cairo',sans-serif;color:var(--txt);margin-top:calc(2 * var(--p))}
+.asmEmpty{font:500 calc(13 * var(--p))/1.6 'Cairo',sans-serif;color:var(--muted);text-align:center;padding:calc(10 * var(--p)) 0}
+.atomRows{display:flex;flex-wrap:wrap;gap:calc(6 * var(--p));margin-top:calc(10 * var(--p))}
+.atomChip{display:flex;align-items:center;gap:calc(5 * var(--p));background:rgba(255,255,255,.06);
+  border:1px solid var(--line);border-radius:calc(9 * var(--p));padding:calc(5 * var(--p)) calc(8 * var(--p));
+  font:600 calc(11.5 * var(--p))/1 'Cairo',sans-serif}
+.atomDot{width:calc(8 * var(--p));height:calc(8 * var(--p));border-radius:50%}
+.atomChip b{color:var(--teal);font-weight:700}
+.okBar{display:flex;align-items:center;gap:calc(7 * var(--p));margin-top:calc(11 * var(--p));
+  font:600 calc(12.5 * var(--p))/1.3 'Cairo',sans-serif;color:var(--teal)}
+.okBar .okIco{width:calc(17 * var(--p));height:calc(17 * var(--p));border-radius:50%;
+  background:rgba(45,212,191,.16);border:1px solid rgba(45,212,191,.45);display:flex;align-items:center;justify-content:center;
+  font-size:calc(10 * var(--p))}
+.prog{height:calc(4 * var(--p));border-radius:99px;background:rgba(255,255,255,.08);margin-top:calc(9 * var(--p));overflow:hidden}
+.prog i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--teal),var(--blue));transition:width .25s}
+.asmBtns{display:flex;gap:calc(8 * var(--p))}
+.btnGhost{flex:0 0 auto;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--muted);
+  font:600 calc(13 * var(--p))/1 'Cairo',sans-serif;padding:calc(12 * var(--p)) calc(14 * var(--p));border-radius:calc(13 * var(--p));cursor:pointer}
+.btnMain{flex:1;border:0;color:#04121A;font:700 calc(14 * var(--p))/1 'Cairo',sans-serif;padding:calc(13 * var(--p)) calc(12 * var(--p));
+  border-radius:calc(13 * var(--p));background:linear-gradient(135deg,var(--teal),var(--blue));cursor:pointer;
+  box-shadow:0 calc(8 * var(--p)) calc(20 * var(--p)) rgba(45,212,191,.2)}
+.btnMain:disabled{opacity:.4;box-shadow:none;cursor:default}
+.pickedRow{display:flex;flex-wrap:wrap;gap:calc(6 * var(--p));margin-top:calc(9 * var(--p))}
+.pickChip{font:600 calc(11.5 * var(--p))/1 'Cairo',sans-serif;background:rgba(91,141,239,.14);
+  border:1px solid rgba(91,141,239,.32);color:#CFE0FF;border-radius:calc(9 * var(--p));padding:calc(6 * var(--p)) calc(9 * var(--p));direction:ltr}
