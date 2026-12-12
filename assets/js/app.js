@@ -315,7 +315,7 @@
     html += '<button class="orb tapme" type="button" id="orbBtn" aria-label="توزيع الإلكترونات">';
     html += '<div class="orbTxt"><div class="k">توزيع المدارات</div><div class="v">' + shellsTxt(e) + '</div>';
     html += '<div class="s"><b>دوس</b> تشوف الإلكترونات بتتملى واحدة واحدة</div></div>';
-    html += miniOrbit(e);
+    html += '<svg class="cardAtom" id="cardAtom" viewBox="0 0 400 400" aria-hidden="true"></svg>';
     html += '<span class="orbGo"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></span>';
     html += '</button>';
 
@@ -332,6 +332,8 @@
     sheetInner.innerHTML = html;
     sheetInner.scrollTop = 0;
     sheetInner.querySelector('[data-close]').addEventListener('click', function () { closeSheetRoute(); });
+    var ca = document.getElementById('cardAtom');
+    if (ca) paintAtom(ca, e, { rmin: 92, rmax: 176, flat: 0.34, er: 19, nrMin: 26, nrMax: 40 });
     var orb = $('#orbBtn');
     if (orb) orb.addEventListener('click', function () { go('#/table/' + e.n + '/e'); });
   }
@@ -454,19 +456,20 @@
 
   function clearElecTimers() { elecTimers.forEach(clearTimeout); elecTimers = []; }
 
-  function buildAtom(e) {
-    var svg = $('#atomSvg');
+  /* بيرسم مجسم الذرة 3D جوه أى SVG — بنستخدمه فى شاشة التوزيع وكارت العنصر */
+  function paintAtom(svg, e, opt) {
+    opt = opt || {};
     svg.innerHTML = '';
     var shells = e.shells || [];
     var col = catOf(e).c;
     var NS = 'http://www.w3.org/2000/svg';
-    var Rmin = 66, Rmax = 186, C = 200;
+    var Rmin = opt.rmin || 66, Rmax = opt.rmax || 186, C = 200;
     var TILT = [0, 62, -56, 40, -34, 26, -20, 16];
-    var FLAT = 0.38;
+    var FLAT = opt.flat || 0.38;
     var radii = shells.map(function (_, i) {
       return shells.length === 1 ? 118 : Rmin + (Rmax - Rmin) * i / (shells.length - 1);
     });
-    var er = shells.length <= 3 ? 8 : shells.length <= 5 ? 6 : 4.8;
+    var er = opt.er || (shells.length <= 3 ? 8 : shells.length <= 5 ? 6 : 4.8);
 
     /* تعريفات التدرجات: كرة إلكترون لامعة + هالة النواة */
     var defs = document.createElementNS(NS, 'defs');
@@ -499,7 +502,7 @@
     defs.appendChild(halo);
     svg.appendChild(defs);
 
-    var nr = Math.max(15, Math.min(26, radii[0] * 0.34));
+    var nr = Math.max(opt.nrMin || 15, Math.min(opt.nrMax || 26, radii[0] * 0.34));
     var glowR = nr * 2.6;
     var backG = document.createElementNS(NS, 'g');
     var frontG = document.createElementNS(NS, 'g');
@@ -570,6 +573,10 @@
     frontG.appendChild(nuc);
 
     return { rings: rings, dots: dots, groups: groups, shells: shells, col: col };
+  }
+
+  function buildAtom(e) {
+    return paintAtom($('#atomSvg'), e, {});
   }
 
   function buildShellChips(e) {
