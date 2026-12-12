@@ -384,6 +384,7 @@
       p.anim = false;
       render();
       setTimeout(function () {
+        if (state.stage !== 1) return;   // لو هو قلب المرحلة بنفسه، مانغيّرهاش عليه
         state.stage = 2;
         p.msg = '';
         render();
