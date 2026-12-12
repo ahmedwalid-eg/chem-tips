@@ -512,7 +512,7 @@ img{display:block;max-width:100%}
 .eqStage{
   margin-top:calc(12 * var(--p));padding:calc(13 * var(--p)) calc(6 * var(--p)) calc(10 * var(--p));
   border-radius:calc(16 * var(--p));background:rgba(255,255,255,.03);border:1px solid var(--line2);
-  display:flex;align-items:flex-end;justify-content:center;gap:calc(2 * var(--p));flex-wrap:wrap;
+  display:flex;align-items:flex-end;justify-content:space-between;gap:calc(2 * var(--p));flex-wrap:wrap;
   direction:ltr;font-family:'Noto Sans',sans-serif;min-height:calc(96 * var(--p));
 }
 .mBlock{display:flex;flex-direction:column;align-items:center;gap:calc(6 * var(--p))}
