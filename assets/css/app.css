@@ -81,6 +81,11 @@ img{display:block;max-width:100%}
 .wRings span:nth-child(3){animation-delay:4s}
 @keyframes ringPulse{0%{transform:scale(.6);opacity:0}35%{opacity:.9}100%{transform:scale(1.5);opacity:0}}
 
+.wLogo{
+  width:calc(166 * var(--p));height:auto;display:block;
+  filter:drop-shadow(0 calc(16 * var(--p)) calc(34 * var(--p)) rgba(45,212,191,.16));
+  animation:markFloat 5.5s ease-in-out infinite;
+}
 .wInner{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;
   padding:0 calc(24 * var(--p));text-align:center;width:100%}
 .wTitle{
