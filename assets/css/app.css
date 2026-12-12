@@ -635,10 +635,11 @@ img{display:block;max-width:100%}
 .mOpCol .mOp{color:#8FA6BF}
 .mOpCol .mOp{padding-bottom:0}
 .mCond{
-  max-width:calc(104 * var(--p));white-space:normal;text-align:center;
-  font-size:calc(10.5 * var(--p));font-weight:700;line-height:1.25;color:#0E2B33;direction:rtl;
+  max-width:calc(112 * var(--p));white-space:normal;text-align:center;
+  font-family:'Cairo','Noto Sans Arabic',system-ui,sans-serif;
+  font-size:calc(11.2 * var(--p));font-weight:600;line-height:1.45;letter-spacing:0;color:#0E2B33;direction:rtl;
   background:linear-gradient(180deg,#7FF0DC,#3FD3BE);border:1px solid rgba(127,240,220,.75);
-  border-radius:calc(9 * var(--p));padding:calc(2.5 * var(--p)) calc(7 * var(--p));
+  border-radius:calc(10 * var(--p));padding:calc(3.5 * var(--p)) calc(9 * var(--p));
   box-shadow:0 2px calc(9 * var(--p)) rgba(45,212,191,.35);
 }
 
