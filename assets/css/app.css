@@ -632,9 +632,12 @@ img{display:block;max-width:100%}
 
 /* شرط التفاعل فوق السهم */
 .mOpCol{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end;gap:calc(4 * var(--p));padding-bottom:calc(15 * var(--p));min-width:calc(30 * var(--p))}
-.mOpCol .arw{position:relative;display:block;width:calc(100% + 7 * var(--p));margin-left:calc(-3.5 * var(--p));height:calc(16 * var(--p));color:#8FA6BF}
-.mOpCol .arw::before{content:'';position:absolute;top:50%;left:0;right:calc(6 * var(--p));height:calc(2.3 * var(--p));margin-top:calc(-1.15 * var(--p));background:currentColor;border-radius:calc(2 * var(--p))}
-.mOpCol .arw i{position:absolute;top:50%;right:calc(1 * var(--p));width:calc(8 * var(--p));height:calc(8 * var(--p));border-top:calc(2.3 * var(--p)) solid currentColor;border-right:calc(2.3 * var(--p)) solid currentColor;border-top-right-radius:calc(1.6 * var(--p));transform:translateY(-50%) rotate(45deg)}
+.mOpCol .arw9{position:relative;display:block;width:calc(100% + 7 * var(--p));margin-left:calc(-3.5 * var(--p));height:calc(15 * var(--p))}
+.mOpCol .arw9::before{content:'';position:absolute;top:50%;left:0;right:calc(6.5 * var(--p));height:calc(3.5 * var(--p));margin-top:calc(-1.75 * var(--p));
+  background:linear-gradient(90deg,#7FF0DC,#4A86C8);border-radius:calc(2 * var(--p))}
+.mOpCol .arw9::after{content:'';position:absolute;top:50%;right:0;transform:translateY(-50%);
+  border-top:calc(5.4 * var(--p)) solid transparent;border-bottom:calc(5.4 * var(--p)) solid transparent;
+  border-left:calc(8.5 * var(--p)) solid #4A86C8}
 .mOpCol .mOp{color:#8FA6BF}
 .mOpCol .mOp{padding-bottom:0}
 .mOpCol .mCond{width:100%}

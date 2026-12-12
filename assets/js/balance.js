@@ -556,7 +556,7 @@
     return '<span class="mGrp' + (shown > 2 ? '' : ' one') + '">' + one + '</span>';
   }
 
-  var ARROW = '<span class="arw"><i></i></span>';
+  var ARROW = '<span class="arw9"></span>';
   function arrowOp(cond) {
     return '<span class="mOpCol">' +
       (cond ? '<span class="mCond">' + cond + '</span>' : '') +
