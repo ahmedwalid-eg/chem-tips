@@ -461,59 +461,113 @@
     var col = catOf(e).c;
     var NS = 'http://www.w3.org/2000/svg';
     var Rmin = 66, Rmax = 186, C = 200;
+    var TILT = [0, 62, -56, 40, -34, 26, -20, 16];
+    var FLAT = 0.38;
     var radii = shells.map(function (_, i) {
       return shells.length === 1 ? 118 : Rmin + (Rmax - Rmin) * i / (shells.length - 1);
     });
-    var er = shells.length <= 3 ? 7 : shells.length <= 5 ? 5.4 : 4.3;
-    var nr = Math.max(16, Math.min(30, radii[0] * 0.44));
+    var er = shells.length <= 3 ? 8 : shells.length <= 5 ? 6 : 4.8;
+
+    /* تعريفات التدرجات: كرة إلكترون لامعة + هالة النواة */
+    var defs = document.createElementNS(NS, 'defs');
+    shells.forEach(function (_, i) {
+      var g = document.createElementNS(NS, 'radialGradient');
+      g.setAttribute('id', 'eg' + i);
+      g.setAttribute('cx', '34%'); g.setAttribute('cy', '30%'); g.setAttribute('r', '75%');
+      [['0%', '#FFFFFF', 1], ['38%', lighten(col, 0.45), 1], ['100%', rgba(col, 0.95), 1]].forEach(function (st) {
+        var s2 = document.createElementNS(NS, 'stop');
+        s2.setAttribute('offset', st[0]); s2.setAttribute('stop-color', st[1]); s2.setAttribute('stop-opacity', st[2]);
+        g.appendChild(s2);
+      });
+      defs.appendChild(g);
+    });
+    var ng = document.createElementNS(NS, 'radialGradient');
+    ng.setAttribute('id', 'nucGrad');
+    [['0%', '#FFFFFF', 0.95], ['30%', lighten(col, 0.5), 0.9], ['70%', col, 0.85], ['100%', rgba(col, 0.15), 0.5]].forEach(function (st) {
+      var s2 = document.createElementNS(NS, 'stop');
+      s2.setAttribute('offset', st[0]); s2.setAttribute('stop-color', st[1]); s2.setAttribute('stop-opacity', st[2]);
+      ng.appendChild(s2);
+    });
+    defs.appendChild(ng);
+    var halo = document.createElementNS(NS, 'radialGradient');
+    halo.setAttribute('id', 'nucHalo');
+    [['0%', rgba(col, 0.55), 0.75], ['60%', rgba(col, 0.22), 0.35], ['100%', rgba(col, 0), 0]].forEach(function (st) {
+      var s2 = document.createElementNS(NS, 'stop');
+      s2.setAttribute('offset', st[0]); s2.setAttribute('stop-color', st[1]); s2.setAttribute('stop-opacity', st[2]);
+      halo.appendChild(s2);
+    });
+    defs.appendChild(halo);
+    svg.appendChild(defs);
+
+    var nr = Math.max(15, Math.min(26, radii[0] * 0.34));
+    var glowR = nr * 2.6;
+    var backG = document.createElementNS(NS, 'g');
+    var frontG = document.createElementNS(NS, 'g');
+    svg.appendChild(backG); svg.appendChild(frontG);
 
     var rings = [], dots = [], groups = [];
-    radii.forEach(function (r) {
-      var c = document.createElementNS(NS, 'circle');
-      c.setAttribute('cx', C); c.setAttribute('cy', C); c.setAttribute('r', r);
-      c.setAttribute('class', 'ring');
-      svg.appendChild(c);
-      rings.push(c);
-    });
-
     shells.forEach(function (count, i) {
-      var r = radii[i];
-      var g = document.createElementNS(NS, 'g');   // مجموعة واحدة لكل مدار: هى اللى بتلف
-      g.setAttribute('class', 'orbit');
-      g.setAttribute('data-shell', i);
-      svg.appendChild(g);
-      groups.push(g);
+      var r = radii[i], tilt = TILT[i % TILT.length];
+      var wrap = document.createElementNS(NS, 'g');
+      wrap.setAttribute('transform', 'rotate(' + tilt + ' 200 200)');
+
+      var el = document.createElementNS(NS, 'ellipse');
+      el.setAttribute('cx', C); el.setAttribute('cy', C);
+      el.setAttribute('rx', r); el.setAttribute('ry', r * FLAT);
+      el.setAttribute('class', 'ring3d');
+      wrap.appendChild(el);
+      rings.push(el);
+
+      /* نص المدار الخلفى والنصف الأمامى: عشان الإلكترونات تعدى ورا النواة */
+      var gb = document.createElementNS(NS, 'g');
+      var gf = document.createElementNS(NS, 'g');
+      var cls = (i % 2 ? 'spin-ccw' : 'spin-cw');
+      var dur = (11 + i * 3.2).toFixed(1) + 's';
+      [gb, gf].forEach(function (g) {
+        g.setAttribute('class', 'orbit ' + cls);
+        g.style.setProperty('--d', dur);
+        g.setAttribute('data-shell', i);
+        wrap.appendChild(g);
+        groups.push(g);
+      });
       for (var j = 0; j < count; j++) {
         var a = (-90 + 360 * j / count) * Math.PI / 180;
         var d = document.createElementNS(NS, 'circle');
         d.setAttribute('cx', (C + r * Math.cos(a)).toFixed(2));
-        d.setAttribute('cy', (C + r * Math.sin(a)).toFixed(2));
-        d.setAttribute('r', er);
-        d.setAttribute('fill', lighten(col, 0.3));
-        d.setAttribute('class', 'edot');
-        g.appendChild(d);
+        d.setAttribute('cy', (C + r * FLAT * Math.sin(a)).toFixed(2));
+        var behind = Math.sin(a) < 0;
+        d.setAttribute('r', (er * (behind ? 0.82 : 1)).toFixed(2));
+        d.setAttribute('fill', 'url(#eg' + i + ')');
+        d.setAttribute('class', 'electron' + (behind ? ' back' : ''));
+        (behind ? gb : gf).appendChild(d);
         dots.push({ i: i, el: d });
       }
+      backG.appendChild(wrap);
     });
 
     var nuc = document.createElementNS(NS, 'g');
     nuc.setAttribute('class', 'nucleus');
+    var gl = document.createElementNS(NS, 'circle');
+    gl.setAttribute('cx', C); gl.setAttribute('cy', C); gl.setAttribute('r', glowR);
+    gl.setAttribute('fill', 'url(#nucHalo)');
+    gl.setAttribute('class', 'nucHalo');
+    nuc.appendChild(gl);
     var nc = document.createElementNS(NS, 'circle');
     nc.setAttribute('cx', C); nc.setAttribute('cy', C); nc.setAttribute('r', nr);
-    nc.setAttribute('fill', rgba(col, 0.18));
-    nc.setAttribute('stroke', rgba(col, 0.85));
-    nc.setAttribute('stroke-width', '1.6');
+    nc.setAttribute('fill', 'url(#nucGrad)');
+    nc.setAttribute('class', 'nucBall');
     nuc.appendChild(nc);
     var tx = document.createElementNS(NS, 'text');
-    tx.setAttribute('x', C); tx.setAttribute('y', C + nr * 0.36);
+    tx.setAttribute('x', C); tx.setAttribute('y', C + nr * 0.34);
     tx.setAttribute('text-anchor', 'middle');
     tx.setAttribute('font-family', 'Noto Sans');
-    tx.setAttribute('font-size', Math.round(nr * 0.85));
+    tx.setAttribute('font-size', Math.round(nr * 0.9));
     tx.setAttribute('font-weight', '700');
-    tx.setAttribute('fill', lighten(col, 0.55));
+    tx.setAttribute('fill', '#FFFFFF');
+    tx.setAttribute('class', 'nucSym');
     tx.textContent = e.sym;
     nuc.appendChild(tx);
-    svg.appendChild(nuc);
+    frontG.appendChild(nuc);
 
     return { rings: rings, dots: dots, groups: groups, shells: shells, col: col };
   }
