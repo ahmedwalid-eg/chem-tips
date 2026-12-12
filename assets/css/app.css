@@ -629,3 +629,12 @@ img{display:block;max-width:100%}
   border:1px solid rgba(45,212,191,.34);color:#8FEBDC;
   font-size:calc(11.5 * var(--p));font-weight:700;direction:ltr;
 }
+
+/* شرط التفاعل فوق السهم */
+.mOpCol{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:calc(3 * var(--p))}
+.mCond{
+  max-width:calc(96 * var(--p));white-space:normal;text-align:center;
+  font-size:calc(9.5 * var(--p));line-height:1.2;color:#A9BDD4;direction:rtl;
+  background:rgba(255,255,255,.05);border:1px solid var(--line2);
+  border-radius:calc(7 * var(--p));padding:calc(1.5 * var(--p)) calc(5 * var(--p));
+}

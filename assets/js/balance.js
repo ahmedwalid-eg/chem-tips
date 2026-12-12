@@ -123,6 +123,14 @@
     return prev[n];
   }
 
+  /* كلمات الشروط — بتتشال من الكلام قبل ما ندور على المواد، وبتستخدم بعدين لاختيار الحالة */
+  var COND_WORDS = {
+    'مركز': 1, 'مركزه': 1, 'مخفف': 1, 'مخففه': 1, 'حفاز': 1, 'حراره': 1, 'تسخين': 1,
+    'ساخن': 1, 'ساخنه': 1, 'بارد': 1, 'بارده': 1, 'بخار': 1, 'ضوء': 1, 'كهرباء': 1,
+    'كهربايى': 1, 'كهرباي': 1, 'محدود': 1, 'زايد': 1, 'زائده': 1, 'بلاتين': 1, 'نيكل': 1,
+    'عاليه': 1, 'عالى': 1, 'جدا': 1, 'قلوى': 1, 'احتراق': 1, 'ذوبان': 1, 'بطيئه': 1, 'بدون': 1, 'كميه': 1, 'قليله': 1, 'زياده': 1
+  };
+
   /* بيرجّع { formulas: [...], unknown: [...] } */
   function readReactants(text) {
     var P = buildPatterns();
@@ -130,6 +138,7 @@
     var formulas = [], unknown = [], i = 0;
     while (i < tokens.length) {
       var hit = null, len, k, cand, tok;
+      if (COND_WORDS[tokens[i]]) { i++; continue; }
       /* لو التوكن صيغة لاتينية (C · O2 · CH4) ممنوع نلزقه باللي بعده، وإلا C + O2 تتحوّل CO2 */
       var latin = /^[a-z0-9()]+$/.test(tokens[i]);
       for (len = latin ? 1 : Math.min(5, tokens.length - i); len >= 1; len--) {
@@ -170,6 +179,29 @@
     return -1;
   }
 
+  /* كل المعادلات اللي متفاعلاتها هى اللى كتبها (ممكن يكونوا أكتر من واحدة بشروط مختلفة) */
+  function findCandidates(formulas) {
+    var key = formulas.slice().sort().join('|'), out = [];
+    for (var i = 0; i < BANK.length; i++) {
+      if (BANK[i].r.slice().sort().join('|') === key) out.push(i);
+    }
+    return out;
+  }
+
+  /* لو الطالب كتب شرط بنفسه (مركز · مخفف · حفاز · حرارة) نختار صاحبه من غير ما نسأله */
+  function pickByCondition(cands, text) {
+    var t = norm(text), best = -1, bestN = 0, tie = false;
+    cands.forEach(function (idx) {
+      var cond = BANK[idx].cond;
+      if (!cond) return;
+      var words = norm(cond).split('+').filter(function (w) { return w.length > 2; });
+      var n = words.filter(function (w) { return t.indexOf(w) >= 0; }).length;
+      if (n > bestN) { bestN = n; best = idx; tie = false; }
+      else if (n === bestN && n > 0) { tie = true; }
+    });
+    return (bestN > 0 && !tie) ? best : -1;
+  }
+
   /* أقرب معادلات في البنك لما مفيش تطابق: اللى بتشارك أكتر مواد من اللى كتبها */
   function closestPicks(formulas) {
     var want = {}, out = [];
@@ -182,7 +214,22 @@
     out.sort(function (a, b) {
       return (b.shared - a.shared) || (a.missing - b.missing) || (a.i - b.i);
     });
-    return out.slice(0, 3);
+    return out.slice(0, 3).map(function (o) {
+      var e = BANK[o.i];
+      return {
+        i: o.i,
+        title: namesOf(e.r) + ' ← ' + namesOf(e.p),
+        sub: e.type + (e.cond ? ' · ' + e.cond : '')
+      };
+    });
+  }
+
+  /* نفس المتفاعلات ونواتج مختلفة: بنعرض الشروط والطالب يختار */
+  function condChoices(cands) {
+    return cands.map(function (idx) {
+      var e = BANK[idx];
+      return { i: idx, title: e.cond || e.type, sub: namesOf(e.p) };
+    });
   }
 
   function namesOf(list) {
@@ -376,6 +423,10 @@
   }
 
   var ARROW = '<svg width="15" height="11" viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8h18"/><path d="M14 2l6 6-6 6"/></svg>';
+  function arrowOp(cond) {
+    return '<span class="mOpCol"><span class="mOp">' + ARROW + '</span>' +
+      (cond ? '<span class="mCond">' + cond + '</span>' : '') + '</span>';
+  }
   var PLUS = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg>';
 
   if (!document.getElementById('molDefs')) {
@@ -394,6 +445,7 @@
     err: '',
     sugg: [],
     picks: [],
+    pickLabel: '',
     prog: {}
   };
 
@@ -512,13 +564,13 @@
       : '';
 
     var picks = (!e && state.picks.length)
-      ? '<div class="pickLabel">أقرب معادلات موجودة في البنك — دوس على اللي تقصدها:</div>' +
+      ? '<div class="pickLabel">' + (state.pickLabel || 'أقرب معادلات موجودة في البنك — دوس على اللي تقصدها:') + '</div>' +
         '<div class="picks">' + state.picks.map(function (pk) {
           var pe = BANK[pk.i];
           if (!pe) return '';
           return '<button class="pickBtn" type="button" data-pick="' + pk.i + '">' +
-            '<span class="pickEq">' + namesOf(pe.r) + ' ← ' + namesOf(pe.p) + '</span>' +
-            '<span class="pickType">' + pe.type + '</span>' +
+            '<span class="pickEq">' + pk.title + '</span>' +
+            '<span class="pickType">' + pk.sub + '</span>' +
             '</button>';
         }).join('') + '</div>'
       : '';
@@ -527,7 +579,7 @@
     if (e) {
       stage = '<div class="eqStage">' +
         e.r.map(function (f) { return molBlock(f); }).join('<span class="mOp">' + PLUS + '</span>') +
-        '<span class="mOp">' + ARROW + '</span>' +
+        arrowOp(e.cond) +
         e.p.map(function (f) { return molBlock(f, ' in'); }).join('<span class="mOp">' + PLUS + '</span>') +
         '</div>';
     } else {
@@ -566,7 +618,7 @@
       if (i) parts.push('<span class="mOp">' + PLUS + '</span>');
       parts.push(block(idx++, f, c, p.culprit === idx - 1));
     });
-    parts.push('<span class="mOp">' + ARROW + '</span>');
+    parts.push(arrowOp(e.cond));
     e.p.forEach(function (f, j) {
       if (j) parts.push('<span class="mOp">' + PLUS + '</span>');
       parts.push(block(idx++, f, c, p.culprit === idx - 1));
@@ -681,8 +733,10 @@
       return;
     }
     var idx = findEquation(read.formulas);
-    if (idx < 0) {
+    var cands = findCandidates(read.formulas);
+    if (!cands.length) {
       state.i = -1;
+      state.pickLabel = 'أقرب معادلات موجودة في البنك — دوس على اللي تقصدها:';
       state.err = 'مفيش تفاعل محفوظ بين ' + namesOf(read.formulas) + '.';
       state.picks = closestPicks(read.formulas);
       if (!state.picks.length) state.sugg = suggestions();
@@ -690,7 +744,21 @@
       focusInput();
       return;
     }
-    startEquation(idx);
+    if (cands.length > 1) {
+      var picked = pickByCondition(cands, txt);
+      if (picked < 0) {
+        state.i = -1;
+        state.err = '';
+        state.pickLabel = 'نفس المتفاعلات بتدّي نواتج مختلفة حسب الشرط — اختار الحالة: ';
+        state.picks = condChoices(cands);
+        render();
+        focusInput();
+        return;
+      }
+      startEquation(picked);
+      return;
+    }
+    startEquation(cands[0]);
   }
 
   function focusInput() {
