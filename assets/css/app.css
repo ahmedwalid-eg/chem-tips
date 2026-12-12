@@ -260,18 +260,19 @@ img{display:block;max-width:100%}
 .daily .dUse{font-size:calc(8.8 * var(--p));color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .daily .cardArrow{color:#7E92AB;font-size:calc(17 * var(--p));line-height:1}
 .gnums{display:grid;grid-template-columns:repeat(18,var(--cell,calc(20 * var(--p))));gap:var(--gap,calc(1.2 * var(--p)));
-  margin-bottom:calc(3 * var(--p))}
+  margin-bottom:calc(3 * var(--p));direction:ltr}
 .gn{font-size:calc(5.4 * var(--p));line-height:1;color:#66798F;text-align:center}
 .ptable{
   display:grid;grid-template-columns:repeat(18,var(--cell,calc(20 * var(--p))));
   grid-auto-rows:var(--cell,calc(20 * var(--p)));gap:var(--gap,calc(1.2 * var(--p)));
-  /* RTL: المجموعة 1 على اليمين زى التصميم المعتمد */
+  /* الجدول بيقرا من الشمال لليمين زى الجدول الحقيقى: H فوق شمال، المجموعات 1→18 */
+  direction:ltr;
   padding-bottom:calc(4 * var(--p));
 }
 .el{
   position:relative;border-radius:calc(3.2 * var(--p));border:1px solid transparent;
   display:flex;align-items:center;justify-content:center;
-  font-family:'Noto Sans','Noto Sans Arabic',sans-serif;color:#F2F7FF;
+  font-family:'Noto Sans','Noto Sans Arabic',sans-serif;color:#F2F7FF;direction:rtl;
   transition:opacity .22s ease, box-shadow .22s ease, transform .16s ease, background .22s ease;
   touch-action:manipulation;overflow:hidden;
 }
