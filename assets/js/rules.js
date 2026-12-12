@@ -1,0 +1,780 @@
+/* =========================================================
+   محرك قواعد التفاعل — rules.js
+   بيغطى أى تركيب مش بس البنك:
+   حمض+قاعدة · حمض+كربونات · حمض+كبريتيت · حمض+كبريتيد · حمض+فلز
+   أكسيد+ماء · أكسيد قاعدى+أكسيد حمضى · أكسيد+حمض · قاعدة+أكسيد حمضى
+   إحلال مفرد (فلز+ملح · هالوجين+ملح) · إحلال مزدوج (ملح+ملح · قاعدة+ملح · حمض+ملح)
+   اتحاد (فلز+لافلز) · احتراق · ملح أمونيوم+قاعدة
+   والوزن بيتحسب آليًا (مصفوفة كسور + أقل معاملات صحيحة).
+   ========================================================= */
+(function () {
+  'use strict';
+
+  var S = window.CHEM_SPECIES || (window.CHEM_SPECIES = {});
+
+  /* ---------------- كسور ---------------- */
+  function gcd2(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var t = a % b; a = b; b = t; } return a || 1; }
+  function lcm2(a, b) { return Math.abs(a * b) / gcd2(a, b); }
+  function Fr(n, d) { if (d < 0) { n = -n; d = -d; } var g = gcd2(n, d) || 1; return [n / g, d / g]; }
+  function fadd(a, b) { return Fr(a[0] * b[1] + b[0] * a[1], a[1] * b[1]); }
+  function fsub(a, b) { return Fr(a[0] * b[1] - b[0] * a[1], a[1] * b[1]); }
+  function fmul(a, b) { return Fr(a[0] * b[0], a[1] * b[1]); }
+  function fdiv(a, b) { return Fr(a[0] * b[1], a[1] * b[0]); }
+  function fis0(a) { return a[0] === 0; }
+
+  /* ---------------- قراءة الصيغة ---------------- */
+  function parseF(f) {
+    var res = {}, stack = [res], i = 0;
+    while (i < f.length) {
+      var c = f.charAt(i);
+      if (c === '(') { stack.push({}); i++; }
+      else if (c === ')') {
+        i++;
+        var d = '';
+        while (i < f.length && /\d/.test(f.charAt(i))) { d += f.charAt(i); i++; }
+        var mult = d ? parseInt(d, 10) : 1;
+        var top = stack.pop(), par = stack[stack.length - 1];
+        for (var k in top) { par[k] = (par[k] || 0) + top[k] * mult; }
+      } else if (/[A-Z]/.test(c)) {
+        var sym = c; i++;
+        if (i < f.length && /[a-z]/.test(f.charAt(i))) { sym += f.charAt(i); i++; }
+        var n = '';
+        while (i < f.length && /\d/.test(f.charAt(i))) { n += f.charAt(i); i++; }
+        var cur = stack[stack.length - 1];
+        cur[sym] = (cur[sym] || 0) + (n ? parseInt(n, 10) : 1);
+      } else { i++; }
+    }
+    return stack[0] || {};
+  }
+
+  /* ---------------- أيونات ---------------- */
+  /* cat: رمز الأيون، ch: الشحنة، ar: الاسم بالعربى (معرّف)، en: الاسم بالإنجليزى */
+  var CATS = [
+    { sym: 'NH4', ch: 1, ar: 'الأمونيوم', en: 'ammonium' },
+    { sym: 'H', ch: 1, ar: 'الهيدروجين', en: 'hydrogen' },
+    { sym: 'Li', ch: 1, ar: 'الليثيوم', en: 'lithium' },
+    { sym: 'Na', ch: 1, ar: 'الصوديوم', en: 'sodium' },
+    { sym: 'K', ch: 1, ar: 'البوتاسيوم', en: 'potassium' },
+    { sym: 'Rb', ch: 1, ar: 'الروبيديوم', en: 'rubidium' },
+    { sym: 'Cs', ch: 1, ar: 'السيزيوم', en: 'caesium' },
+    { sym: 'Ag', ch: 1, ar: 'الفضة', en: 'silver' },
+    { sym: 'Cu', ch: 1, ar: 'النحاسوز', en: 'copper(I)' },
+    { sym: 'Hg', ch: 1, ar: 'الزئبقوز', en: 'mercury(I)' },
+    { sym: 'Mg', ch: 2, ar: 'المغنسيوم', en: 'magnesium' },
+    { sym: 'Ca', ch: 2, ar: 'الكالسيوم', en: 'calcium' },
+    { sym: 'Sr', ch: 2, ar: 'السترانشيوم', en: 'strontium' },
+    { sym: 'Ba', ch: 2, ar: 'الباريوم', en: 'barium' },
+    { sym: 'Zn', ch: 2, ar: 'الزنك', en: 'zinc' },
+    { sym: 'Cu', ch: 2, ar: 'النحاس', en: 'copper(II)' },
+    { sym: 'Fe', ch: 2, ar: 'الحديد الثنائى', en: 'iron(II)' },
+    { sym: 'Mn', ch: 2, ar: 'المنجنيز', en: 'manganese(II)' },
+    { sym: 'Co', ch: 2, ar: 'الكوبالت', en: 'cobalt(II)' },
+    { sym: 'Ni', ch: 2, ar: 'النيكل', en: 'nickel(II)' },
+    { sym: 'Sn', ch: 2, ar: 'القصدير الثنائى', en: 'tin(II)' },
+    { sym: 'Pb', ch: 2, ar: 'الرصاص', en: 'lead(II)' },
+    { sym: 'Hg', ch: 2, ar: 'الزئبق', en: 'mercury(II)' },
+    { sym: 'Al', ch: 3, ar: 'الألومنيوم', en: 'aluminium' },
+    { sym: 'Cr', ch: 3, ar: 'الكروم الثلاثى', en: 'chromium(III)' },
+    { sym: 'Fe', ch: 3, ar: 'الحديد الثلاثى', en: 'iron(III)' },
+    { sym: 'Bi', ch: 3, ar: 'البزموت', en: 'bismuth(III)' },
+    { sym: 'Sn', ch: 4, ar: 'القصدير الرباعى', en: 'tin(IV)' },
+    { sym: 'Ti', ch: 4, ar: 'التيتانيوم', en: 'titanium(IV)' }
+  ];
+
+  var ANS = [
+    { sym: 'CH3COO', ch: 1, ar: 'أسيتات', en: 'acetate' },
+    { sym: 'HCO3', ch: 1, ar: 'بيكربونات', en: 'bicarbonate' },
+    { sym: 'HSO4', ch: 1, ar: 'كبريتات هيدروجين', en: 'hydrogen sulfate' },
+    { sym: 'HS', ch: 1, ar: 'كبريتيد هيدروجين', en: 'hydrogen sulfide' },
+    { sym: 'MnO4', ch: 1, ar: 'برمنجنات', en: 'permanganate' },
+    { sym: 'ClO4', ch: 1, ar: 'بيركلورات', en: 'perchlorate' },
+    { sym: 'ClO3', ch: 1, ar: 'كلورات', en: 'chlorate' },
+    { sym: 'ClO', ch: 1, ar: 'هيبوكلوريت', en: 'hypochlorite' },
+    { sym: 'BrO3', ch: 1, ar: 'برومات', en: 'bromate' },
+    { sym: 'IO3', ch: 1, ar: 'يودات', en: 'iodate' },
+    { sym: 'NO3', ch: 1, ar: 'نترات', en: 'nitrate' },
+    { sym: 'NO2', ch: 1, ar: 'نيتريت', en: 'nitrite' },
+    { sym: 'SCN', ch: 1, ar: 'ثيوسيانات', en: 'thiocyanate' },
+    { sym: 'CN', ch: 1, ar: 'سيانيد', en: 'cyanide' },
+    { sym: 'OH', ch: 1, ar: 'هيدروكسيد', en: 'hydroxide' },
+    { sym: 'Cl', ch: 1, ar: 'كلوريد', en: 'chloride' },
+    { sym: 'Br', ch: 1, ar: 'بروميد', en: 'bromide' },
+    { sym: 'I', ch: 1, ar: 'يوديد', en: 'iodide' },
+    { sym: 'F', ch: 1, ar: 'فلوريد', en: 'fluoride' },
+    { sym: 'Cr2O7', ch: 2, ar: 'ثانى كرومات', en: 'dichromate' },
+    { sym: 'CrO4', ch: 2, ar: 'كرومات', en: 'chromate' },
+    { sym: 'C2O4', ch: 2, ar: 'أوكسالات', en: 'oxalate' },
+    { sym: 'S2O3', ch: 2, ar: 'ثيوكبريتات', en: 'thiosulfate' },
+    { sym: 'SiO3', ch: 2, ar: 'سيليكات', en: 'silicate' },
+    { sym: 'SO4', ch: 2, ar: 'كبريتات', en: 'sulfate' },
+    { sym: 'SO3', ch: 2, ar: 'كبريتيت', en: 'sulfite' },
+    { sym: 'CO3', ch: 2, ar: 'كربونات', en: 'carbonate' },
+    { sym: 'HPO4', ch: 2, ar: 'فوسفات هيدروجين', en: 'hydrogen phosphate' },
+    { sym: 'O2', ch: 2, ar: 'فوق أكسيد', en: 'peroxide' },
+    { sym: 'O', ch: 2, ar: 'أكسيد', en: 'oxide' },
+    { sym: 'S', ch: 2, ar: 'كبريتيد', en: 'sulfide' },
+    { sym: 'PO4', ch: 3, ar: 'فوسفات', en: 'phosphate' },
+    { sym: 'PO3', ch: 3, ar: 'فوسفيت', en: 'phosphite' },
+    { sym: 'N', ch: 3, ar: 'نيتريد', en: 'nitride' },
+    { sym: 'P', ch: 3, ar: 'فوسفيد', en: 'phosphide' },
+    { sym: 'As', ch: 3, ar: 'زرنيخيد', en: 'arsenide' },
+    { sym: 'C2', ch: 2, ar: 'كربيد', en: 'carbide' }
+  ];
+
+  var CAT_BY_SYM = {};
+  CATS.forEach(function (c) { (CAT_BY_SYM[c.sym] = CAT_BY_SYM[c.sym] || []).push(c); });
+
+  function sortDesc(list) { return list.slice().sort(function (a, b) { return b.sym.length - a.sym.length; }); }
+  var CATS_SORT = sortDesc(CATS), ANS_SORT = sortDesc(ANS);
+
+  /* ---------- تفكيك الصيغة لأيون موجب وسالب (لو هى أيونية) ---------- */
+  function sameAtoms(f, catSym, catN, anSym, anN) {
+    var want = parseF(f), got = {};
+    var a = parseF(catSym), b = parseF(anSym), k;
+    for (k in a) got[k] = (got[k] || 0) + a[k] * catN;
+    for (k in b) got[k] = (got[k] || 0) + b[k] * anN;
+    var keys = Object.keys(want);
+    if (keys.length !== Object.keys(got).length) return false;
+    for (var i = 0; i < keys.length; i++) if (want[keys[i]] !== got[keys[i]]) return false;
+    return true;
+  }
+
+  function leadNum(s) {
+    var m = /^(\d+)/.exec(s);
+    if (!m) return { n: 1, rest: s };
+    return { n: parseInt(m[1], 10), rest: s.slice(m[1].length) };
+  }
+
+  function matchAnionTail(str) {
+    for (var i = 0; i < ANS_SORT.length; i++) {
+      var a = ANS_SORT[i], body = str;
+      if (str.charAt(0) === '(') {
+        if (str.slice(1, 1 + a.sym.length) !== a.sym) continue;
+        if (str.charAt(1 + a.sym.length) !== ')') continue;
+        body = str.slice(2 + a.sym.length);
+        var got = leadNum(body);
+        if (got.rest) continue;
+        return { an: a, n: got.n };
+      }
+      if (str.slice(0, a.sym.length) !== a.sym) continue;
+      body = str.slice(a.sym.length);
+      var g2 = leadNum(body);
+      if (g2.rest) continue;
+      return { an: a, n: g2.n };
+    }
+    return null;
+  }
+
+  function matchCatHead(str) {
+    var inner = null, rest = str;
+    if (str.charAt(0) === '(') {
+      var close = str.indexOf(')');
+      if (close < 0) return null;
+      inner = str.slice(1, close);
+      rest = str.slice(close + 1);
+    }
+    for (var i = 0; i < CATS_SORT.length; i++) {
+      var c = CATS_SORT[i];
+      if (inner) {
+        if (inner !== c.sym) continue;
+      } else {
+        if (str.slice(0, c.sym.length) !== c.sym) continue;
+        rest = str.slice(c.sym.length);
+      }
+      var got = leadNum(rest);
+      return { cat: c, n: got.n, rest: got.rest };
+    }
+    return null;
+  }
+
+  function ionicSplit(f) {
+    if (!f || typeof f !== 'string') return null;
+    var head = matchCatHead(f);
+    if (!head) return null;
+    var tail = matchAnionTail(head.rest);
+    if (!tail) return null;
+    if (head.n * head.cat.ch - tail.n * tail.an.ch !== 0) return null;
+    if (!sameAtoms(f, head.cat.sym, head.n, tail.an.sym, tail.n)) return null;
+    return { cat: head.cat, catN: head.n, an: tail.an, anN: tail.n };
+  }
+
+  /* ---------- تسمية مركب أيونى ---------- */
+  var ACID_AR = {
+    'HCl': 'حمض الهيدروكلوريك', 'HBr': 'حمض الهيدروبروميك', 'HI': 'حمض الهيدرويوديك',
+    'HF': 'حمض الهيدروفلوريك', 'H2S': 'حمض الهيدروكبريتيك', 'H2SO4': 'حمض الكبريتيك',
+    'H2SO3': 'حمض الكبريتوز', 'HNO3': 'حمض النيتريك', 'HNO2': 'حمض النيتروز',
+    'H2CO3': 'حمض الكربونيك', 'H3PO4': 'حمض الفوسفوريك', 'H3PO3': 'حمض الفوسفوروز',
+    'HClO4': 'حمض البيركلوريك', 'HClO3': 'حمض الكلوريك', 'HClO': 'حمض الهيبوكلوروز',
+    'H2SiO3': 'حمض السيليسيك', 'H3BO3': 'حمض البوريك', 'CH3COOH': 'حمض الأسيتيك',
+    'HCOOH': 'حمض الفورميك', 'H2C2O4': 'حمض الأوكساليك', 'H2O2': 'فوق أكسيد الهيدروجين'
+  };
+  var ACID_EN = {
+    'HCl': 'hydrochloric acid', 'HBr': 'hydrobromic acid', 'HI': 'hydroiodic acid',
+    'HF': 'hydrofluoric acid', 'H2S': 'hydrosulfuric acid', 'H2SO4': 'sulfuric acid',
+    'H2SO3': 'sulfurous acid', 'HNO3': 'nitric acid', 'HNO2': 'nitrous acid',
+    'H2CO3': 'carbonic acid', 'H3PO4': 'phosphoric acid', 'H3PO3': 'phosphorous acid',
+    'HClO4': 'perchloric acid', 'H2SiO3': 'silicic acid', 'H3BO3': 'boric acid',
+    'CH3COOH': 'acetic acid', 'HCOOH': 'formic acid', 'H2C2O4': 'oxalic acid'
+  };
+
+  function ionicFormula(cat, catN, an, anN) {
+    function wrap(sym, n) {
+      var s = (/^[A-Z][a-z]?\d*$/.test(sym) || !/\)/.test(sym)) ? sym : sym;
+      var multi = parseF(sym) && Object.keys(parseF(sym)).length > 1;
+      if (n === 1) return multi ? '(' + sym + ')' : sym;
+      return (multi ? '(' + sym + ')' : sym) + n;
+    }
+    var a = wrap(cat.sym, catN), b = wrap(an.sym, anN);
+    return a + b;
+  }
+
+  /* اسم عربى/إنجليزى لأى مركب أيونى (حتى لو مش فى المكتبة) */
+  function nameIonic(f) {
+    var sp = ionicSplit(f);
+    if (!sp) return null;
+    if (sp.cat.sym === 'H') {
+      return { ar: ACID_AR[f] || ('حمض ' + sp.an.ar), en: ACID_EN[f] || (sp.an.en + ' acid') };
+    }
+    if (sp.an.sym === 'O' && sp.cat.ch <= 2) return { ar: 'أكسيد ' + sp.cat.ar, en: sp.cat.en + ' oxide' };
+    if (sp.an.sym === 'OH') return { ar: 'هيدروكسيد ' + sp.cat.ar, en: sp.cat.en + ' hydroxide' };
+    return { ar: sp.an.ar + ' ' + sp.cat.ar, en: sp.cat.en + ' ' + sp.an.en };
+  }
+
+  /* ملاحظة تركيب أيونى (بدل وصف مخترع) */
+  function ionicNote(f) {
+    var sp = ionicSplit(f);
+    if (!sp) return '';
+    function ion(sym, ch, n) {
+      var s = sym === 'NH4' ? 'NH<sub>4</sub>' : (/^[A-Z][a-z]?$/.test(sym) ? sym : sym.replace(/(\d+)/g, '<sub>$1</sub>'));
+      var sup = ch === 1 ? '+' : (ch === -1 ? '−' : Math.abs(ch) + (ch > 0 ? '+' : '−'));
+      return (n > 1 ? n : '') + s + '<sup>' + sup + '</sup>';
+    }
+    var catCh = sp.cat.ch, anCh = -sp.an.ch;
+    var p = [];
+    p.push('أيون ' + sp.cat.ar.replace(/^ال/, 'ال') + ' (' + ion(sp.cat.sym, catCh, sp.catN) + ')');
+    p.push('أيون ' + sp.an.ar + ' (' + ion(sp.an.sym, anCh, sp.anN) + ')');
+    return 'مركّب أيونى: ' + p.join(' و') + '.';
+  }
+
+  function ensureSpecies(f) {
+    if (!f) return null;
+    if (S[f]) return S[f];
+    var nm = nameIonic(f);
+    if (!nm) return null;
+    S[f] = { ar: nm.ar, al: [], en: nm.en };
+    return S[f];
+  }
+
+  /* ---------------- التصنيف ---------------- */
+  var METALS = { Li: 1, Na: 1, K: 1, Rb: 1, Cs: 1, Mg: 1, Ca: 1, Sr: 1, Ba: 1, Al: 1, Zn: 1, Fe: 1, Sn: 1, Pb: 1, Cu: 1, Hg: 1, Ag: 1, Au: 1, Pt: 1, Mn: 1, Co: 1, Ni: 1, Cr: 1, Ti: 1, Bi: 1, Cd: 1 };
+  var NONMETALS = { H: 1, C: 1, N: 1, O: 1, F: 1, Si: 1, P: 1, S: 1, Cl: 1, Br: 1, I: 1, B: 1 };
+  var HALOGENS = { F: 1, Cl: 1, Br: 1, I: 1 };
+  var HALIDE_AN = { F: 'F', Cl: 'Cl', Br: 'Br', I: 'I' };
+  var ACTIVITY = ['K', 'Ba', 'Ca', 'Na', 'Mg', 'Al', 'Zn', 'Cr', 'Fe', 'Sn', 'Pb', 'H', 'Cu', 'Hg', 'Ag', 'Pt', 'Au'];
+  var HALOGEN_ACT = ['F', 'Cl', 'Br', 'I'];
+  var COMMON_CHARGE = { Li: 1, Na: 1, K: 1, Ag: 1, Mg: 2, Ca: 2, Sr: 2, Ba: 2, Zn: 2, Cu: 2, Fe: 3, Sn: 2, Pb: 2, Hg: 2, Mn: 2, Co: 2, Ni: 2, Al: 3, Cr: 3, Ti: 4 };
+  var NONMETAL_CHARGE = { F: 1, Cl: 1, Br: 1, I: 1, H: 1, O: 2, S: 2, N: 3, P: 3, C: 4, Si: 4, B: 3 };
+
+  var OXIDE_ACID = { 'CO2': 'H2CO3', 'SO2': 'H2SO3', 'SO3': 'H2SO4', 'N2O5': 'HNO3', 'P4O10': 'H3PO4', 'NO2': 'HNO3' };
+  var OXIDE_ANION = { 'CO2': 'CO3', 'SO2': 'SO3', 'SO3': 'SO4', 'N2O5': 'NO3', 'P4O10': 'PO4', 'NO2': 'NO3' };
+  var BASIC_OXIDE_OK = { Li: 1, Na: 1, K: 1, Ca: 1, Ba: 1, Sr: 1 };
+  var OXIDE_BY_METAL = { Li: 'Li2O', Na: 'Na2O', K: 'K2O', Ca: 'CaO', Ba: 'BaO', Sr: 'SrO' };
+
+  function isElement(f) { return /^[A-Z][a-z]?$/.test(f); }
+  function onlyElements(d) { return Object.keys(d); }
+
+  /* نوع المادة: metal · nonmetal · acid · base · basicOxide · acidicOxide · salt · water · oxide · organic */
+  function classify(f) {
+    var d = parseF(f), els = onlyElements(d);
+    var sp = ionicSplit(f);
+    var out = { f: f, sp: sp, d: d, els: els };
+    if (f === 'H2O') { out.kind = 'water'; return out; }
+    var one = /^([A-Z][a-z]?)(\d*)$/.exec(f);
+    if (one && NONMETALS[one[1]]) {
+      if (one[1] === 'H') { out.kind = 'nonmetal'; return out; }
+      out.kind = 'nonmetal'; return out;
+    }
+    if (isElement(f)) {
+      if (f === 'H') { out.kind = 'nonmetal'; return out; }
+      if (METALS[f]) { out.kind = 'metal'; out.charge = COMMON_CHARGE[f] || 1; return out; }
+      if (NONMETALS[f]) { out.kind = 'nonmetal'; return out; }
+      out.kind = 'other'; return out;
+    }
+    if (sp) {
+      if (sp.cat.sym === 'H') { out.kind = 'acid'; return out; }
+      if (sp.an.sym === 'OH') { out.kind = 'base'; return out; }
+      if (sp.an.sym === 'O' && METALS[sp.cat.sym]) { out.kind = 'basicOxide'; return out; }
+      if (sp.an.sym === 'O' && sp.cat.sym === 'NH4') { out.kind = 'other'; return out; }
+      out.kind = 'salt';
+      out.cat = sp.cat; out.an = sp.an;
+      return out;
+    }
+    /* مش أيونى: أكسيد لافلز · عضوى */
+    var nonO = els.filter(function (k) { return k !== 'O'; });
+    if (d.O && nonO.length && nonO.every(function (k) { return NONMETALS[k]; })) {
+      out.kind = 'acidicOxide';
+      return out;
+    }
+    if (d.C && els.every(function (k) { return k === 'C' || k === 'H' || k === 'O'; }) && d.C >= 1) {
+      out.kind = 'organic';
+      return out;
+    }
+    out.kind = 'other';
+    return out;
+  }
+
+  /* ---------------- الذوبان ---------------- */
+  function soluble(f) {
+    var sp = ionicSplit(f);
+    if (!sp) return true;
+    var cat = sp.cat.sym, an = sp.an.sym;
+    if (/^(Na|K|Li|NH4|Rb|Cs)$/.test(cat)) return true;
+    if (an === 'NO3' || an === 'CH3COO' || an === 'ClO3' || an === 'ClO4' || an === 'HCO3' || an === 'HSO4' || an === 'NO2') return true;
+    if (an === 'Cl' || an === 'Br' || an === 'I') return !(cat === 'Ag' || cat === 'Pb' || cat === 'Hg' || (an === 'Cl' && cat === 'Cu'));
+    if (an === 'SO4') return !(cat === 'Ba' || cat === 'Pb' || cat === 'Sr' || cat === 'Ag');
+    if (an === 'OH') return /^(Ba|Sr)$/.test(cat);
+    if (an === 'O' || an === 'S') return false;
+    return false;
+  }
+
+  /* ---------------- الوزن الآلى ---------------- */
+  function solve(reactants, products) {
+    var all = reactants.concat(products), n = all.length;
+    var els = [], seen = {};
+    all.forEach(function (f) {
+      var d = parseF(f);
+      Object.keys(d).forEach(function (k) { if (!seen[k]) { seen[k] = 1; els.push(k); } });
+    });
+    var rows = els.length;
+    if (!rows) return null;
+    var M = [], i, j;
+    for (i = 0; i < rows; i++) {
+      M.push([]);
+      for (j = 0; j < n; j++) {
+        var cnt = parseF(all[j])[els[i]] || 0;
+        M[i].push(Fr(j < reactants.length ? cnt : -cnt, 1));
+      }
+    }
+    /* اختزال جاوس-جوردان */
+    var r = 0, piv = [], cols = n;
+    for (var c = 0; c < cols && r < rows; c++) {
+      var p = -1;
+      for (i = r; i < rows; i++) if (!fis0(M[i][c])) { p = i; break; }
+      if (p < 0) continue;
+      var tmp = M[p]; M[p] = M[r]; M[r] = tmp;
+      var pv = M[r][c];
+      for (j = 0; j < cols; j++) M[r][j] = fdiv(M[r][j], pv);
+      for (i = 0; i < rows; i++) {
+        if (i === r || fis0(M[i][c])) continue;
+        var fac = M[i][c];
+        for (j = 0; j < cols; j++) M[i][j] = fsub(M[i][j], fmul(fac, M[r][j]));
+      }
+      piv.push(c); r++;
+    }
+    var isPiv = {};
+    piv.forEach(function (k) { isPiv[k] = 1; });
+    var free = [];
+    for (c = 0; c < cols; c++) if (!isPiv[c]) free.push(c);
+    if (!free.length) return null;               /* الحل الوحيد هو الصفر */
+    if (free.length > 6) return null;
+
+    function basis(fc) {
+      var x = [];
+      for (var k = 0; k < cols; k++) x.push(Fr(0, 1));
+      x[fc] = Fr(1, 1);
+      for (var rr = 0; rr < piv.length; rr++) {
+        x[piv[rr]] = Fr(-M[rr][fc][0], M[rr][fc][1]);
+      }
+      return x;
+    }
+    var vecs = free.map(basis);
+
+    function toInts(x) {
+      var L = 1;
+      x.forEach(function (v) { L = lcm2(L, v[1]); });
+      var ints = x.map(function (v) { return v[0] * (L / v[1]); });
+      var g = 0;
+      ints.forEach(function (v) { g = gcd2(g, v); });
+      if (g > 1) ints = ints.map(function (v) { return v / g; });
+      return ints;
+    }
+    function allPos(ints) {
+      for (var k = 0; k < ints.length; k++) if (!ints[k] || ints[k] <= 0) return false;
+      return true;
+    }
+
+    /* جرّب كل اتجاه، وبعدين تركيبات صغيرة لو الحل مش وحيد */
+    var best = null;
+    vecs.forEach(function (v) {
+      [1, -1].forEach(function (sgn) {
+        var x = v.map(function (q) { return [q[0] * sgn, q[1]]; });
+        var ints = toInts(x);
+        if (allPos(ints)) {
+          var mx = Math.max.apply(null, ints);
+          if (!best || mx < best.mx) best = { c: ints, mx: mx };
+        }
+      });
+    });
+    if (!best && vecs.length >= 2) {
+      var T = 6;
+      for (var a = -T; a <= T; a++) {
+        for (var b = -T; b <= T; b++) {
+          if (!a && !b) continue;
+          var x2 = vecs[0].map(function (q, k) {
+            return fadd(fmul([a, 1], q), fmul([b, 1], vecs[1][k]));
+          });
+          var ints2 = toInts(x2);
+          if (allPos(ints2)) {
+            var mx2 = Math.max.apply(null, ints2);
+            if (!best || mx2 < best.mx) best = { c: ints2, mx: mx2 };
+          }
+        }
+      }
+    }
+    if (!best) return null;
+    return best.c;
+  }
+
+  /* ---------------- قواعد التفاعل ---------------- */
+  var RULES = [];
+  function rule(a, b, fn) { RULES.push({ a: a, b: b, fn: fn }); }
+
+  function ar(f) { var s = S[f]; return s ? s.ar : f; }
+
+  function mk(r, p, type, why, cond) {
+    if (!p || !p.length) return null;
+    p = p.filter(function (x, i, arr) { return x && arr.indexOf(x) === i; });
+    var c = solve(r, p);
+    if (!c) return null;
+    p.forEach(ensureSpecies);
+    return { r: r.slice(), p: p, type: type, why: why, cond: cond || '', c: c, auto: true };
+  }
+
+  /* فلز + حمض → ملح + هيدروجين */
+  rule('metal', 'acid', function (A, B) {
+    var mi = ACTIVITY.indexOf(A.f), hi = ACTIVITY.indexOf('H');
+    if (mi < 0 || mi > hi) return null;
+    var an = B.sp.an;
+    var cat = { sym: A.f, ch: A.charge, ar: CAT_BY_SYM[A.f][0].ar, en: CAT_BY_SYM[A.f][0].en };
+    var c1 = CAT_BY_SYM[A.f].filter(function (x) { return x.ch === A.charge; })[0] || cat;
+    var n = lcm2(c1.ch, an.ch) / c1.ch, m = lcm2(c1.ch, an.ch) / an.ch;
+    var salt = ionicFormula(c1, n, an, m);
+    return mk([A.f, B.f], [salt, 'H2'], 'إحلال بسيط',
+      'فلز أعلى من الهيدروجين فى السلسلة النشاطية بيحل محل الهيدروجين فى الحمض، وبيطلع غاز هيدروجين (↑).');
+  });
+
+  /* فلز + ملح → ملح جديد + فلز مترسّب */
+  rule('metal', 'salt', function (A, B) {
+    var catSym = B.sp.cat.sym;
+    if (!METALS[catSym] || catSym === A.f) return null;
+    var mi = ACTIVITY.indexOf(A.f), ci = ACTIVITY.indexOf(catSym);
+    if (mi < 0 || ci < 0 || mi > ci) return null;
+    var an = B.sp.an;
+    var mc = CAT_BY_SYM[A.f].filter(function (x) { return x.ch === (COMMON_CHARGE[A.f] || 1); })[0];
+    if (!mc) return null;
+    var L = lcm2(mc.ch, an.ch);
+    var salt = ionicFormula(mc, L / mc.ch, an, L / an.ch);
+    return mk([A.f, B.f], [salt, catSym], 'إحلال بسيط',
+      'الفلز الأكثر نشاطًا بيحل محل الفلز الأقل نشاطًا فى محلوله، والفلز الأقل نشاطًا بيترسّب (↓).');
+  });
+
+  /* فلز + لافلز → ملح */
+  rule('metal', 'nonmetal', function (A, B) {
+    var x = B.f;
+    if (!NONMETAL_CHARGE[x] || x === 'O') return null;
+    if (x === 'H') {
+      var mc0 = CAT_BY_SYM[A.f].filter(function (q) { return q.ch === (COMMON_CHARGE[A.f] || 1); })[0];
+      if (!mc0) return null;
+      var an0 = ANS.filter(function (q) { return q.sym === 'H'; })[0];
+      return mk([A.f, 'H2'], [ionicFormula(mc0, 1, an0, mc0.ch)], 'اتحاد',
+        'فلز + هيدروجين: اتحاد مباشر بيدّى هيدريد فلزى.');
+    }
+    var mc = CAT_BY_SYM[A.f].filter(function (q) { return q.ch === (COMMON_CHARGE[A.f] || 1); })[0];
+    if (!mc) return null;
+    var an = ANS.filter(function (q) { return q.sym === x; })[0];
+    if (!an) return null;
+    var L = lcm2(mc.ch, an.ch);
+    return mk([A.f, B.f], [ionicFormula(mc, L / mc.ch, an, L / an.ch)], 'اتحاد',
+      'فلز + لافلز: اتحاد مباشر بيدّى ملح أيونى.');
+  });
+
+  /* فلز + أكسجين → أكسيد قاعدى */
+  rule('metal', 'nonmetal', function (A, B) {
+    if (B.f !== 'O2') return null;
+    var ox = OXIDE_BY_METAL[A.f];
+    if (ox) return mk([A.f, 'O2'], [ox], 'اتحاد', 'فلز + أكسجين: احتراق الفلز بيدّى أكسيد قاعدى.');
+    var mc = CAT_BY_SYM[A.f].filter(function (q) { return q.ch === (COMMON_CHARGE[A.f] || 1); })[0];
+    if (!mc) return null;
+    var anO = ANS.filter(function (q) { return q.sym === 'O'; })[0];
+    var L = lcm2(mc.ch, 2);
+    return mk([A.f, 'O2'], [ionicFormula(mc, L / mc.ch, anO, L / 2)], 'اتحاد',
+      'فلز + أكسجين: أكسدة الفلز بيدّى أكسيد قاعدى.');
+  });
+
+  /* أكسيد فلز + حمض → ملح + ماء */
+  rule('basicOxide', 'acid', function (A, B) {
+    var cat = A.sp.cat, an = B.sp.an;
+    var L = lcm2(cat.ch, an.ch);
+    var salt = ionicFormula(cat, L / cat.ch, an, L / an.ch);
+    return mk([A.f, B.f], [salt, 'H2O'], 'أخرى',
+      'أكسيد فلز + حمض: بيدّوا ملح وماء (تفاعل تعادل مع أكسيد قاعدى).');
+  });
+
+  /* أكسيد فلز + ماء → هيدروكسيد */
+  rule('basicOxide', 'water', function (A, B) {
+    var cat = A.sp.cat;
+    if (!BASIC_OXIDE_OK[cat.sym]) return null;
+    var anOH = ANS.filter(function (q) { return q.sym === 'OH'; })[0];
+    return mk([A.f, 'H2O'], [ionicFormula(cat, 1, anOH, cat.ch)], 'اتحاد',
+      'أكسيد فلز قاعدى + ماء: بيدّى هيدروكسيد الفلز (قلوى).');
+  });
+
+  /* أكسيد لافلز + ماء → حمض */
+  rule('acidicOxide', 'water', function (A, B) {
+    var acid = OXIDE_ACID[A.f];
+    if (!acid) return null;
+    return mk([A.f, 'H2O'], [acid], 'اتحاد', 'أكسيد حمضى + ماء: بيدّى الحمض المقابل له.');
+  });
+
+  /* أكسيد قاعدى + أكسيد حمضى → ملح */
+  rule('basicOxide', 'acidicOxide', function (A, B) {
+    var cat = A.sp.cat, anSym = OXIDE_ANION[B.f];
+    if (!anSym) return null;
+    var an = ANS.filter(function (q) { return q.sym === anSym; })[0];
+    if (!an) return null;
+    var L = lcm2(cat.ch, an.ch);
+    return mk([A.f, B.f], [ionicFormula(cat, L / cat.ch, an, L / an.ch)], 'اتحاد',
+      'أكسيد قاعدى + أكسيد حمضى: بيدّوا ملح مباشرة من غير ماء.');
+  });
+
+  /* حمض + قاعدة → ملح + ماء */
+  rule('acid', 'base', function (A, B) {
+    var cat = B.sp.cat, an = A.sp.an;
+    var L = lcm2(cat.ch, an.ch);
+    var salt = ionicFormula(cat, L / cat.ch, an, L / an.ch);
+    return mk([A.f, B.f], [salt, 'H2O'], 'تعادل',
+      'حمض + قاعدة: أيون الهيدروجين وأيون الهيدروكسيد بيدّوا ماء، والملح بيفضل فى المحلول.');
+  });
+
+  /* حمض + كربونات → ملح + ماء + ثانى أكسيد الكربون */
+  rule('acid', 'salt', function (A, B) {
+    if (B.an.sym !== 'CO3' && B.an.sym !== 'HCO3') return null;
+    var cat = B.sp.cat, an = A.sp.an;
+    var L = lcm2(cat.ch, an.ch);
+    var salt = ionicFormula(cat, L / cat.ch, an, L / an.ch);
+    return mk([A.f, B.f], [salt, 'H2O', 'CO2'], 'حمض + كربونات',
+      'حمض + كربونات/بيكربونات: بيدّوا ملح وماء وغاز ثانى أكسيد الكربون (↑) — ده اختبار الكربونات.');
+  });
+
+  /* حمض + كبريتيت → ملح + ماء + ثانى أكسيد الكبريت */
+  rule('acid', 'salt', function (A, B) {
+    if (B.an.sym !== 'SO3') return null;
+    var cat = B.sp.cat, an = A.sp.an;
+    var L = lcm2(cat.ch, an.ch);
+    var salt = ionicFormula(cat, L / cat.ch, an, L / an.ch);
+    return mk([A.f, B.f], [salt, 'H2O', 'SO2'], 'أخرى',
+      'حمض + كبريتيت: بيدّوا ملح وماء وغاز ثانى أكسيد الكبريت (↑).');
+  });
+
+  /* حمض + كبريتيد → ملح + كبريتيد هيدروجين */
+  rule('acid', 'salt', function (A, B) {
+    if (B.an.sym !== 'S') return null;
+    var cat = B.sp.cat, an = A.sp.an;
+    var L = lcm2(cat.ch, an.ch);
+    var salt = ionicFormula(cat, L / cat.ch, an, L / an.ch);
+    return mk([A.f, B.f], [salt, 'H2S'], 'أخرى',
+      'حمض + كبريتيد: بيدّوا ملح وغاز كبريتيد الهيدروجين (↑) بريحته المميزة.');
+  });
+
+  /* حمض + ملح → حمض جديد + ملح (لو فيه ترسيب) */
+  rule('acid', 'salt', function (A, B) {
+    var cat = B.sp.cat, anB = B.sp.an, anA = A.sp.an;
+    if (cat.sym === 'H') return null;
+    var L1 = lcm2(cat.ch, anA.ch);
+    var salt1 = ionicFormula(cat, L1 / cat.ch, anA, L1 / anA.ch);
+    var H = CATS.filter(function (q) { return q.sym === 'H'; })[0];
+    var L2 = lcm2(1, anB.ch);
+    var acid2 = ionicFormula(H, L2, anB, L2 / anB.ch);
+    if (soluble(salt1) && soluble(acid2)) return null;
+    return mk([A.f, B.f], [salt1, acid2], 'إحلال مزدوج',
+      'حمض + ملح: الحمض الأقوى بيطرد الأضعف، والناتج اللى مش بيذوب بيترسّب (↓).');
+  });
+
+  /* قاعدة + أكسيد حمضى → ملح + ماء */
+  rule('base', 'acidicOxide', function (A, B) {
+    var cat = A.sp.cat, anSym = OXIDE_ANION[B.f];
+    if (!anSym) return null;
+    var an = ANS.filter(function (q) { return q.sym === anSym; })[0];
+    if (!an) return null;
+    var L = lcm2(cat.ch, an.ch);
+    return mk([A.f, B.f], [ionicFormula(cat, L / cat.ch, an, L / an.ch), 'H2O'], 'أخرى',
+      'قاعدة + أكسيد حمضى: بيدّوا ملح وماء (امتصاص الغاز الحمضى فى القلوى).');
+  });
+
+  /* ملح أمونيوم + قاعدة → ملح + أمونيا + ماء */
+  rule('base', 'salt', function (A, B) {
+    if (B.sp.cat.sym !== 'NH4') return null;
+    var cat = A.sp.cat, an = B.sp.an;
+    var L = lcm2(cat.ch, an.ch);
+    var salt = ionicFormula(cat, L / cat.ch, an, L / an.ch);
+    return mk([A.f, B.f], [salt, 'NH3', 'H2O'], 'أخرى',
+      'ملح أمونيوم + قاعدة: القلوى بيطرد الأمونيا (غاز نفّاذ ↑) — ده اختبار أملاح الأمونيوم.');
+  });
+
+  /* قاعدة + ملح → هيدروكسيد مترسّب + ملح */
+  rule('base', 'salt', function (A, B) {
+    var catA = A.sp.cat, catB = B.sp.cat, anA = A.sp.an, anB = B.sp.an;
+    if (catB.sym === 'NH4') return null;
+    var L1 = lcm2(catB.ch, anA.ch);
+    var salt1 = ionicFormula(catB, L1 / catB.ch, anA, L1 / anA.ch);
+    var L2 = lcm2(catA.ch, anB.ch);
+    var salt2 = ionicFormula(catA, L2 / catA.ch, anB, L2 / anB.ch);
+    if (soluble(salt1) && soluble(salt2)) return null;
+    return mk([A.f, B.f], [salt1, salt2], 'إحلال مزدوج',
+      'قاعدة + ملح: أيونات بتتبادل، وهيدروكسيد الفلز اللى مش بيذوب بيترسّب (↓).');
+  });
+
+  /* ملح + ملح → إحلال مزدوج (لو فيه ترسيب) */
+  rule('salt', 'salt', function (A, B) {
+    var c1 = A.sp.cat, a1 = A.sp.an, c2 = B.sp.cat, a2 = B.sp.an;
+    var L1 = lcm2(c1.ch, a2.ch), L2 = lcm2(c2.ch, a1.ch);
+    var s1 = ionicFormula(c1, L1 / c1.ch, a2, L1 / a2.ch);
+    var s2 = ionicFormula(c2, L2 / c2.ch, a1, L2 / a1.ch);
+    if (s1 === A.f || s2 === B.f || s1 === B.f || s2 === A.f) return null;
+    var sol1 = soluble(s1), sol2 = soluble(s2);
+    if (sol1 && sol2) return null;
+    return mk([A.f, B.f], [s1, s2], 'إحلال مزدوج',
+      'إحلال مزدوج: الأيونات بتتبادل، والناتج اللى مش بيذوب بيترسّب (↓) فالتفاعل بيكمل.');
+  });
+
+  /* هالوجين + ملح هاليد → إحلال */
+  rule('nonmetal', 'salt', function (A, B) {
+    if (!HALOGENS[A.f] || A.d[A.f] !== 2) return null;
+    var anSym = B.sp.an.sym;
+    if (!HALIDE_AN[anSym] || anSym === A.f) return null;
+    if (HALOGEN_ACT.indexOf(A.f) > HALOGEN_ACT.indexOf(anSym)) return null;
+    var cat = B.sp.cat;
+    var anNew = ANS.filter(function (q) { return q.sym === A.f; })[0];
+    var L = lcm2(cat.ch, anNew.ch);
+    var salt = ionicFormula(cat, L / cat.ch, anNew, L / anNew.ch);
+    return mk([A.f, B.f], [salt, anSym + '2'], 'إحلال بسيط',
+      'هالوجين أعلى بيسيب الهالوجين الأقل نشاطًا من ملحه.');
+  });
+
+  /* لافلز + أكسجين → أكسيد حمضى (الكربون والكبريت والسيليكون) */
+  rule('nonmetal', 'nonmetal', function (A, B) {
+    var pair = [A.f, B.f].sort().join('+');
+    var map = { 'C+O2': 'CO2', 'O2+S': 'SO2', 'O2+Si': 'SiO2', 'H2+O2': 'H2O' };
+    var p = map[pair];
+    if (!p) return null;
+    return mk([A.f, B.f], [p], 'اتحاد', 'احتراق اللافلز فى الأكسجين بيدّى أكسيد حمضى.');
+  });
+
+  /* هيدروجين + لافلز → هيدريد/حمض */
+  rule('nonmetal', 'nonmetal', function (A, B) {
+    var pair = [A.f, B.f].sort().join('+');
+    var map = { 'Cl2+H2': 'HCl', 'Br2+H2': 'HBr', 'H2+I2': 'HI', 'F2+H2': 'HF', 'H2+N2': 'NH3' };
+    var p = map[pair];
+    if (!p) return null;
+    return mk([A.f, B.f], [p], 'اتحاد', 'اتحاد مباشر بين الهيدروجين واللافلز بيدّى مركّب هيدروجينى.');
+  });
+
+  /* احتراق المواد العضوية */
+  rule('organic', 'nonmetal', function (A, B) {
+    if (B.f !== 'O2') return null;
+    var name = ar(A.f);
+    return mk([A.f, 'O2'], ['CO2', 'H2O'], 'احتراق',
+      'احتراق كامل للمركب العضوى (' + name + '): الكربون بيدّى CO2 والهيدروجين بيدّى H2O.');
+  });
+
+  /* ---------------- التنبؤ ---------------- */
+  function predict(reactants) {
+    var out = [];
+    if (!reactants || !reactants.length) return out;
+    var infos = reactants.map(classify);
+    if (infos.length === 1) return out;
+    if (infos.length === 2) {
+      var A = infos[0], B = infos[1];
+      RULES.forEach(function (rl) {
+        var tries = [[A, B]];
+        if (rl.a !== rl.b) tries.push([B, A]);
+        tries.forEach(function (pr) {
+          if (pr[0].kind !== rl.a || pr[1].kind !== rl.b) return;
+          var res = rl.fn(pr[0], pr[1]);
+          if (!res) return;
+          var dup = out.some(function (o) { return o.r.slice().sort().join('|') === res.r.slice().sort().join('|') && o.p.join('|') === res.p.join('|'); });
+          if (!dup) out.push(res);
+        });
+      });
+      /* لو مفيش قاعدة، جرّب لافلزين اتحاد */
+      if (!out.length) {
+        var un = [A, B].filter(function (x) { return x.kind === 'nonmetal' || x.kind === 'acidicOxide' || x.kind === 'metal' || x.kind === 'basicOxide'; });
+        if (un.length === 2) {
+          var e1 = un[0].f, e2 = un[1].f;
+          if (isElement(e1) && isElement(e2)) {
+            var p = guessBinary(e1, e2);
+            if (p) { var r2 = mk([e1, e2], [p], 'اتحاد', 'اتحاد مباشر بين عنصرين بيدّى مركّب ثنائى.'); if (r2) out.push(r2); }
+          }
+        }
+      }
+    }
+    return out;
+  }
+
+  /* مركّب ثنائى متوقع من فلز + لافلز */
+  function guessBinary(a, b) {
+    var m = METALS[a] ? a : (METALS[b] ? b : null);
+    var x = NONMETALS[a] ? a : (NONMETALS[b] ? b : null);
+    if (!m || !x || m === x || x === 'O' || x === 'H') return null;
+    var mc = CAT_BY_SYM[m] ? CAT_BY_SYM[m].filter(function (q) { return q.ch === (COMMON_CHARGE[m] || 1); })[0] : null;
+    var an = ANS.filter(function (q) { return q.sym === x; })[0];
+    if (!mc || !an) return null;
+    var L = lcm2(mc.ch, an.ch);
+    return ionicFormula(mc, L / mc.ch, an, L / an.ch);
+  }
+
+  /* ليه مفيش تفاعل — شرح قصير */
+  function explain(reactants) {
+    if (!reactants || reactants.length < 2) return '';
+    var A = classify(reactants[0]), B = classify(reactants[1]);
+    function nm(f) { return ar(f) || f; }
+    if (A.kind === 'metal' && B.kind === 'acid') {
+      return 'الفلز ده تحت الهيدروجين فى السلسلة النشاطية، فمابيحلّش محله ومفيش تفاعل مع الحمض المخفف.';
+    }
+    if (A.kind === 'metal' && B.kind === 'salt') {
+      return 'الفلز ده أقل نشاطًا من الفلز اللى فى الملح، فمابيقدرش يحل محله.';
+    }
+    if (A.kind === 'salt' && B.kind === 'salt') {
+      return 'الاتنين ذايبين، والنواتج المحتملة كلها ذايبين كمان — مفيش ترسيب ولا غاز، فمفيش تفاعل.';
+    }
+    if (A.kind === 'base' && B.kind === 'base') return 'قاعدة + قاعدة: مفيش تفاعل.';
+    if (A.kind === 'acid' && B.kind === 'acid') return 'حمض + حمض: مفيش تفاعل.';
+    if (A.kind === 'water' || B.kind === 'water') return 'الماء لوحده مابيتفاعلش مع ' + nm(reactants[0]) + ' و' + nm(reactants[1]) + ' فى الظروف العادية.';
+    if (A.kind === 'basicOxide' && B.kind === 'basicOxide') return 'أكسيدين قاعديين: مفيش تفاعل بينهم.';
+    return 'مفيش قاعدة تفاعل معروفة بين ' + nm(reactants[0]) + ' و' + nm(reactants[1]) + '.';
+  }
+
+  /* وصف قصير للمادة اللى مش فى مكتبة الأوصاف */
+  function note(f) {
+    var sp = ionicSplit(f);
+    if (sp) return ionicNote(f);
+    var d = parseF(f), els = Object.keys(d);
+    if (els.length === 1) return 'عنصر ' + (S[f] ? S[f].ar : f) + ' — ' + els[0] + ' (عدد ذرات ' + d[els[0]] + ').';
+    return '';
+  }
+
+  window.CHEM_RULES = {
+    parse: parseF,
+    ionicSplit: ionicSplit,
+    classify: classify,
+    soluble: soluble,
+    solve: solve,
+    predict: predict,
+    explain: explain,
+    ensureSpecies: ensureSpecies,
+    nameIonic: nameIonic,
+    note: note,
+    version: 1,
+    _dbg: { matchCatHead: matchCatHead, matchAnionTail: matchAnionTail, sameAtoms: sameAtoms, CATS_SORT: CATS_SORT, ANS_SORT: ANS_SORT }
+  };
+})();
