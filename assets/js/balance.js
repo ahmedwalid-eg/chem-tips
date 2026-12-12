@@ -685,6 +685,7 @@
     if (!(i >= 0 && i < BANK.length)) return;
     var h = histAll(), r = histRec(i), last = r.log[r.log.length - 1];
     entry.t = Date.now();
+    if (entry.k === 'o' && last && last.k === 'o') { last.t = entry.t; r.t = entry.t; histSave(); return; }
     if (entry.k === 'c' && last && last.k === 'c') {
       if (last.c.join() === entry.c.join()) return;
       if (entry.t - last.t < 1600) { r.log[r.log.length - 1] = entry; r.t = entry.t; histSave(); return; }
