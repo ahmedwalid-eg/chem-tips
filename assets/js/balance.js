@@ -879,11 +879,11 @@
     var rev = !!(p0 && p0.revealed && p0.revealed[i]);
     return '<span class="mBlock' + (culprit ? ' culprit' : '') + (rev ? ' rev' : '') + '">' +
       copies(f, c[i]) +
+      '<span class="mCap"><span class="mCapTop"><span class="cf">' + c[i] + '</span><span class="fm">' + fmt(f) + '</span></span>' + nm(f) + '</span>' +
       '<span class="coef">' +
       '<button class="cb" type="button" data-bump="' + i + '" data-d="-1" aria-label="تقليل">−</button>' +
       '<button class="cb" type="button" data-bump="' + i + '" data-d="1" aria-label="زيادة">+</button>' +
       '</span>' +
-      '<span class="mCap"><span class="mCapTop"><span class="cf">' + c[i] + '</span><span class="fm">' + fmt(f) + '</span></span>' + nm(f) + '</span>' +
       '</span>';
   }
 
