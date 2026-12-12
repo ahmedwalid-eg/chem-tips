@@ -513,10 +513,10 @@
 
     var picks = (!e && state.picks.length)
       ? '<div class="pickLabel">أقرب معادلات موجودة في البنك — دوس على اللي تقصدها:</div>' +
-        '<div class="picks">' + state.picks.map(function (k) {
-          var pe = BANK[k];
+        '<div class="picks">' + state.picks.map(function (pk) {
+          var pe = BANK[pk.i];
           if (!pe) return '';
-          return '<button class="pickBtn" type="button" data-pick="' + k + '">' +
+          return '<button class="pickBtn" type="button" data-pick="' + pk.i + '">' +
             '<span class="pickEq">' + namesOf(pe.r) + ' ← ' + namesOf(pe.p) + '</span>' +
             '<span class="pickType">' + pe.type + '</span>' +
             '</button>';
