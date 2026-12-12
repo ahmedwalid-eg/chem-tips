@@ -11,12 +11,36 @@
   var SPECIES = window.CHEM_SPECIES || {};
   var EXAMPLES = window.CHEM_EXAMPLES || [];
 
-  var COLORS = {
-    H: '#E9F0FA', C: '#4E5A6B', N: '#5B8DEF', O: '#E5484D', S: '#FFC06B',
-    Cl: '#6FCF97', Na: '#A78BFA', K: '#FF9F6B', Zn: '#9AA7B8', Fe: '#C58B6B',
-    Ba: '#7FD1C8', Cu: '#D08A5A', Mg: '#7FC77F', Al: '#B0B7C0', Pb: '#6B7280',
-    I: '#A855F7', Mn: '#B08FA8', Ag: '#C8D0DA', X: '#8DA0BA'
+  /* لون CPK + نصف قطر نسبى (فان دير فالس) لكل عنصر */
+  var ELEM = {
+    H:  { c: '#F4F8FF', r: 120 }, C:  { c: '#4A505A', r: 170 }, N:  { c: '#3050F8', r: 155 },
+    O:  { c: '#FF2D2D', r: 152 }, F:  { c: '#90E050', r: 147 }, S:  { c: '#F5E13C', r: 180 },
+    Cl: { c: '#3BE03B', r: 175 }, Br: { c: '#B33A3A', r: 185 }, I:  { c: '#A03BA0', r: 198 },
+    P:  { c: '#FF8000', r: 180 }, B:  { c: '#FFB5B5', r: 192 }, Si: { c: '#E8C4A0', r: 210 },
+    Li: { c: '#CC80FF', r: 182 }, Na: { c: '#AB5CF2', r: 227 }, K:  { c: '#9B59E8', r: 275 },
+    Mg: { c: '#8AFF3C', r: 173 }, Ca: { c: '#4FE04F', r: 231 }, Ba: { c: '#1FA85C', r: 268 },
+    Al: { c: '#C7B0B0', r: 184 }, Fe: { c: '#E06633', r: 204 }, Cu: { c: '#C88033', r: 140 },
+    Zn: { c: '#8E90C8', r: 139 }, Ag: { c: '#CBCFD6', r: 172 }, Pb: { c: '#6C6F78', r: 202 },
+    Mn: { c: '#9C7AC7', r: 205 }, X:  { c: '#8DA0BA', r: 170 }
   };
+  function elemOf(sym) { return ELEM[sym] || ELEM.X; }
+  var RU = 11.8;
+  function rrel(sym) {
+    var s = elemOf(sym).r / 170;
+    return Math.max(0.72, Math.min(1.5, s));
+  }
+  function rad(sym) { return rrel(sym) * RU; }
+
+  /* شكل الجزيء الحقيقى */
+  var SHAPE = {
+    H2O: 'bent', H2S: 'bent', SO2: 'bent', O3: 'bent',
+    CO2: 'linear', CS2: 'linear', HCN: 'linear',
+    CH4: 'tetra', CCl4: 'tetra', SiH4: 'tetra',
+    NH3: 'pyramidal', PCl3: 'pyramidal', H3O: 'pyramidal',
+    BF3: 'trigonal', SO3: 'trigonal',
+    C6H6: 'ring'
+  };
+
   var NONMETAL = { H: 1, C: 1, N: 1, O: 1, S: 1, Cl: 1, P: 1, F: 1, Br: 1, I: 1 };
   var ELEM_AR = {
     H: 'الهيدروجين', C: 'الكربون', N: 'النيتروجين', O: 'الأكسجين', S: 'الكبريت',
@@ -147,46 +171,88 @@
   }
 
   /* ---------------- رسم الجزيء ---------------- */
-  function atomsOf(f) {
-    var d = parse(f), keys = Object.keys(d), hub;
-    if (keys.length === 1) hub = keys[0];
-    else {
-      var singles = keys.filter(function (k) { return d[k] === 1 && k !== 'H'; });
-      var cand = singles.filter(function (k) { return NONMETAL[k]; });
-      hub = cand.length ? cand[cand.length - 1] : (singles.length ? singles[singles.length - 1] : keys[0]);
-    }
-    var list = [hub];
-    keys.forEach(function (k) {
-      var n = d[k] - (k === hub ? 1 : 0);
-      for (var i = 0; i < n; i++) list.push(k);
-    });
-    return list;
+  function hubOf(d) {
+    var keys = Object.keys(d), singles, cand;
+    if (keys.length === 1) return keys[0];
+    singles = keys.filter(function (k) { return d[k] === 1 && k !== 'H'; });
+    cand = singles.filter(function (k) { return NONMETAL[k]; });
+    if (cand.length) return cand[cand.length - 1];
+    if (singles.length) return singles[singles.length - 1];
+    return keys[0];
   }
 
-  function layout(f) {
-    var list = atomsOf(f), n = list.length, pts = [], r;
-    if (n === 1) { r = 23; pts = [{ x: 50, y: 50 }]; }
-    else if (n === 2) { r = 20; pts = [{ x: 29, y: 50 }, { x: 71, y: 50 }]; }
-    else {
-      r = n <= 5 ? 15 : (n <= 8 ? 12 : 9.5);
-      var R = 50 - r - 3, k = n - 1, bent = (f === 'H2O' || f === 'SO2');
-      pts = [{ x: 50, y: 50 }];
-      for (var i = 0; i < k; i++) {
-        var ang;
-        if (k === 2) ang = bent ? [-142, -38][i] : [180, 0][i];
-        else if (k === 3) ang = [-90, 30, 150][i];
-        else if (k === 4) ang = [-90, 0, 90, 180][i];
-        else ang = -90 + 360 * i / k;
-        var rad = ang * Math.PI / 180;
-        pts.push({ x: 50 + R * Math.cos(rad), y: 50 + R * Math.sin(rad) });
+  /* بيرجّع ذرات بإحداثيات حقيقية (نصف القطر والمسافات من نسب العناصر) */
+  function buildMol(f) {
+    var d = parse(f), keys = Object.keys(d), atoms = [], bonds = [], i, j;
+    var total = keys.reduce(function (a, k) { return a + d[k]; }, 0);
+    var shape = SHAPE[f] || (total === 1 ? 'single' : (total === 2 ? 'diatomic' : 'cluster'));
+
+    function push(el, x, y, z) { atoms.push({ el: el, x: x, y: y, z: z || 0 }); return atoms.length - 1; }
+    function dist(a, b) { return (rrel(a) + rrel(b)) * RU * 1.18; }
+
+    if (shape === 'single') {
+      push(keys[0], 0, 0, 0);
+    } else if (shape === 'diatomic') {
+      var a0 = keys[0], a1 = keys[1] || keys[0], dd = dist(a0, a1);
+      var i0 = push(a0, -dd / 2, 0, 0);
+      var i1 = push(a1, dd / 2, 0, 0);
+      bonds.push([i0, i1]);
+    } else if (shape === 'ring') {
+      var carb = 'C', hyd = 'H';
+      var n = 6, R = dist(carb, carb);
+      var cs = [], hs = [];
+      for (i = 0; i < n; i++) {
+        var ang = -90 + 360 * i / n, rad = ang * Math.PI / 180;
+        cs.push(push(carb, R * Math.cos(rad), R * Math.sin(rad), 0));
+      }
+      for (i = 0; i < n; i++) {
+        var ang2 = -90 + 360 * i / n, rad2 = ang2 * Math.PI / 180;
+        var dOut = R + dist(carb, hyd);
+        hs.push(push(hyd, dOut * Math.cos(rad2), dOut * Math.sin(rad2), 0));
+        bonds.push([cs[i], hs[i]]);
+      }
+      for (i = 0; i < n; i++) bonds.push([cs[i], cs[(i + 1) % n]]);
+    } else {
+      var hub = hubOf(d);
+      var hubIdx = push(hub, 0, 0, 0);
+      var sats = [];
+      keys.forEach(function (k) {
+        var cnt = d[k] - (k === hub ? 1 : 0);
+        for (var q = 0; q < cnt; q++) sats.push(k);
+      });
+      var k2 = sats.length, angs = [], extra = null;
+      if (shape === 'bent') {
+        angs = [-90 - 52, -90 + 52];
+      } else if (shape === 'tetra') {
+        angs = [-90, 30, 150];
+        if (k2 === 4) extra = { el: sats[3], z: 1 };
+      } else if (shape === 'pyramidal' || shape === 'trigonal') {
+        angs = [-90, 30, 150];
+      } else if (k2 === 1) {
+        angs = [-90];
+      } else if (k2 === 2) {
+        angs = [180, 0];
+      } else if (k2 === 3) {
+        angs = [-90, 30, 150];
+      } else if (k2 === 4) {
+        angs = [-90, 0, 90, 180];
+      } else {
+        for (i = 0; i < k2; i++) angs.push(-90 + 360 * i / k2);
+      }
+      for (i = 0; i < k2; i++) {
+        if (extra && i === 3) continue;
+        var el = sats[i], dd2 = dist(hub, el);
+        var ra = (angs[i] || 0) * Math.PI / 180;
+        var idx = push(el, dd2 * Math.cos(ra), dd2 * Math.sin(ra), 0);
+        bonds.push([hubIdx, idx]);
+      }
+      if (extra) {
+        var dd3 = dist(hub, extra.el);
+        var idx3 = push(extra.el, 0, dd3 * 0.42, 2);
+        bonds.push([hubIdx, idx3]);
       }
     }
-    for (var z = 0; z < pts.length; z++) {
-      pts[z].x = 50 + (pts[z].x - 50) * 0.9;
-      pts[z].y = 47 + (pts[z].y - 50) * 0.9;
-    }
-    r = r * 0.9;
-    return { list: list, pts: pts, r: r };
+    return { atoms: atoms, bonds: bonds };
   }
 
   function mix(hex, toWhite, amt) {
@@ -199,8 +265,8 @@
 
   function molDefs() {
     var out = '<svg id="molDefs" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">';
-    Object.keys(COLORS).forEach(function (k) {
-      var base = COLORS[k];
+    Object.keys(ELEM).forEach(function (k) {
+      var base = ELEM[k].c;
       out += '<radialGradient id="cg-' + k + '" cx="33%" cy="26%" r="84%">' +
         '<stop offset="0%" stop-color="' + mix(base, true, 0.62) + '"/>' +
         '<stop offset="34%" stop-color="' + mix(base, true, 0.16) + '"/>' +
@@ -217,7 +283,7 @@
   }
 
   function sphere(p, r, sym) {
-    var id = COLORS[sym] ? sym : 'X';
+    var id = ELEM[sym] ? sym : 'X';
     return '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + r.toFixed(1) + '" fill="url(#cg-' + id + ')"/>' +
       '<ellipse cx="' + (p.x - r * 0.30).toFixed(1) + '" cy="' + (p.y - r * 0.36).toFixed(1) + '" rx="' + (r * 0.31).toFixed(1) +
       '" ry="' + (r * 0.25).toFixed(1) + '" fill="#FFFFFF" opacity=".42"/>' +
@@ -239,26 +305,39 @@
   }
 
   function moleculeSVG(f) {
-    var g = layout(f);
-    var i, s = '<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true">';
-    var maxY = 0, ext = 0;
-    for (i = 0; i < g.pts.length; i++) {
-      maxY = Math.max(maxY, g.pts[i].y + g.r);
-      ext = Math.max(ext, Math.abs(g.pts[i].x - 50) + g.r * 0.8);
+    var g = buildMol(f), atoms = g.atoms, i;
+    var rr = atoms.map(function (a) { return rad(a.el); });
+    var minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+    for (i = 0; i < atoms.length; i++) {
+      minX = Math.min(minX, atoms[i].x - rr[i]); maxX = Math.max(maxX, atoms[i].x + rr[i]);
+      minY = Math.min(minY, atoms[i].y - rr[i]); maxY = Math.max(maxY, atoms[i].y + rr[i]);
     }
-    s += '<ellipse cx="50" cy="' + Math.min(97, maxY + g.r * 0.14).toFixed(1) + '" rx="' + ext.toFixed(1) +
-      '" ry="' + (g.r * 0.34).toFixed(1) + '" fill="url(#molShadow)"/>';
-    if (g.pts.length === 2) s += stick(g.pts[0], g.pts[1], g.r * 0.5);
-    else for (i = 1; i < g.pts.length; i++) s += stick(g.pts[0], g.pts[i], g.r * 0.5);
-    var order = g.pts.map(function (p, k) { return k; });
-    order.sort(function (a, b) {
-      var d = g.pts[a].y - g.pts[b].y;
-      if (Math.abs(d) > 0.5) return d;
-      if (a === 0) return 1;
-      if (b === 0) return -1;
-      return 0;
+    var w = Math.max(0.001, maxX - minX), h = Math.max(0.001, maxY - minY);
+    var boxW = 92, boxH = 80, sc = Math.min(boxW / w, boxH / h);
+    var cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+    var tx = 50, ty = 43;
+    function px(a) { return tx + (a.x - cx) * sc; }
+    function py(a) { return ty + (a.y - cy) * sc; }
+
+    var s = '<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true">';
+    s += '<ellipse cx="50" cy="' + Math.min(97, ty + (maxY - cy) * sc + 5).toFixed(1) + '" rx="' + Math.min(44, w * sc / 2).toFixed(1) +
+      '" ry="' + Math.max(3, Math.min(9, h * sc * 0.09)).toFixed(1) + '" fill="url(#molShadow)"/>';
+
+    g.bonds.forEach(function (b) {
+      var a = atoms[b[0]], c = atoms[b[1]];
+      var w2 = Math.min(rr[b[0]], rr[b[1]]) * sc * 0.40;
+      s += stick({ x: px(a), y: py(a) }, { x: px(c), y: py(c) }, Math.max(1.2, w2));
     });
-    order.forEach(function (k) { s += sphere(g.pts[k], g.r, g.list[k]); });
+
+    var order = atoms.map(function (a, k) { return k; });
+    order.sort(function (a, b) {
+      var d = atoms[a].z - atoms[b].z;
+      if (Math.abs(d) > 0.01) return d;
+      return atoms[a].y - atoms[b].y;
+    });
+    order.forEach(function (k) {
+      s += sphere({ x: px(atoms[k]), y: py(atoms[k]) }, Math.max(1.6, rr[k] * sc), atoms[k].el);
+    });
     return s + '</svg>';
   }
 
