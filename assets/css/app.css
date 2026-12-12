@@ -654,3 +654,13 @@ img{display:block;max-width:100%}
 .lvRow .lvF{flex:none;color:#8FEBDC;font-size:calc(11 * var(--p));direction:ltr}
 .lvRow:active{transform:scale(.995);background:rgba(45,212,191,.15)}
 #liveBox .pickBtn{margin-bottom:calc(4 * var(--p))}
+
+/* الهنت */
+.hintBtn{color:#8FEBDC}
+.hintNote{
+  margin-top:calc(8 * var(--p));padding:calc(9 * var(--p)) calc(11 * var(--p));
+  border-radius:calc(11 * var(--p));background:rgba(45,212,191,.07);
+  border:1px solid rgba(45,212,191,.26);color:#CFEDE7;
+  font-size:calc(12 * var(--p));line-height:1.65;text-align:right;
+}
+.mBlock.rev .cf{color:#8FEBDC;text-shadow:0 0 10px rgba(45,212,191,.45)}

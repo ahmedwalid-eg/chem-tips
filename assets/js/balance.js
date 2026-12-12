@@ -80,6 +80,9 @@
   function arOf(f) { return (SPECIES[f] && SPECIES[f].ar) || ''; }
   function nm(f) { var a = arOf(f); return a ? '<span class="an" dir="rtl">(' + a + ')</span>' : ''; }
   function gcd(a, b) { return b ? gcd(b, a % b) : a; }
+  function toAr(n) {
+    return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.charAt(+d); });
+  }
 
   /* ---------------- فهم أسماء المواد ---------------- */
   function norm(s) {
@@ -624,7 +627,8 @@
         return;
       }
       p.msgKind = 'ok';
-      p.msg = 'مظبوطة ✓ عدد الذرات متساوي على الناحيتين: ' + tallyLine(t) + '.';
+      p.msg = 'مظبوطة ✓ عدد الذرات متساوي على الناحيتين: ' + tallyLine(t) + '.' +
+        (p.helped ? ' (اتحلّت بمساعدة الهنت — جرّب الجاية لوحدك)' : '');
       return;
     }
     var bad = t.order.filter(function (k) { return (t.L[k] || 0) !== (t.R[k] || 0); });
@@ -652,8 +656,70 @@
     });
   }
 
+  /* ---------------- الهنت ---------------- */
+  var ELEM_AR = null;
+  function elemAr(sym) {
+    if (!ELEM_AR) {
+      ELEM_AR = {};
+      (window.ELEMENTS || []).forEach(function (el) { if (el && el.sym) ELEM_AR[el.sym] = el.ar; });
+    }
+    return ELEM_AR[sym] || sym;
+  }
+
+  /* العنصر اللى بيظهر في أقل عدد مواد — بيه نبدأ */
+  function pivotElement(e) {
+    var all = e.r.concat(e.p), counts = {}, order = [];
+    all.forEach(function (f) {
+      var d = parse(f);
+      Object.keys(d).forEach(function (k) {
+        if (order.indexOf(k) < 0) order.push(k);
+        counts[k] = (counts[k] || 0) + 1;
+      });
+    });
+    var best = order[0], bestN = counts[order[0]] || 0;
+    order.forEach(function (k) { if (counts[k] < bestN) { best = k; bestN = counts[k]; } });
+    return { el: best, n: bestN };
+  }
+
+  function hintCount(p) { return p.hint || 0; }
+
+  function useHint() {
+    var e = eq(), p = pr(), c = coefs();
+    if (!e || !p) return;
+    var all = e.r.concat(e.p), cs = e.c || [], pv = pivotElement(e);
+    p.hint = hintCount(p) + 1;
+
+    if (p.hint === 1) {
+      p.hintMsg = 'ابدأ بعنصر ' + elemAr(pv.el) + ' (' + pv.el + ') — بيظهر في ' + pv.n +
+        ' مواد بس. عُدّ ذراته على الناحيتين وعدّل المعاملات لحد ما يتساوى، وبعدها انتقل للعنصر اللى بعده.';
+    } else if (p.hint === 2 && cs.length === all.length) {
+      var pick = -1, i;
+      for (i = 0; i < all.length; i++) { if (parse(all[i])[pv.el] && cs[i] > 1) { pick = i; break; } }
+      if (pick < 0) { for (i = 0; i < all.length; i++) { if (cs[i] > 1) { pick = i; break; } } }
+      if (pick < 0) pick = 0;
+      p.revealed = p.revealed || {};
+      p.revealed[pick] = true;
+      c[pick] = cs[pick];
+      p.hintMsg = 'معامل ' + (arOf(all[pick]) || all[pick]) + ' = ' + cs[pick] +
+        ' — حطيته لك. الباقى عليك.';
+      p.solved = false; p.msg = ''; p.culprit = -1;
+    } else if (cs.length === all.length) {
+      var left = cs.slice(0, e.r.length).map(function (n, i2) { return n + ' ' + e.r[i2]; }).join(' + ');
+      var right = cs.slice(e.r.length).map(function (n, i3) { return n + ' ' + e.p[i3]; }).join(' + ');
+      for (var k = 0; k < cs.length; k++) { c[k] = cs[k]; p.revealed[k] = true; }
+      p.helped = true;
+      p.hintMsg = 'ده الحل كامل: ' + left + ' → ' + right + '. اعتبرها محلولة بمساعدة — جرّب واحدة تانية لوحدك بعدها.';
+      p.solved = false; p.msg = ''; p.culprit = -1;
+    } else {
+      p.hintMsg = 'مفيش حل محفوظ للمعادلة دي، جرّب تعدّد بنفسك.';
+    }
+    render();
+  }
+
   function block(i, f, c, culprit) {
-    return '<span class="mBlock' + (culprit ? ' culprit' : '') + '">' +
+    var p0 = pr();
+    var rev = !!(p0 && p0.revealed && p0.revealed[i]);
+    return '<span class="mBlock' + (culprit ? ' culprit' : '') + (rev ? ' rev' : '') + '">' +
       copies(f, c[i]) +
       '<span class="coef">' +
       '<button class="cb" type="button" data-bump="' + i + '" data-d="-1" aria-label="تقليل">−</button>' +
@@ -754,11 +820,17 @@
       stateHtml = '<div class="state idle">لسه مش موزونة — شوف العناصر اللي بالأصفر فوق</div>';
     }
 
+    var hintHtml = p.hintMsg
+      ? '<div class="hintNote">' + p.hintMsg + '</div>'
+      : '';
     if (p.solved) {
       acts = '<button class="bbtn ghost" type="button" data-act="reset">صفّر</button>' +
         '<button class="bbtn primary" type="button" data-act="restart">معادلة تانية</button>';
     } else {
+      var hc = hintCount(p);
       acts = '<button class="bbtn ghost" type="button" data-act="reset">صفّر</button>' +
+        '<button class="bbtn ghost hintBtn" type="button" data-act="hint">' +
+        (hc ? 'هنت ' + toAr(hc) + '/٣' : 'هنت') + '</button>' +
         '<button class="bbtn primary" type="button" data-act="check2">اتأكد</button>';
     }
 
@@ -769,6 +841,7 @@
         '<div class="eqStage">' + parts.join('') + '</div>' +
         '<div class="tally">' + rows + '</div>' +
         stateHtml +
+        hintHtml +
         '<div class="acts">' + acts + '</div>' +
       '</div>';
   }
@@ -921,8 +994,9 @@
       return;
     }
     if (!p) return;
-    if (act === 'reset') { p.coef = null; p.solved = false; p.msg = ''; p.culprit = -1; render(); return; }
+    if (act === 'reset') { p.coef = null; p.solved = false; p.msg = ''; p.culprit = -1; p.revealed = {}; render(); return; }
     if (act === 'check2') { evaluate(); p.solved = tally().ok && p.msgKind === 'ok'; render(); return; }
+    if (act === 'hint') { useHint(); return; }
     if (act === 'restart') {
       clearTimeout(chainT);
       state.i = -1; state.input = ''; state.err = ''; state.sugg = []; state.picks = [];
