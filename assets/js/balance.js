@@ -480,13 +480,25 @@
     var out = '<svg id="molDefs" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">';
     Object.keys(ELEM).forEach(function (k) {
       var base = ELEM[k].c;
-      out += '<radialGradient id="cg-' + k + '" cx="33%" cy="26%" r="84%">' +
-        '<stop offset="0%" stop-color="' + mix(base, true, 0.62) + '"/>' +
-        '<stop offset="34%" stop-color="' + mix(base, true, 0.16) + '"/>' +
-        '<stop offset="70%" stop-color="' + base + '"/>' +
-        '<stop offset="100%" stop-color="' + mix(base, false, 0.52) + '"/>' +
+      out += '<radialGradient id="cg-' + k + '" cx="31%" cy="24%" r="88%">' +
+        '<stop offset="0%" stop-color="' + mix(base, true, 0.86) + '"/>' +
+        '<stop offset="18%" stop-color="' + mix(base, true, 0.52) + '"/>' +
+        '<stop offset="42%" stop-color="' + mix(base, true, 0.12) + '"/>' +
+        '<stop offset="72%" stop-color="' + base + '"/>' +
+        '<stop offset="100%" stop-color="' + mix(base, false, 0.62) + '"/>' +
+        '</radialGradient>' +
+        '<radialGradient id="rim-' + k + '" cx="50%" cy="50%" r="50%">' +
+        '<stop offset="0%" stop-color="#000" stop-opacity="0"/>' +
+        '<stop offset="62%" stop-color="#000" stop-opacity="0"/>' +
+        '<stop offset="86%" stop-color="#000" stop-opacity=".16"/>' +
+        '<stop offset="100%" stop-color="#000" stop-opacity=".5"/>' +
         '</radialGradient>';
     });
+    out += '<radialGradient id="specGlow" cx="50%" cy="50%" r="50%">' +
+      '<stop offset="0%" stop-color="#FFFFFF" stop-opacity=".9"/>' +
+      '<stop offset="55%" stop-color="#FFFFFF" stop-opacity=".35"/>' +
+      '<stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>' +
+      '</radialGradient>';
     out += '<radialGradient id="molShadow" cx="50%" cy="50%" r="50%">' +
       '<stop offset="0%" stop-color="#000000" stop-opacity=".42"/>' +
       '<stop offset="55%" stop-color="#000000" stop-opacity=".18"/>' +
@@ -497,11 +509,13 @@
 
   function sphere(p, r, sym) {
     var id = ELEM[sym] ? sym : 'X';
-    return '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + r.toFixed(1) + '" fill="url(#cg-' + id + ')"/>' +
-      '<ellipse cx="' + (p.x - r * 0.30).toFixed(1) + '" cy="' + (p.y - r * 0.36).toFixed(1) + '" rx="' + (r * 0.31).toFixed(1) +
-      '" ry="' + (r * 0.25).toFixed(1) + '" fill="#FFFFFF" opacity=".42"/>' +
-      '<circle cx="' + (p.x - r * 0.36).toFixed(1) + '" cy="' + (p.y - r * 0.42).toFixed(1) + '" r="' + (r * 0.11).toFixed(1) +
-      '" fill="#FFFFFF" opacity=".85"/>';
+    var X = p.x.toFixed(1), Y = p.y.toFixed(1), R = r.toFixed(1);
+    return '<circle cx="' + X + '" cy="' + Y + '" r="' + R + '" fill="url(#cg-' + id + ')"/>' +
+      '<circle cx="' + X + '" cy="' + Y + '" r="' + R + '" fill="url(#rim-' + id + ')"/>' +
+      '<ellipse cx="' + (p.x - r * 0.30).toFixed(1) + '" cy="' + (p.y - r * 0.33).toFixed(1) + '" rx="' + (r * 0.46).toFixed(1) +
+      '" ry="' + (r * 0.36).toFixed(1) + '" fill="url(#specGlow)" opacity=".5"/>' +
+      '<ellipse cx="' + (p.x - r * 0.34).toFixed(1) + '" cy="' + (p.y - r * 0.40).toFixed(1) + '" rx="' + (r * 0.17).toFixed(1) +
+      '" ry="' + (r * 0.12).toFixed(1) + '" fill="#FFFFFF" opacity=".95" transform="rotate(-28 ' + (p.x - r * 0.34).toFixed(1) + ' ' + (p.y - r * 0.40).toFixed(1) + ')"/>';
   }
 
   function stick(a, b, w) {
@@ -509,12 +523,16 @@
     var len = Math.sqrt(dx * dx + dy * dy) || 1;
     var px = -dy / len, py = dx / len;
     if (py > 0) { px = -px; py = -py; }
-    var off = w * 0.24;
-    return '<line x1="' + a.x.toFixed(1) + '" y1="' + a.y.toFixed(1) + '" x2="' + b.x.toFixed(1) + '" y2="' + b.y.toFixed(1) +
-      '" stroke="#26303E" stroke-width="' + w.toFixed(1) + '" stroke-linecap="round"/>' +
-      '<line x1="' + (a.x + px * off).toFixed(1) + '" y1="' + (a.y + py * off).toFixed(1) + '" x2="' + (b.x + px * off).toFixed(1) +
-      '" y2="' + (b.y + py * off).toFixed(1) + '" stroke="#8598AE" stroke-width="' + (w * 0.42).toFixed(1) +
-      '" stroke-linecap="round" opacity=".8"/>';
+    function seg(off, width, color, op) {
+      return '<line x1="' + (a.x + px * off).toFixed(1) + '" y1="' + (a.y + py * off).toFixed(1) +
+        '" x2="' + (b.x + px * off).toFixed(1) + '" y2="' + (b.y + py * off).toFixed(1) +
+        '" stroke="' + color + '" stroke-width="' + width.toFixed(1) + '" stroke-linecap="round"' +
+        (op ? ' opacity="' + op + '"' : '') + '/>';
+    }
+    return seg(0, w, '#151C27') +
+      seg(w * 0.08, w * 0.9, '#3D4A5D') +
+      seg(w * 0.22, w * 0.5, '#8FA2B9', '.95') +
+      seg(w * 0.30, w * 0.2, '#EDF4FF', '.75');
   }
 
   function moleculeSVG(f) {

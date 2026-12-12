@@ -47,7 +47,7 @@
 .asm{border:1px solid var(--line);border-radius:calc(16 * var(--p));padding:calc(12 * var(--p));
   background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));margin-bottom:calc(10 * var(--p))}
 .asmTop{display:flex;align-items:center;justify-content:space-between;gap:calc(10 * var(--p))}
-.asmMol{width:calc(138 * var(--p));height:calc(138 * var(--p));flex:0 0 auto}
+.asmMol{width:calc(170 * var(--p));height:calc(170 * var(--p));flex:0 0 auto}
 .asmMol svg{width:100%;height:100%;display:block}
 .asmInfo{flex:1;min-width:0;text-align:right}
 .asmForm{font:700 calc(28 * var(--p))/1 'Cairo',sans-serif;letter-spacing:.4px;direction:ltr;text-align:right}
@@ -88,12 +88,14 @@
   background:radial-gradient(circle,rgba(45,212,191,.32),rgba(91,141,239,.10) 55%,transparent 72%);
   animation:molGlow 2.6s ease-in-out infinite;filter:blur(calc(2 * var(--p)))}
 @keyframes molGlow{0%,100%{opacity:.45;transform:scale(.9)}50%{opacity:.95;transform:scale(1.08)}}
-.spk{position:absolute;width:calc(4 * var(--p));height:calc(4 * var(--p));border-radius:50%;
-  background:radial-gradient(circle,#fff,rgba(45,212,191,.15) 60%,transparent 70%);opacity:0;
-  animation:spkTw 2.2s ease-in-out infinite}
-.spk.s1{top:6%;left:14%;animation-delay:.1s}
+.spk{position:absolute;width:calc(9 * var(--p));height:calc(9 * var(--p));opacity:0;
+  background:linear-gradient(#FFFFFF,#BFF7EF);
+  clip-path:polygon(50% 0,57% 43%,100% 50%,57% 57%,50% 100%,43% 57%,0 50%,43% 43%);
+  filter:drop-shadow(0 0 calc(3 * var(--p)) rgba(45,212,191,.9));
+  animation:spkTw 2.4s ease-in-out infinite}
+.spk.s1{top:4%;left:16%;animation-delay:.1s;width:calc(11 * var(--p));height:calc(11 * var(--p))}
 .spk.s2{top:22%;right:8%;animation-delay:.55s;width:calc(3 * var(--p));height:calc(3 * var(--p))}
-.spk.s3{bottom:16%;left:4%;animation-delay:1.05s;width:calc(5 * var(--p));height:calc(5 * var(--p))}
+.spk.s3{bottom:14%;left:2%;animation-delay:1.05s;width:calc(12 * var(--p));height:calc(12 * var(--p))}
 .spk.s4{bottom:8%;right:18%;animation-delay:.35s}
 .spk.s5{top:46%;right:0;animation-delay:1.4s;width:calc(3 * var(--p));height:calc(3 * var(--p))}
 .spk.s6{top:0;right:44%;animation-delay:.85s;width:calc(3 * var(--p));height:calc(3 * var(--p))}
