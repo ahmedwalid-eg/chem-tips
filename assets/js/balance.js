@@ -128,7 +128,9 @@
     var formulas = [], unknown = [], i = 0;
     while (i < tokens.length) {
       var hit = null, len, k, cand, tok;
-      for (len = Math.min(5, tokens.length - i); len >= 1; len--) {
+      /* لو التوكن صيغة لاتينية (C · O2 · CH4) ممنوع نلزقه باللي بعده، وإلا C + O2 تتحوّل CO2 */
+      var latin = /^[a-z0-9()]+$/.test(tokens[i]);
+      for (len = latin ? 1 : Math.min(5, tokens.length - i); len >= 1; len--) {
         cand = tokens.slice(i, i + len).join('');
         if (P[cand]) { hit = P[cand]; break; }
         if (cand.charAt(0) === 'و' && P[cand.slice(1)]) { hit = P[cand.slice(1)]; break; }
