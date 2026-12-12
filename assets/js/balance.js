@@ -78,7 +78,13 @@
 
   function fmt(f) { return f.replace(/(\d+)/g, '<sub>$1</sub>'); }
   function arOf(f) { return (SPECIES[f] && SPECIES[f].ar) || ''; }
-  function nm(f) { var a = arOf(f); return a ? '<span class="an" dir="rtl">(' + a + ')</span>' : ''; }
+  function enOf(f) { return (SPECIES[f] && SPECIES[f].en) || ''; }
+  function nm(f) {
+    var a = arOf(f), e2 = enOf(f), out = '';
+    if (a) out += '<span class="an" dir="rtl">(' + a + ')</span>';
+    if (e2) out += '<span class="en" dir="ltr">' + e2 + '</span>';
+    return out;
+  }
   function gcd(a, b) { return b ? gcd(b, a % b) : a; }
   function toAr(n) {
     return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.charAt(+d); });
@@ -575,7 +581,8 @@
     sugg: [],
     picks: [],
     pickLabel: '',
-    prog: {}
+    prog: {},
+    hist: null
   };
 
   function eq() { return state.i >= 0 ? BANK[state.i] : null; }
@@ -631,6 +638,7 @@
     var t = tally(), c = coefs(), p = pr();
     if (!p) return;
     p.culprit = -1;
+    p.diff = [];
     if (t.ok) {
       var g = c.reduce(function (a, b) { return gcd(a, b); });
       if (g > 1) {
@@ -650,10 +658,145 @@
     cands.sort(function (a, b) { return a.n - b.n; });
     var who = cands.length ? cands[0] : null;
     if (who) p.culprit = who.i;
+    p.diff = bad.map(function (kk) {
+      return { el: kk, ar: ELEM_AR[kk] || kk, l: t.L[kk] || 0, r: t.R[kk] || 0 };
+    });
     p.msgKind = 'bad';
-    p.msg = 'مش مظبوطة — ' + (ELEM_AR[k] || k) + ': ' + l + ' في الشمال و' + r + ' في اليمين' +
-      (who ? ' · راجع معامل ' + fmt(who.f) : '') +
-      (bad.length > 1 ? ' · وكمان ' + (ELEM_AR[bad[1]] || bad[1]) + ' مش متساوي' : '') + '.';
+    p.msg = 'مش مظبوطة — لسه ' + toAr(bad.length) + (bad.length === 1 ? ' عنصر ' : ' عناصر ') +
+      'مش متساوية. شوف التفصيل تحت' + (who ? ' · أسهل حاجة تبدأ بيها: معامل ' + fmt(who.f) : '') + '.';
+  }
+
+  /* ---------------- السجل: تاريخ التعديلات على كل معادلة ---------------- */
+  var HKEY = 'chem.hist.v3';
+  var HIST = null;
+  function histAll() {
+    if (HIST) return HIST;
+    try { HIST = JSON.parse(localStorage.getItem(HKEY) || '{}'); } catch (e) { HIST = {}; }
+    if (!HIST || typeof HIST !== 'object') HIST = {};
+    return HIST;
+  }
+  function histSave() { try { localStorage.setItem(HKEY, JSON.stringify(histAll())); } catch (e) {} }
+  function histRec(i) {
+    var h = histAll(), k = 'e' + i;
+    if (!h[k] || !h[k].log) h[k] = { i: i, t: 0, log: [] };
+    return h[k];
+  }
+  function histPush(i, entry) {
+    if (!(i >= 0 && i < BANK.length)) return;
+    var h = histAll(), r = histRec(i), last = r.log[r.log.length - 1];
+    entry.t = Date.now();
+    if (entry.k === 'c' && last && last.k === 'c') {
+      if (last.c.join() === entry.c.join()) return;
+      if (entry.t - last.t < 1600) { r.log[r.log.length - 1] = entry; r.t = entry.t; histSave(); return; }
+    }
+    r.log.push(entry);
+    r.t = entry.t;
+    if (r.log.length > 40) r.log = r.log.slice(-40);
+    var keys = Object.keys(h).filter(function (k) { return k.charAt(0) === 'e'; });
+    if (keys.length > 30) {
+      keys.sort(function (a, b) { return (h[a].t || 0) - (h[b].t || 0); });
+      keys.slice(0, keys.length - 30).forEach(function (k) { delete h[k]; });
+    }
+    histSave();
+  }
+  function histList() {
+    var h = histAll(), out = [];
+    Object.keys(h).forEach(function (k) {
+      var r = h[k];
+      if (r && r.log && r.log.length && r.i >= 0 && r.i < BANK.length) out.push(r);
+    });
+    out.sort(function (a, b) { return (b.t || 0) - (a.t || 0); });
+    return out;
+  }
+  function hhmm(ts) {
+    var d = new Date(ts), h = d.getHours(), m = d.getMinutes();
+    return (h < 10 ? '0' + h : h) + ':' + (m < 10 ? '0' + m : m);
+  }
+  function ago(ts) {
+    var s = Math.floor((Date.now() - ts) / 1000);
+    if (s < 60) return 'دلوقتى';
+    var m = Math.floor(s / 60);
+    if (m < 60) return 'من ' + toAr(m) + ' دقيقة';
+    var hh = Math.floor(m / 60);
+    if (hh < 24) return 'من ' + toAr(hh) + ' ساعة';
+    return 'من ' + toAr(Math.floor(hh / 24)) + ' يوم';
+  }
+  function histVerdict(r) {
+    var helped = r.log.some(function (l) { return l.k === 'h'; });
+    var last = null;
+    r.log.forEach(function (l) { if (l.k === 'k') last = l; });
+    if (last && last.ok) return { cls: 'ok', txt: helped ? 'اتحلّت بمساعدة' : 'محلولة ✓' };
+    if (last) return { cls: 'bad', txt: 'لسه غلط' };
+    return { cls: 'idle', txt: 'مفتوحة' };
+  }
+  function coefLine(e, c) {
+    var l = e.r.map(function (f, j) { return c[j] + ' ' + fmt(f); }).join(' + ');
+    var r2 = e.p.map(function (f, j) { return c[e.r.length + j] + ' ' + fmt(f); }).join(' + ');
+    return '<span class="cfLine" dir="ltr">' + l + ' → ' + r2 + '</span>';
+  }
+  function badTxt(list) {
+    return (list || []).map(function (d) { return d.ar + ' ' + d.l + ' شمال · ' + d.r + ' يمين'; }).join(' / ');
+  }
+  function logText(e, l) {
+    if (l.k === 'o') return 'فتحت المعادلة';
+    if (l.k === 'c') return 'المعاملات: ' + coefLine(e, l.c);
+    if (l.k === 'h') return 'استخدمت هنت (مستوى ' + toAr(l.lvl) + ' من ٣)';
+    if (l.k === 'k') return l.ok ? 'اتأكدت: مظبوطة ✓' : 'اتأكدت: غلط — ' + (badTxt(l.bad) || 'مش متساوية');
+    if (l.k === 'i') return l.open ? 'فتحت الأيونية' : 'قفلت الأيونية';
+    if (l.k === 'r') return 'صفّرت المعاملات';
+    return '';
+  }
+  function histListHtml() {
+    var list = histList();
+    if (!list.length) return '<div class="state idle">لسه مفيش حاجة فى السجل — أول ما تشتغل على معادلة هتظهر هنا بتاريخها.</div>';
+    return '<div class="prompt">آخر المعادلات اللى اشتغلت عليها. دوس على واحدة تشوف تاريخ تعديلاتها.</div>' +
+      '<div class="hList">' + list.map(function (r) {
+        var e = BANK[r.i], v = histVerdict(r);
+        return '<button class="hRow" type="button" data-hrow="' + r.i + '">' +
+          '<span class="hMain">' +
+            '<span class="hEq">' + namesPlus(e.r) + ' <span class="wArrow">→</span> ' + namesPlus(e.p) + '</span>' +
+            '<span class="hMeta">' + toAr(r.log.length) + ' تعديل · ' + ago(r.t) + '</span>' +
+          '</span>' +
+          '<span class="hBadge ' + v.cls + '">' + v.txt + '</span>' +
+        '</button>';
+      }).join('') + '</div>';
+  }
+  function histDetailHtml(i) {
+    var e = BANK[i], r = histRec(i);
+    var head = '<div class="hDetail">' +
+      '<div class="hEqBig">' + wordEq(e) + '</div>' +
+      (e.cond ? '<div class="hCondRow"><span class="mCond">' + e.cond + '</span></div>' : '') +
+      whyLine(e, false) + '</div>';
+    var rows = r.log.slice().reverse().map(function (l) {
+      return '<div class="lgRow"><span class="lgTime">' + hhmm(l.t) + '</span>' +
+        '<span class="lgTxt">' + logText(e, l) + '</span></div>';
+    }).join('');
+    return head + '<div class="lgList">' + rows + '</div>' +
+      '<div class="acts">' +
+        '<button class="bbtn ghost" type="button" data-act="histClose">رجوع</button>' +
+        '<button class="bbtn primary" type="button" data-hopen="' + i + '">افتح المعادلة</button>' +
+      '</div>';
+  }
+  function renderHist() {
+    var d = state.hist && state.hist.i >= 0 ? state.hist.i : -1;
+    var title = d >= 0 ? 'تاريخ المعادلة' : 'السجل';
+    root.innerHTML = '<div class="panel">' +
+      '<div class="pHead"><div class="pTitle">' + title + '</div>' +
+        '<button class="histBtn" type="button" data-act="histClose">رجوع</button></div>' +
+      (d >= 0 ? histDetailHtml(d) : histListHtml()) +
+    '</div>';
+  }
+  function openFromHist(i) {
+    if (!(i >= 0 && i < BANK.length)) return;
+    startEquation(i);
+    clearTimeout(chainT);
+    var r = histRec(i), snap = null;
+    r.log.forEach(function (l) { if (l.k === 'c') snap = l.c; });
+    var p = pr();
+    if (p && snap && snap.length === BANK[i].r.length + BANK[i].p.length) p.coef = snap.slice();
+    state.hist = null;
+    state.stage = 2;
+    render();
   }
 
   /* ---------------- رسم الشاشة ---------------- */
@@ -700,6 +843,8 @@
     if (!e || !p) return;
     var all = e.r.concat(e.p), cs = e.c || [], pv = pivotElement(e);
     p.hint = hintCount(p) + 1;
+    p.diff = [];
+    histPush(state.i, { k: 'h', lvl: p.hint });
 
     if (p.hint === 1) {
       p.hintMsg = 'ابدأ بعنصر ' + elemAr(pv.el) + ' (' + pv.el + ') — بيظهر في ' + pv.n +
@@ -785,6 +930,18 @@
     return '<button class="ionToggle" type="button" data-act="ion">' + (open ? 'اقفل الأيونية' : 'الأيونية') + '</button>' + body;
   }
 
+  function whyLine(e, withTag) {
+    if (!e || !e.why) return '';
+    return '<div class="whyLine">' +
+      (withTag ? '<span class="whyTag">' + e.type + '</span>' : '') +
+      '<span class="whyTxt">' + e.why + '</span></div>';
+  }
+
+  function headRight(meta) {
+    return '<div class="pMetaRow"><span class="pMeta">' + meta + '</span>' +
+      '<button class="histBtn" type="button" data-act="hist" aria-label="السجل">السجل</button></div>';
+  }
+
   function renderStage1() {
     var e = eq();
     var sugg = state.sugg.length
@@ -824,7 +981,7 @@
 
     root.innerHTML =
       '<div class="panel">' +
-        '<div class="pHead"><div class="pTitle">كوّن المعادلة</div><div class="pMeta">المرحلة ١</div></div>' +
+        '<div class="pHead"><div class="pTitle">كوّن المعادلة</div>' + headRight('المرحلة ١') + '</div>' +
         '<div class="prompt">اكتب المتفاعلات اللي بتدخل التفاعل — بالعربي أو بالصيغة.</div>' +
         '<form class="ask" autocomplete="off" novalidate>' +
           '<input class="askInput" id="askInput" type="text" dir="auto" enterkeyhint="go" ' +
@@ -833,7 +990,7 @@
         '</form>' +
         '<div id="liveBox">' + liveHtml() + '</div>' +
         stage +
-        (e ? '<div class="wordEq">' + wordEq(e) + '</div>' : '') +
+        (e ? '<div class="wordEq">' + wordEq(e) + '</div>' + whyLine(e, true) : '') +
         stateHtml +
         picks +
         sugg +
@@ -871,6 +1028,17 @@
       stateHtml = '<div class="state idle">لسه مش موزونة — شوف العناصر اللي بالأصفر فوق</div>';
     }
 
+    var diffHtml = (p.diff && p.diff.length && p.msgKind === 'bad')
+      ? '<div class="diffList">' + p.diff.map(function (d) {
+        var less = d.l < d.r ? 'l' : (d.r < d.l ? 'r' : '');
+        return '<div class="dRow">' +
+          '<span class="dEl"><b>' + d.ar + '</b><i dir="ltr">' + d.el + '</i></span>' +
+          '<span class="dNum' + (less === 'l' ? ' less' : '') + '">شمال <b>' + d.l + '</b></span>' +
+          '<span class="dNum' + (less === 'r' ? ' less' : '') + '">يمين <b>' + d.r + '</b></span>' +
+          '</div>';
+      }).join('') + '</div>'
+      : '';
+
     var hintHtml = p.hintMsg
       ? '<div class="hintNote">' + p.hintMsg + '</div>'
       : '';
@@ -887,12 +1055,14 @@
 
     root.innerHTML =
       '<div class="panel">' +
-        '<div class="pHead"><div class="pTitle">وازن المعادلة</div><div class="pMeta">' + e.type + '</div></div>' +
+        '<div class="pHead"><div class="pTitle">وازن المعادلة</div>' + headRight(e.type) + '</div>' +
         '<div class="prompt">غيّر المعامل اللي قبل كل مادة بـ − و + لحد ما عدد ذرات كل عنصر يتساوى على الناحيتين. (لو ضغطت مطوّل على + أو − بتزيد بسرعة)</div>' +
         '<div class="eqStage">' + parts.join('') + '</div>' +
         '<div class="tally">' + rows + '</div>' +
         stateHtml +
+        diffHtml +
         '<div class="wordEq">' + wordEq(e) + '</div>' +
+        whyLine(e, false) +
         ionPanel(e, p) +
         hintHtml +
         '<div class="acts">' + acts + '</div>' +
@@ -920,6 +1090,7 @@
 
   function render() {
     renderSteps();
+    if (state.hist) { renderHist(); return; }
     if (state.stage === 1) renderStage1(); else renderStage2();
     fitMols();
   }
@@ -951,7 +1122,8 @@
     state.sugg = [];
     state.picks = [];
     state.input = namesOf(BANK[idx].r);
-    state.prog[idx] = { coef: null, solved: false, msg: '', msgKind: '', culprit: -1 };
+    state.prog[idx] = { coef: null, solved: false, msg: '', msgKind: '', culprit: -1, diff: [] };
+    histPush(idx, { k: 'o' });
     render();
     chainT = setTimeout(function () {
       if (state.stage !== 1 || state.i !== idx) return;
@@ -1023,7 +1195,8 @@
     var c = coefs(), p = pr();
     if (!p) return;
     c[i] = Math.min(MAXCOEF, Math.max(1, c[i] + d));
-    p.solved = false; p.msg = ''; p.culprit = -1;
+    p.solved = false; p.msg = ''; p.culprit = -1; p.diff = [];
+    histPush(state.i, { k: 'c', c: c.slice() });
     render();
   }
 
@@ -1047,10 +1220,21 @@
       return;
     }
     if (!p) return;
-    if (act === 'reset') { p.coef = null; p.solved = false; p.msg = ''; p.culprit = -1; p.revealed = {}; render(); return; }
-    if (act === 'check2') { evaluate(); p.solved = tally().ok && p.msgKind === 'ok'; render(); return; }
+    if (act === 'reset') {
+      p.coef = null; p.solved = false; p.msg = ''; p.culprit = -1; p.revealed = {}; p.diff = [];
+      histPush(state.i, { k: 'r' });
+      render(); return;
+    }
+    if (act === 'check2') {
+      evaluate();
+      p.solved = tally().ok && p.msgKind === 'ok';
+      histPush(state.i, { k: 'k', ok: !!p.solved, bad: (p.diff || []).slice(0, 4) });
+      render(); return;
+    }
     if (act === 'hint') { useHint(); return; }
-    if (act === 'ion') { p.ionOpen = !p.ionOpen; render(); return; }
+    if (act === 'ion') { p.ionOpen = !p.ionOpen; histPush(state.i, { k: 'i', open: !!p.ionOpen }); render(); return; }
+    if (act === 'hist') { state.hist = 'list'; render(); return; }
+    if (act === 'histClose') { state.hist = null; render(); return; }
     if (act === 'restart') {
       clearTimeout(chainT);
       state.i = -1; state.input = ''; state.err = ''; state.sugg = []; state.picks = [];
@@ -1092,6 +1276,10 @@
       else startEquation(+el.getAttribute('data-pick'));
       return;
     }
+    el = ev.target.closest('[data-hrow]');
+    if (el) { state.hist = { i: +el.getAttribute('data-hrow') }; render(); return; }
+    el = ev.target.closest('[data-hopen]');
+    if (el) { openFromHist(+el.getAttribute('data-hopen')); return; }
     el = ev.target.closest('[data-ex]');
     if (el) { state.input = el.getAttribute('data-ex'); submit(); return; }
     el = ev.target.closest('[data-act]');
