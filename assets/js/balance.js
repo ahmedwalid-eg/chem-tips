@@ -1089,7 +1089,6 @@
     state.m.counts = {}; state.m.q = '';
     if (state.m.picks.length >= 2) {
       var two = state.m.picks.slice(0, 2);
-      state.m.picks = []; state.m.msg = '';
       mSubmit(two);
       return;
     }
