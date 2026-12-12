@@ -665,6 +665,7 @@
     state.picks = [];
     var read = readReactants(txt);
     if (read.unknown.length) {
+      state.i = -1;
       state.err = 'مش فاهم «' + read.unknown.join('» و«') + '» — جرّب تكتب الاسم بالعربي أو بالصيغة.';
       state.sugg = suggestions();
       if (read.formulas.length) state.picks = closestPicks(read.formulas);
@@ -681,6 +682,7 @@
     }
     var idx = findEquation(read.formulas);
     if (idx < 0) {
+      state.i = -1;
       state.err = 'مفيش تفاعل محفوظ بين ' + namesOf(read.formulas) + '.';
       state.picks = closestPicks(read.formulas);
       if (!state.picks.length) state.sugg = suggestions();
