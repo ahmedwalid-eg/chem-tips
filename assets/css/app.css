@@ -781,3 +781,7 @@ img{display:block;max-width:100%}
 .nucBall{filter:drop-shadow(0 0 10px rgba(45,212,191,.35))}
 .nucSym{pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.5)}
 @keyframes nucPulse{0%,100%{opacity:.75;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
+
+/* ---------- مجسم الذرة المتحرك جوه كارت العنصر ---------- */
+.cardAtom{width:calc(96 * var(--p));height:calc(96 * var(--p));flex:0 0 auto;display:block}
+.cardAtom .ring3d{stroke:rgba(255,255,255,.16)}
