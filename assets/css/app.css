@@ -535,8 +535,8 @@ img{display:block;max-width:100%}
   font-family:'Cairo','Noto Sans Arabic','Noto Sans',sans-serif;font-size:calc(7.8 * var(--p));font-weight:600;
   color:#7E92AB;line-height:1.35;text-align:center;max-width:calc(62 * var(--p));
 }
-.mOp{color:#7E92AB;display:flex;align-items:center;justify-content:center;padding-bottom:calc(15 * var(--p))}
-.mOp svg{display:block}
+.mOp{color:#7E92AB;display:flex;align-items:center;justify-content:center;padding:0 calc(0.5 * var(--p)) calc(15 * var(--p))}
+.mOp svg{display:block;width:calc(8 * var(--p));height:calc(8 * var(--p))}
 .qSlot{
   width:calc(46 * var(--p));height:calc(46 * var(--p));border-radius:calc(14 * var(--p));
   border:1px dashed rgba(123,142,168,.4);display:flex;align-items:center;justify-content:center;
@@ -632,7 +632,7 @@ img{display:block;max-width:100%}
 }
 
 /* شرط التفاعل فوق السهم */
-.mOpCol{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end;gap:0;margin:0 calc(7 * var(--p));padding:0 0 calc(17 * var(--p));min-width:calc(30 * var(--p))}
+.mOpCol{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end;gap:0;margin:0 calc(12 * var(--p));padding:0 0 calc(17 * var(--p));min-width:calc(30 * var(--p))}
 .mOpCol .arw9{position:relative;display:block;height:calc(13 * var(--p));width:calc(100% + 12px);margin:0 -6px}
 .mOpCol .arw9::before{content:'';position:absolute;top:50%;left:0;right:calc(6.5 * var(--p));height:calc(3.5 * var(--p));margin-top:calc(-1.75 * var(--p));
   background:linear-gradient(90deg,#7FF0DC,#4A86C8);border-radius:calc(2 * var(--p))}
