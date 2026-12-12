@@ -762,3 +762,12 @@ img{display:block;max-width:100%}
 .bbtn.ghost.glowBtn:active,.bbtn.ghost.hintBtn:active,.histBtn:active{
   box-shadow:0 0 0 1px rgba(127,240,220,.22),0 0 calc(15 * var(--p)) rgba(45,212,191,.55);
 }
+
+/* ---------- سطر «حكاية المعادلة» ---------- */
+.story{display:flex;gap:calc(7 * var(--p));align-items:flex-start;margin-top:calc(9 * var(--p));
+  padding:calc(9 * var(--p)) calc(11 * var(--p));border-radius:calc(12 * var(--p));
+  background:rgba(45,212,191,.07);border:1px solid rgba(45,212,191,.22)}
+.storyTag{flex:none;font:700 calc(9.5 * var(--p))/1 'Cairo',sans-serif;color:#06231F;
+  background:linear-gradient(135deg,var(--teal),var(--blue));border-radius:calc(7 * var(--p));
+  padding:calc(4 * var(--p)) calc(6 * var(--p));margin-top:calc(1 * var(--p))}
+.storyTxt{font:600 calc(11.5 * var(--p))/1.75 'Cairo',sans-serif;color:#C6EDE7}
