@@ -10,6 +10,8 @@
   var BANK = window.CHEM_BANK || [];
   var SPECIES = window.CHEM_SPECIES || {};
   var EXAMPLES = window.CHEM_EXAMPLES || [];
+  var RULES = window.CHEM_RULES || null;
+  var AUTO_EQ = {};   /* معادلات مولّدة بقواعد التفاعل — بنحفظها مرة واحدة فى البنك */
 
   /* لون CPK + نصف قطر نسبى (فان دير فالس) لكل عنصر */
   var ELEM = {
@@ -201,6 +203,20 @@
       formulas = formulas.filter(function (f) { return f !== 'Ni'; });
     }
     return { formulas: formulas, unknown: unknown };
+  }
+
+  /* معادلة من قواعد التفاعل بتتضاف للبنك مرة واحدة وبيرجع رقمها */
+  function autoEq(pred) {
+    var key = pred.r.slice().sort().join('|') + '>>' + pred.p.slice().sort().join('|');
+    if (AUTO_EQ[key] !== undefined) return AUTO_EQ[key];
+    BANK.push({
+      type: pred.type || 'أخرى',
+      r: pred.r.slice(), p: pred.p.slice(),
+      c: (pred.c || []).slice(),
+      why: pred.why || '', cond: pred.cond || '', auto: true
+    });
+    AUTO_EQ[key] = BANK.length - 1;
+    return AUTO_EQ[key];
   }
 
   function findEquation(formulas) {
@@ -1055,15 +1071,25 @@
         : '<div class="rbEmpty">لسه مفيش متفاعلات — ركّب مركب من الجدول تحت.</div>') +
       eqPreviewHtml() + '</div>';
     var msg = state.m.msg ? '<div class="state ' + (state.m.msgKind || 'idle') + '">' + state.m.msg + '</div>' : '';
+    var rulePick = '';
+    if (state.m.preds && state.m.preds.length) {
+      rulePick = '<div class="rulePick"><div class="rpHead">المتفاعلين دول مش فى البنك، بس فى أكتر من تفاعل بقاعدة عامة — اختار:</div>' +
+        state.m.preds.map(function (pp, i) {
+          return '<button type="button" class="rpBtn" data-mpred="' + i + '">' +
+            '<b dir="ltr">' + fmt(pp.r.join(' + ')) + ' &rarr; ' + fmt(pp.p.join(' + ')) + '</b>' +
+            '<span>' + pp.type + '</span></button>';
+        }).join('') + '</div>';
+    }
     return '<div class="mInline">' +
       '<div class="mSearch"><input type="text" id="mQ" dir="auto" placeholder="ابحث عن عنصر… (C / كربون / Carbon)" value="' + (q || '').replace(/"/g, '&quot;') + '"></div>' +
       '<div class="ptWrap"><div class="ptGrid">' + cells + '</div></div>' +
-      '<div class="asm">' + body + '</div>' + chips + msg +
+      '<div class="asm">' + body + '</div>' + chips + rulePick + msg +
       '<div class="asmBtns">' +
         '<button type="button" class="btnGhost" data-mact="clear">مسح الكل</button>' +
         '<button type="button" class="btnGhost" data-mact="undo"' + (f ? '' : ' disabled') + '>رجوع خطوة</button>' +
-        '<button type="button" class="btnMain" data-mact="next" ' + (f && nm ? '' : 'disabled') + '>' +
-          (state.m.picks.length ? 'أضف المتفاعل التانى (التالي)' : 'أضف إلى المعادلة (التالي)') + '</button>' +
+        (state.m.eqIdx >= 0 ? '' :
+          '<button type="button" class="btnMain" data-mact="next" ' + (f && nm ? '' : 'disabled') + '>' +
+            (state.m.picks.length ? 'أضف المتفاعل التانى (التالي)' : 'أضف إلى المعادلة (التالي)') + '</button>') +
       '</div></div>';
   }
   function eqPreviewHtml() {
@@ -1086,6 +1112,7 @@
   function mNext() {
     var f = mFormula();
     if (!f) return;
+    if (!SPECIES[f] && RULES) RULES.ensureSpecies(f);
     if (!SPECIES[f]) { state.m.msg = 'المركب «' + f + '» مش في المكتبة — جرّب تركيب تانى.'; state.m.msgKind = 'bad'; render(); return; }
     state.m.picks.push(f);
     state.m.eqIdx = -1;
@@ -1100,6 +1127,21 @@
   }
   function mSubmit(two) {
     var cands = findCandidates(two);
+    if (!cands.length && RULES) {
+      var preds = RULES.predict(two);
+      if (preds.length === 1) {
+        state.m.counts = {}; state.m.msg = ''; state.m.preds = null;
+        state.m.eqIdx = autoEq(preds[0]);
+        render(); return;
+      }
+      if (preds.length > 1) {
+        state.m.preds = preds; state.m.counts = {}; state.m.eqIdx = -1;
+        state.m.msg = ''; state.m.msgKind = '';
+        render(); return;
+      }
+      state.m.msg = RULES.explain(two); state.m.msgKind = 'bad';
+      render(); return;
+    }
     if (!cands.length) {
       state.m.msg = 'مفيش تفاعل محفوظ بين ' + namesPlus(two) + '.'; state.m.msgKind = 'bad';
       render(); return;
@@ -1367,6 +1409,22 @@
     }
     var idx = findEquation(read.formulas);
     var cands = findCandidates(read.formulas);
+    if (!cands.length && RULES && read.formulas.length >= 2) {
+      var prd = RULES.predict(read.formulas);
+      if (prd.length) {
+        var ids = prd.map(autoEq);
+        if (ids.length === 1) { startEquation(ids[0]); return; }
+        state.i = -1;
+        state.err = '';
+        state.pickLabel = 'مفيش معادلة محفوظة بالظبط، بس فيه تفاعل بقاعدة عامة — اختار:';
+        state.picks = prd.map(function (pp, k) {
+          return { i: ids[k], title: namesPlus(pp.r) + ' ← ' + namesOf(pp.p), sub: pp.type + ' · قاعدة عامة' };
+        });
+        render();
+        focusInput();
+        return;
+      }
+    }
     if (!cands.length) {
       state.i = -1;
       state.pickLabel = 'أقرب معادلات موجودة في البنك — دوس على اللي تقصدها:';
@@ -1503,6 +1561,17 @@
       state.m.picks.splice(+el.getAttribute('data-mdel'), 1);
       state.m.eqIdx = -1; state.m.msg = '';
       render();
+      return;
+    }
+    el = ev.target.closest('[data-mpred]');
+    if (el) {
+      var pi = +el.getAttribute('data-mpred');
+      var pp = state.m.preds && state.m.preds[pi];
+      if (pp) {
+        state.m.preds = null;
+        state.m.eqIdx = autoEq(pp);
+        render();
+      }
       return;
     }
     el = ev.target.closest('[data-mact]');
