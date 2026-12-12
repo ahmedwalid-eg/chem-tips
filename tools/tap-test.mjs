@@ -110,6 +110,11 @@ try {
   await sleep(500);
 
   check('welcome is the first screen', await ev('document.querySelector("#s-welcome").classList.contains("active") && location.hash==="#/welcome"'));
+  const brand = await ev('(()=>{const t=document.querySelector(".wTitle");const cs=getComputedStyle(t);return {text:t.textContent.trim(),dir:cs.direction,bidi:cs.unicodeBidi,font:cs.fontFamily,title:document.title,tag:document.querySelector(".wSub").textContent};})()');
+  check('wordmark is Chem Tips, LTR-isolated, tagline kept',
+    brand.text === 'Chem Tips' && brand.dir === 'ltr' && brand.bidi === 'isolate' && /^Chem Tips/.test(brand.title) && brand.tag === 'مفاهيم الكيمياء بأبسط شكل', JSON.stringify(brand));
+  const homeBrand = await ev('(()=>{const a=document.querySelector("#s-home .appName");return {t:a.textContent.trim(),dir:getComputedStyle(a).direction};})()');
+  check('home header brand is Chem Tips', homeBrand.t === 'Chem Tips' && homeBrand.dir === 'ltr', JSON.stringify(homeBrand));
   await shot('01-welcome');
 
   await tapSel('#startBtn', 600);
