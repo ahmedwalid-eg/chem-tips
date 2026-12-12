@@ -90,10 +90,19 @@
       .replace(/[\u064B-\u0652\u0640\u0670]/g, '')
       .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
       .replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
-      .replace(/[٠-٩]/g, function (d) { return String(d.charCodeAt(0) - 1632); });
+      /* أرقام عربية ومرتفعة/منخفضة (H₂O) بتتقرا أرقام عادية */
+      .replace(/[٠-٩]/g, function (d) { return String(d.charCodeAt(0) - 1632); })
+      .replace(/[₀-₉]/g, function (d) { return String(d.charCodeAt(0) - 8320); })
+      .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g, function (d) {
+        var i = '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(d);
+        return i < 0 ? d : String(i);
+      });
     return t.split(/[\s+,،\/\-]+/).filter(Boolean).map(function (w) {
-      return w.replace(/^ال/, '');
-    }).join('+');
+      return w
+        .replace(/^\(?\d+\)?/, '')          /* معامل مكتوب قبل المادة: 2H2 -> H2 */
+        .replace(/\((aq|s|l|g)\)$/i, '')      /* BaCl2(aq) -> BaCl2 */
+        .replace(/^ال/, '');
+    }).filter(Boolean).join('+');
   }
   function keyOf(s) { return norm(s).replace(/\+/g, ''); }
 
@@ -137,7 +146,8 @@
   /* بيرجّع { formulas: [...], unknown: [...] } */
   function readReactants(text) {
     var P = buildPatterns();
-    var tokens = norm(text).split('+').filter(Boolean);
+    var onlyReactants = (text || '').split(/->|=>|→|⇌|=|⟶/)[0];
+    var tokens = norm(onlyReactants).split('+').filter(Boolean);
     var formulas = [], unknown = [], i = 0;
     while (i < tokens.length) {
       var hit = null, len, k, cand, tok;
@@ -207,7 +217,8 @@
 
   /* ---------------- اقتراحات حيّة وانت بتكتب ---------------- */
   function splitInput(text) {
-    var parts = (text || '').split(/[+،,]|\s+و\s+/);
+    var left = (text || '').split(/->|=>|→|⇌|=|⟶/)[0];
+    var parts = left.split(/[+،,]|\s+و\s+/);
     var cur = parts.length ? parts[parts.length - 1] : '';
     return { cur: cur.trim(), done: parts.slice(0, -1).join(' + ').trim() };
   }
@@ -736,6 +747,44 @@
       moleculeSVG(f) + '</span></span><span class="mCap"><span class="mCapTop"><span class="fm">' + fmt(f) + '</span></span>' + nm(f) + '</span></span>';
   }
 
+  /* ---------------- المعادلة الكلامية والأيونية ---------------- */
+  function wordEq(e) {
+    return namesPlus(e.r) + ' <span class="wArrow">→</span> ' + namesPlus(e.p);
+  }
+
+  function ionTerm(t) {
+    if (t === '->') return '<span class="wArrow">→</span>';
+    var m = /^(\d*)([A-Za-z0-9()]+)(\^[\d+\-]+)?(~[sg])?$/.exec(t);
+    if (!m) return t;
+    var q = m[3] ? m[3].slice(1) : '';
+    var mark = m[4] === '~s' ? '↓' : (m[4] === '~g' ? '↑' : '');
+    var sup = q ? '<sup>' + q.replace(/-/g, '−') + '</sup>' : '';
+    return (m[1] || '') + fmt(m[2]) + sup + mark;
+  }
+
+  function ionLine(list) {
+    var out = [];
+    list.forEach(function (t, i) {
+      if (t === '->') { out.push('<span class="wArrow">→</span>'); return; }
+      if (i) out.push('<span class="iOp">+</span>');
+      out.push('<span class="ion">' + ionTerm(t) + '</span>');
+    });
+    return out.join(' ');
+  }
+
+  function ionPanel(e, p) {
+    if (!e.ion) return '';
+    var open = !!p.ionOpen;
+    var body = open
+      ? '<div class="ionBox">' +
+          '<div class="ionRow"><span class="ionLbl">الأيونية الكاملة</span><span class="ionEq" dir="ltr">' + ionLine(e.ion.full) + '</span></div>' +
+          '<div class="ionRow"><span class="ionLbl">الأيونية المختصرة</span><span class="ionEq" dir="ltr">' + ionLine(e.ion.net) + '</span></div>' +
+          '<div class="ionHint">الأيونات اللى مابتتغيرش (المتفرجة) بتتشال في المختصرة.</div>' +
+        '</div>'
+      : '';
+    return '<button class="ionToggle" type="button" data-act="ion">' + (open ? 'اقفل الأيونية' : 'الأيونية') + '</button>' + body;
+  }
+
   function renderStage1() {
     var e = eq();
     var sugg = state.sugg.length
@@ -784,6 +833,7 @@
         '</form>' +
         '<div id="liveBox">' + liveHtml() + '</div>' +
         stage +
+        (e ? '<div class="wordEq">' + wordEq(e) + '</div>' : '') +
         stateHtml +
         picks +
         sugg +
@@ -842,6 +892,8 @@
         '<div class="eqStage">' + parts.join('') + '</div>' +
         '<div class="tally">' + rows + '</div>' +
         stateHtml +
+        '<div class="wordEq">' + wordEq(e) + '</div>' +
+        ionPanel(e, p) +
         hintHtml +
         '<div class="acts">' + acts + '</div>' +
       '</div>';
@@ -998,6 +1050,7 @@
     if (act === 'reset') { p.coef = null; p.solved = false; p.msg = ''; p.culprit = -1; p.revealed = {}; render(); return; }
     if (act === 'check2') { evaluate(); p.solved = tally().ok && p.msgKind === 'ok'; render(); return; }
     if (act === 'hint') { useHint(); return; }
+    if (act === 'ion') { p.ionOpen = !p.ionOpen; render(); return; }
     if (act === 'restart') {
       clearTimeout(chainT);
       state.i = -1; state.input = ''; state.err = ''; state.sugg = []; state.picks = [];

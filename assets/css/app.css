@@ -665,3 +665,28 @@ img{display:block;max-width:100%}
   font-size:calc(12 * var(--p));line-height:1.65;text-align:right;
 }
 .mBlock.rev .cf{color:#8FEBDC;text-shadow:0 0 10px rgba(45,212,191,.45)}
+
+/* المعادلة الكلامية والأيونية */
+.wordEq{
+  margin-top:calc(7 * var(--p));text-align:center;color:#B9CBDD;
+  font-size:calc(11.5 * var(--p));line-height:1.7;
+}
+.wordEq .wArrow{color:#7E92AB;padding:0 calc(3 * var(--p))}
+.ionToggle{
+  display:block;margin:calc(8 * var(--p)) auto 0;padding:calc(5 * var(--p)) calc(12 * var(--p));
+  border-radius:calc(9 * var(--p));background:rgba(255,255,255,.05);border:1px solid var(--line2);
+  color:#9FB2C9;font:inherit;font-size:calc(11.5 * var(--p));cursor:pointer;
+}
+.ionToggle:active{transform:scale(.98);background:rgba(45,212,191,.14);color:#9BF2E4}
+.ionBox{
+  margin-top:calc(7 * var(--p));padding:calc(9 * var(--p)) calc(11 * var(--p));
+  border-radius:calc(11 * var(--p));background:rgba(255,255,255,.035);
+  border:1px solid var(--line2);
+}
+.ionRow{display:flex;flex-direction:column;gap:calc(2 * var(--p));margin-bottom:calc(6 * var(--p))}
+.ionRow:last-of-type{margin-bottom:0}
+.ionLbl{color:#8FA6BF;font-size:calc(10.5 * var(--p))}
+.ionEq{color:#DCE7F3;font-size:calc(12.5 * var(--p));line-height:1.6}
+.ionEq .iOp{color:#7E92AB}
+.ionEq sup{font-size:.72em}
+.ionHint{color:#7F93AC;font-size:calc(10 * var(--p));margin-top:calc(6 * var(--p))}
