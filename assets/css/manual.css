@@ -98,3 +98,9 @@
 .spk.s5{top:46%;right:0;animation-delay:1.4s;width:calc(3 * var(--p));height:calc(3 * var(--p))}
 .spk.s6{top:0;right:44%;animation-delay:.85s;width:calc(3 * var(--p));height:calc(3 * var(--p))}
 @keyframes spkTw{0%,100%{opacity:0;transform:scale(.4)}45%{opacity:1;transform:scale(1.25)}}
+
+/* ---- داخل الكارت اللايف ---- */
+.mInline{margin-top:calc(2 * var(--p))}
+.mInline .mSearch{margin-bottom:calc(10 * var(--p))}
+.lockTag{font:700 calc(10.5 * var(--p))/1 'Cairo',sans-serif;color:var(--muted2);
+  border:1px dashed var(--line);border-radius:calc(7 * var(--p));padding:calc(5 * var(--p)) calc(7 * var(--p))}
