@@ -1055,8 +1055,13 @@
         '<div class="asmMol">' + (nm ? '<i class="spk s1"></i><i class="spk s2"></i><i class="spk s3"></i><i class="spk s4"></i><i class="spk s5"></i><i class="spk s6"></i>' : '') + moleculeSVG(f) + '</div>' +
         '</div>' +
         '<div class="atomRows">' + rows + '</div>' +
-        (nm ? '<div class="okBar"><span class="okIco">✓</span>تم تركيب جزيء ' + nm.ar + ' بنجاح!</div>' +
-          '<div class="prog"><i style="width:' + Math.min(100, 30 + syms.length * 18) + '%"></i></div>' : '');
+        (f ? '<div class="okRow">' +
+          (nm ? '<div class="okBar"><span class="okIco">✓</span>تم تركيب جزيء ' + nm.ar + ' بنجاح!</div>' : '<span class="okBar okBarEmpty"></span>') +
+          '<button type="button" class="undoBtn" data-mact="undo" aria-label="رجوع خطوة">' +
+            '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h9a7 7 0 0 1 0 14H7"/></svg>' +
+            'رجوع خطوة</button>' +
+          '</div>' +
+          (nm ? '<div class="prog"><i style="width:' + Math.min(100, 30 + syms.length * 18) + '%"></i></div>' : '') : '');
     }
     var chips = '<div class="reactBar"><div class="rbHead">المتفاعلات</div>' +
       (state.m.picks.length
@@ -1086,7 +1091,6 @@
       '<div class="asm">' + body + '</div>' + chips + rulePick + msg +
       '<div class="asmBtns">' +
         '<button type="button" class="btnGhost" data-mact="clear">مسح الكل</button>' +
-        '<button type="button" class="btnGhost" data-mact="undo"' + (f ? '' : ' disabled') + '>رجوع خطوة</button>' +
         (state.m.eqIdx >= 0 ? '' :
           '<button type="button" class="btnMain" data-mact="next" ' + (f && nm ? '' : 'disabled') + '>' +
             (state.m.picks.length ? 'أضف المتفاعل التانى (التالي)' : 'أضف إلى المعادلة (التالي)') + '</button>') +
