@@ -615,7 +615,7 @@
     prog: {},
     hist: null,
     mode: null,
-    m: { counts: {}, picks: [], q: '', msg: '', msgKind: '', eqIdx: -1 }
+    m: { counts: {}, picks: [], q: '', msg: '', msgKind: '', eqIdx: -1, stack: [] }
   };
 
   function eq() { return state.i >= 0 ? BANK[state.i] : null; }
@@ -1025,8 +1025,10 @@
     } else {
       var rows = syms.map(function (k) {
         var e2 = mEl(k) || {};
-        return '<span class="atomChip"><i class="atomDot" style="background:' + elemOf(k).c + '"></i>' +
-          (e2.ar || k) + ' <b>' + state.m.counts[k] + '</b></span>';
+        return '<button type="button" class="atomChip" data-mdec="' + k + '" aria-label="احذف ذرة">' +
+          '<i class="atomDot" style="background:' + elemOf(k).c + '"></i>' +
+          (e2.ar || k) + ' <b>' + state.m.counts[k] + '</b>' +
+          '<span class="chipX" aria-hidden="true">×</span></button>';
       }).join('');
       var desc = (window.CHEM_DESC && window.CHEM_DESC[f]) || syms.map(function (k) { var e3 = mEl(k) || {}; return state.m.counts[k] + ' ' + (e3.ar || k); }).join(' و');
       body = '<div class="asmTop">' +
@@ -1059,6 +1061,7 @@
       '<div class="asm">' + body + '</div>' + chips + msg +
       '<div class="asmBtns">' +
         '<button type="button" class="btnGhost" data-mact="clear">مسح الكل</button>' +
+        '<button type="button" class="btnGhost" data-mact="undo"' + (f ? '' : ' disabled') + '>رجوع خطوة</button>' +
         '<button type="button" class="btnMain" data-mact="next" ' + (f && nm ? '' : 'disabled') + '>' +
           (state.m.picks.length ? 'أضف المتفاعل التانى (التالي)' : 'أضف إلى المعادلة (التالي)') + '</button>' +
       '</div></div>';
@@ -1145,30 +1148,42 @@
         ? '<div class="state ok">المعادلة اتكوّنت — يلا نوزنها.</div>'
         : '<div class="state idle">مثال: الميثان + الأكسجين · أو CH4 + O2</div>');
 
-    root.innerHTML =
-      '<div class="panel">' +
-        '<div class="pHead"><div class="pTitle">كوّن المعادلة</div>' + headRight('المرحلة ١') + '</div>' +
-        '<div class="mtabs">' +
-          '<button type="button" class="mtab' + (state.mode === 'manual' ? ' on' : '') + '" data-mtab="manual">يدوى</button>' +
-          '<button type="button" class="mtab' + (state.mode === 'auto' ? ' on' : '') + '" data-mtab="auto">أوتوماتيك</button>' +
-        '</div>' +
-        (state.mode === 'manual' ? manualHtml() : '') +
-        '<div class="autoBox" style="' + (state.mode === 'manual' ? 'display:none' : '') + '">' +
-        '<div class="prompt">اكتب المتفاعلات اللي بتدخل التفاعل — بالعربي أو بالصيغة.</div>' +
-        '<form class="ask" autocomplete="off" novalidate>' +
-          '<input class="askInput" id="askInput" type="text" dir="auto" enterkeyhint="go" ' +
-            'placeholder="الميثان + الأكسجين" value="' + (state.input || '').replace(/"/g, '&quot;') + '">' +
-          '<button class="askGo" type="submit">كوّن</button>' +
-        '</form>' +
-        '<div id="liveBox">' + liveHtml() + '</div>' +
-        stage +
-        (e ? '<div class="wordEq">' + wordEq(e) + '</div>' + whyLine(e, true) : '') +
-        stateHtml +
-        picks +
-        sugg +
-        '</div>' +
-        (state.mode === 'manual' ? '' : '<div class="acts"><button class="bbtn ghost" type="button" data-act="clear">امسح</button></div>') +
+    var tabsHtml = '<div class="mtabs pgTabs">' +
+      '<button type="button" class="mtab' + (state.mode === 'manual' ? ' on' : '') + '" data-mtab="manual">يدوى</button>' +
+      '<button type="button" class="mtab' + (state.mode === 'auto' ? ' on' : '') + '" data-mtab="auto">أوتوماتيك</button>' +
       '</div>';
+
+    var manualPage =
+      '<div class="pgPage" data-page="manual">' +
+        '<div class="panel">' +
+          '<div class="pHead"><div class="pTitle">كوّن المعادلة — يدوى</div>' + headRight('المرحلة ١') + '</div>' +
+          '<div class="prompt">دوس على العناصر من الجدول: كل ضغطة = ذرة. ركّب المتفاعل الأول، وبعدها التانى، وبعدها وازن.</div>' +
+          manualHtml() +
+        '</div>' +
+      '</div>';
+
+    var autoPage =
+      '<div class="pgPage" data-page="auto">' +
+        '<div class="panel">' +
+          '<div class="pHead"><div class="pTitle">كوّن المعادلة — أوتوماتيك</div>' + headRight('المرحلة ١') + '</div>' +
+          '<div class="prompt">اكتب المتفاعلات اللي بتدخل التفاعل — بالعربي أو بالصيغة.</div>' +
+          '<form class="ask" autocomplete="off" novalidate>' +
+            '<input class="askInput" id="askInput" type="text" dir="auto" enterkeyhint="go" ' +
+              'placeholder="الميثان + الأكسجين" value="' + (state.input || '').replace(/"/g, '&quot;') + '">' +
+            '<button class="askGo" type="submit">كوّن</button>' +
+          '</form>' +
+          '<div id="liveBox">' + liveHtml() + '</div>' +
+          stage +
+          (e ? '<div class="wordEq">' + wordEq(e) + '</div>' + whyLine(e, true) : '') +
+          stateHtml +
+          picks +
+          sugg +
+          '<div class="acts"><button class="bbtn ghost" type="button" data-act="clear">امسح</button></div>' +
+        '</div>' +
+      '</div>';
+
+    root.innerHTML = tabsHtml +
+      (state.mode === 'manual' ? manualPage : autoPage);
 
     if (state.mode === null) {
       var pn = root.querySelector('.panel');
@@ -1464,7 +1479,22 @@
     if (el) {
       var sy = el.getAttribute('data-sym');
       state.m.counts[sy] = (state.m.counts[sy] || 0) + 1;
+      state.m.stack.push(sy);
       state.m.msg = '';
+      render();
+      return;
+    }
+    el = ev.target.closest('[data-mdec]');
+    if (el) {
+      var dk = el.getAttribute('data-mdec');
+      if (state.m.counts[dk] > 0) {
+        state.m.counts[dk]--;
+        if (!state.m.counts[dk]) delete state.m.counts[dk];
+        for (var si = state.m.stack.length - 1; si >= 0; si--) {
+          if (state.m.stack[si] === dk) { state.m.stack.splice(si, 1); break; }
+        }
+      }
+      state.m.eqIdx = -1; state.m.msg = '';
       render();
       return;
     }
@@ -1478,7 +1508,16 @@
     el = ev.target.closest('[data-mact]');
     if (el && !el.hasAttribute('disabled')) {
       var ma = el.getAttribute('data-mact');
-      if (ma === 'clear') { state.m.counts = {}; state.m.picks = []; state.m.eqIdx = -1; state.m.msg = ''; render(); }
+      if (ma === 'clear') { state.m.counts = {}; state.m.stack = []; state.m.picks = []; state.m.eqIdx = -1; state.m.msg = ''; render(); }
+      else if (ma === 'undo') {
+        var last = state.m.stack.pop();
+        if (last && state.m.counts[last] > 0) {
+          state.m.counts[last]--;
+          if (!state.m.counts[last]) delete state.m.counts[last];
+        }
+        state.m.eqIdx = -1; state.m.msg = '';
+        render();
+      }
       else if (ma === 'balance') { if (state.m.eqIdx >= 0) startEquation(state.m.eqIdx, true); }
       else mNext();
       return;
