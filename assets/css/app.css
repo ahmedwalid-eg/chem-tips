@@ -343,6 +343,12 @@ img{display:block;max-width:100%}
 .nucleus{transition:transform .4s ease}
 .edot{opacity:0}
 .electron{transform-box:fill-box;transform-origin:center;animation:ePop .32s cubic-bezier(.2,1.5,.4,1) forwards}
+/* كل مدار بيلف كمجموعة واحدة حوالين النواة */
+.orbit{transform-box:view-box;transform-origin:200px 200px;will-change:transform}
+.orbit.spin-cw{animation:spinCW var(--d,12s) linear infinite}
+.orbit.spin-ccw{animation:spinCCW var(--d,12s) linear infinite}
+@keyframes spinCW{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes spinCCW{from{transform:rotate(0deg)}to{transform:rotate(-360deg)}}
 @keyframes ePop{from{opacity:0;transform:scale(.1)}to{opacity:1;transform:scale(1)}}
 .shellChips{display:flex;gap:calc(9 * var(--p));justify-content:center;padding:0 calc(16 * var(--p))}
 .sh{display:flex;align-items:center;gap:calc(6 * var(--p));padding:calc(7 * var(--p)) calc(13 * var(--p));
@@ -367,4 +373,5 @@ img{display:block;max-width:100%}
 
 @media (prefers-reduced-motion: reduce){
   *{animation-duration:.001ms !important;transition-duration:.001ms !important}
+  .orbit{animation:none !important}
 }

@@ -462,7 +462,7 @@
     var er = shells.length <= 3 ? 7 : shells.length <= 5 ? 5.4 : 4.3;
     var nr = Math.max(16, Math.min(30, radii[0] * 0.44));
 
-    var rings = [], dots = [];
+    var rings = [], dots = [], groups = [];
     radii.forEach(function (r) {
       var c = document.createElementNS(NS, 'circle');
       c.setAttribute('cx', C); c.setAttribute('cy', C); c.setAttribute('r', r);
@@ -473,6 +473,11 @@
 
     shells.forEach(function (count, i) {
       var r = radii[i];
+      var g = document.createElementNS(NS, 'g');   // مجموعة واحدة لكل مدار: هى اللى بتلف
+      g.setAttribute('class', 'orbit');
+      g.setAttribute('data-shell', i);
+      svg.appendChild(g);
+      groups.push(g);
       for (var j = 0; j < count; j++) {
         var a = (-90 + 360 * j / count) * Math.PI / 180;
         var d = document.createElementNS(NS, 'circle');
@@ -481,7 +486,7 @@
         d.setAttribute('r', er);
         d.setAttribute('fill', lighten(col, 0.3));
         d.setAttribute('class', 'edot');
-        svg.appendChild(d);
+        g.appendChild(d);
         dots.push({ i: i, el: d });
       }
     });
@@ -505,7 +510,7 @@
     nuc.appendChild(tx);
     svg.appendChild(nuc);
 
-    return { rings: rings, dots: dots, shells: shells, col: col };
+    return { rings: rings, dots: dots, groups: groups, shells: shells, col: col };
   }
 
   function buildShellChips(e) {
@@ -545,6 +550,11 @@
           chips[i].classList.remove('active');
           chips[i].classList.add('done');
           built.rings[i].classList.remove('on');
+          // المدار بيفضل يلف حوالين النواة بعد ما يتملى — كل مدار سرعته واتجاهه
+          var g = built.groups[i];
+          if (!g) return;
+          g.style.setProperty('--d', (8 + i * 3.5).toFixed(1) + 's');
+          g.classList.add(i % 2 === 0 ? 'spin-cw' : 'spin-ccw');
         }, t + 170));
         t += 230;
       })(i, count);
@@ -563,7 +573,11 @@
 
   function closeElectrons(immediate) {
     screens.elec.classList.remove('active');
-    if (immediate) { clearElecTimers(); }
+    if (immediate) {
+      clearElecTimers();
+      $('#atomSvg').innerHTML = '';   // بيوقف لفة الإلكترونات لما نسيب الشاشة
+      $('#shellChips').innerHTML = '';
+    }
     elecN = null;
   }
 

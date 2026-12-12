@@ -119,6 +119,7 @@ try {
 
   const cardsInfo = await ev('[...document.querySelectorAll(".card")].map(c=>({on:c.classList.contains("on"),name:c.querySelector(".cardName").textContent}))');
   check('home has 3 stacked cards, first active', cardsInfo.length === 3 && cardsInfo[0].on && !cardsInfo[1].on && !cardsInfo[2].on, JSON.stringify(cardsInfo));
+  check('second card is «لعبة وزن المعادلات» and stays locked', cardsInfo[1].name === 'لعبة وزن المعادلات' && !cardsInfo[1].on, cardsInfo[1].name);
 
   await tapSel('.card.on', 700);
   check('first card opens the periodic table', await ev('location.hash==="#/table" && document.querySelector("#s-table").classList.contains("active")'), await ev('location.hash'));
@@ -236,6 +237,29 @@ try {
   await tapSel('.card.on', 700);
   await sleep(500);
   await shot('13-table-final');
+
+  // electrons keep orbiting after they fill (Ge = 4 shells)
+  await tapSel('.el[data-n="32"]', 900);
+  await tapSel('#orbBtn', 1600);
+  await sleep(3000);
+  const spinInfo = await ev('[...document.querySelectorAll(".orbit")].map(g=>getComputedStyle(g).animationName)');
+  check('every filled shell spins, alternating direction',
+    JSON.stringify(spinInfo) === JSON.stringify(['spinCW', 'spinCCW', 'spinCW', 'spinCCW']), JSON.stringify(spinInfo));
+  const dotPos = () => ev('(()=>{const d=document.querySelectorAll(".orbit")[0].querySelector("circle");const r=d.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];})()');
+  const nucPos = () => ev('(()=>{const t=document.querySelector("#atomSvg text");const r=t.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];})()');
+  const p1 = await dotPos(); const n1 = await nucPos();
+  await shot('15-orbit-a');
+  await sleep(1000);
+  const p2 = await dotPos(); const n2 = await nucPos();
+  await shot('16-orbit-b');
+  const moved = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
+  const nucMoved = Math.hypot(n2[0] - n1[0], n2[1] - n1[1]);
+  check('an electron is in a different place a second later', moved > 3, 'moved ' + moved.toFixed(1) + 'px');
+  check('nucleus (and its label) stays fixed', nucMoved < 0.6, 'moved ' + nucMoved.toFixed(2) + 'px');
+  await tapSel('#elecClose', 500);
+  check('closing the electron screen returns to the card', await ev('location.hash==="#/table/32" && !document.querySelector("#sheetWrap").hidden'), await ev('location.hash'));
+  await tapScrim(600);
+  check('tap on the card still closes while electrons spin', await ev('document.querySelector("#sheetWrap").hidden'), await ev('location.hash'));
 
   const dailyName = await ev('document.querySelector("#dailyCard .dName").textContent');
   await tapSel('#dailyCard', 900);
