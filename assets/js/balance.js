@@ -231,9 +231,9 @@
   }
 
   /* تفاعلات من البنك فيها اللي كتبه — عشان نكمّل باقي المتفاعلات */
-  function reactionSugs(text, limit) {
-    var rd = readReactants(text), f = rd.formulas || [], out = [], seenSet = {};
-    if (!f.length) return [];
+  function reactionSugs(f, limit) {
+    var out = [], seenSet = {};
+    if (!f || !f.length) return [];
     BANK.forEach(function (e, idx) {
       if (e.r.length < f.length) return;
       for (var i = 0; i < f.length; i++) { if (e.r.indexOf(f[i]) < 0) return; }
@@ -255,16 +255,19 @@
     if (!txt) return '';
     var sp = splitInput(txt);
     var curKey = keyOf(sp.cur);
-    var mats = (sp.cur ? matSuggest(sp.cur, 8) : []).filter(function (f) {
+    var P = buildPatterns();
+    var curHit = (curKey && P[curKey]) ? P[curKey] : null;   /* مطابقة مضبوطة بس — مش تخمين */
+    var mats = (sp.cur && !curHit ? matSuggest(sp.cur, 8) : []).filter(function (f) {
       if (!curKey) return true;
       if (keyOf(f) === curKey) return false;
       var names = [SPECIES[f].ar].concat(SPECIES[f].al || []);
       return !names.some(function (n) { return keyOf(n) === curKey; });
     }).slice(0, 4);
-    /* لو الكلمة خلصت وبقت مادة معروفة، المواد بتختفى والتفاعلات هى اللى تظهر */
-    var curRd = readReactants(sp.cur);
-    if (sp.cur && curRd.formulas.length === 1 && !curRd.unknown.length) mats = [];
-    var reacts = reactionSugs(txt, 4);
+    /* المواد اللى قبل الكلمة الحالية + الكلمة لو خلصت */
+    var doneRd = readReactants(sp.done || '');
+    var f = (doneRd.formulas || []).slice();
+    if (curHit && f.indexOf(curHit) < 0) f.push(curHit);
+    var reacts = reactionSugs(f, 4);
     if (!mats.length && !reacts.length) return '';
     var h = '';
     if (mats.length) {
