@@ -70,12 +70,12 @@ body{
 .miniBtn.help{color:#0b2b3a;background:linear-gradient(180deg,#ffe38a,#f2bd33);border-color:#e0a91f;font-weight:700}
 
 /* ===== الأنابيب — إحساس 3D ===== */
-.tubes{display:flex;justify-content:space-between;gap:6px;margin-top:8px;height:300px;position:relative;align-items:flex-end;padding-bottom:4px}
+.tubes{display:flex;justify-content:center;gap:14px;margin-top:14px;height:258px;position:relative;align-items:flex-end;padding-bottom:4px}
 .tubes::after{content:"";position:absolute;left:-10px;right:-10px;bottom:22px;height:82px;z-index:0;pointer-events:none;
   background:radial-gradient(72% 100% at 50% 100%,rgba(45,212,191,.16),rgba(45,212,191,.05) 46%,rgba(0,0,0,0) 78%);
   filter:blur(1px)}
-.tubeCol{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;position:relative;z-index:1}
-.tube{position:relative;width:78px;height:240px;border-radius:10px 10px 34px 34px;cursor:pointer;
+.tubeCol{flex:0 0 auto;width:88px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;position:relative;z-index:1}
+.tube{position:relative;width:70px;height:205px;border-radius:9px 9px 30px 30px;cursor:pointer;
   background:linear-gradient(90deg,rgba(214,242,255,.34) 0%,rgba(255,255,255,.12) 16%,rgba(255,255,255,.02) 52%,rgba(255,255,255,.10) 76%,rgba(198,234,250,.30) 100%);
   border:1.5px solid rgba(200,235,250,.6);overflow:hidden;
   box-shadow:
@@ -113,7 +113,7 @@ body{
     linear-gradient(90deg,rgba(255,255,255,.6) 0 4px,rgba(255,255,255,.16) 4px 8px,rgba(255,255,255,0) 24px 58%,rgba(255,255,255,.1) 74%,rgba(255,255,255,.28) 95%,rgba(255,255,255,.45) 100%),
     radial-gradient(125% 52% at 50% -10%,rgba(255,255,255,.4),rgba(255,255,255,0) 62%);
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.24)}
-.tube .shine{position:absolute;top:14px;left:10px;width:9px;bottom:52px;border-radius:8px;z-index:4;pointer-events:none;
+.tube .shine{position:absolute;top:12px;left:9px;width:8px;bottom:46px;border-radius:8px;z-index:4;pointer-events:none;
   background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,.3) 45%,rgba(255,255,255,0));
   filter:blur(1.1px);opacity:.85}
 .tube .bub{position:absolute;width:7px;height:7px;border-radius:50%;opacity:0;bottom:12%;z-index:2;
@@ -122,12 +122,12 @@ body{
 .tube.boil .bub{animation:bubUp 1s linear infinite}
 .tube.boil .bub:nth-of-type(2){left:26px;animation-delay:.25s}
 .tube.boil .bub:nth-of-type(3){left:46px;animation-delay:.5s}
-@keyframes bubUp{0%{opacity:.95;transform:translateY(0)}100%{opacity:0;transform:translateY(-140px)}}
+@keyframes bubUp{0%{opacity:.95;transform:translateY(0)}100%{opacity:0;transform:translateY(-120px)}}
 .tubeLabel{font-size:14px;font-weight:800;color:#dff3ff;text-shadow:0 1px 3px rgba(0,0,0,.7);position:relative;z-index:2}
 .tubeTag{font-size:9.5px;line-height:1.25;color:#9fc4d6;min-height:24px;text-align:center;max-width:96px;position:relative;z-index:2;transition:opacity .2s}
 
 /* حمام مائى */
-.bath{position:absolute;left:0;right:0;bottom:-8px;height:34px;border-radius:0 0 16px 16px;z-index:0;
+.bath{position:absolute;left:0;right:0;bottom:-8px;height:30px;border-radius:0 0 16px 16px;z-index:0;
   background:linear-gradient(180deg,rgba(140,215,245,.45),rgba(52,132,175,.6));
   border-top:2px dashed rgba(225,248,255,.6);opacity:0;transition:opacity .3s;
   box-shadow:inset 0 6px 12px rgba(255,255,255,.25),inset 0 -8px 16px rgba(0,0,0,.3),0 8px 16px rgba(0,0,0,.35)}
@@ -136,7 +136,7 @@ body{
 .tubes.bathing .tubeTag{opacity:0}
 
 /* الكواشف — زجاجات تتسحب بالإصبع */
-.tray{margin-top:6px;display:flex;flex-direction:column;align-items:center;gap:4px;position:relative}
+.tray{margin-top:4px;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative;z-index:2}
 .bottles{display:flex;gap:34px;align-items:flex-end;justify-content:center;padding-top:10px}
 .bottle{position:relative;font-family:inherit;background:none;border:0;padding:0;cursor:grab;touch-action:none;
   display:flex;flex-direction:column;align-items:center;gap:4px;color:#eaf4fb;
@@ -161,7 +161,7 @@ body{
 .bName{font-size:11px;font-weight:800;color:#dff3ff;text-shadow:0 1px 3px rgba(0,0,0,.7)}
 .bottle.lifting{opacity:.35;transform:scale(.94)}
 .bottle.held{transform:translateY(-5px);filter:drop-shadow(0 0 10px rgba(255,215,94,.85))}
-.trayHint{margin:2px 0 0;height:14px;font-size:10.5px;color:#8fb3c6;text-align:center;white-space:nowrap}
+.trayHint{margin:0 0 2px;height:14px;font-size:10.5px;color:#8fb3c6;text-align:center;white-space:nowrap}
 .ghost{position:fixed;left:0;top:0;z-index:120;pointer-events:none;will-change:transform;
   filter:drop-shadow(0 18px 20px rgba(0,0,0,.6))}
 .tube.hot{border-color:#7FE7D6;
