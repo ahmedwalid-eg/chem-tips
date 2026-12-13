@@ -804,7 +804,7 @@
   /* لافلز + أكسجين → أكسيد حمضى (الكربون والكبريت والسيليكون) */
   rule('nonmetal', 'nonmetal', function (A, B) {
     var pair = [A.f, B.f].sort().join('+');
-    var map = { 'C+O2': 'CO2', 'O2+S': 'SO2', 'O2+Si': 'SiO2', 'H2+O2': 'H2O', 'O2+P': 'P2O5' };
+    var map = { 'C+O2': 'CO2', 'O2+S': 'SO2', 'O2+Si': 'SiO2', 'H2+O2': 'H2O', 'O2+P': 'P2O5', 'N2+O2': 'NO' };
     var p = map[pair];
     if (!p) return null;
     return mk([A.f, B.f], [p], 'اتحاد', 'احتراق اللافلز فى الأكسجين بيدّى أكسيد حمضى.');
@@ -1188,6 +1188,115 @@
     'C3H5(C17H35COO)3': { acid: 'C17H35COOH', salt: 'C17H35COONa', alc: 'C3H5(OH)3' }
   };
   Object.keys(FATS).forEach(function (k) { ESTERS[k] = FATS[k]; });
+
+  /* ---------------- أكسدة بأحماض مؤكسدة · فوق أكسيدات · كلاسيكيات المنهج ---------------- */
+  function isBelowH(sym) {
+    var i = ACTIVITY.indexOf(sym), h = ACTIVITY.indexOf('H');
+    return i > h && i >= 0;
+  }
+  function saltOf(cat, anSym) {
+    var an = ANS.filter(function (q) { return q.sym === anSym; })[0];
+    if (!an) return null;
+    var L = lcm2(cat.ch, an.ch);
+    return ionicFormula(cat, L / cat.ch, an, L / an.ch);
+  }
+
+  /* فلز تحت الهيدروجين + حمض نيتريك مخفف → نترات + NO + ماء (مفيش هيدروجين) */
+  rule('metal', 'acid', function (A, B) {
+    if (B.f !== 'HNO3' || !isBelowH(A.f)) return null;
+    var cat = catFor(A.f, true);
+    if (!cat) return null;
+    var salt = saltOf(cat, 'NO3');
+    if (!salt) return null;
+    return mk([A.f, 'HNO3'], [salt, 'NO', 'H2O'], 'أكسدة واختزال',
+      'حمض النيتريك بيعمل عامل مؤكسد مع الفلزات اللى تحت الهيدروجين: الناتج نترات الفلز وأول أكسيد نيتروجين وماء — ومفيش هيدروجين خالص.', 'حمض مخفف');
+  });
+
+  /* فلز تحت الهيدروجين + حمض كبريتيك مركز ساخن → كبريتات + SO2 + ماء */
+  rule('metal', 'acid', function (A, B) {
+    if (B.f !== 'H2SO4' || !isBelowH(A.f)) return null;
+    var cat = catFor(A.f, true);
+    if (!cat) return null;
+    var salt = saltOf(cat, 'SO4');
+    if (!salt) return null;
+    return mk([A.f, 'H2SO4'], [salt, 'SO2', 'H2O'], 'أكسدة واختزال',
+      'حمض الكبريتيك المركز الساخن بيأكسد الفلزات اللى تحت الهيدروجين: كبريتات الفلز وثانى أكسيد الكبريت وماء.', 'مركز · تسخين');
+  });
+
+  /* كربون + حمض كبريتيك مركز → CO2 + SO2 + ماء */
+  rule('nonmetal', 'acid', function (A, B) {
+    if (A.f !== 'C' || B.f !== 'H2SO4') return null;
+    return mk([A.f, 'H2SO4'], ['CO2', 'SO2', 'H2O'], 'أكسدة واختزال',
+      'حمض الكبريتيك المركز الساخن بيأكسد الكربون لثانى أكسيد الكربون، وهو نفسه بيترجع لثانى أكسيد الكبريت.', 'مركز · تسخين');
+  });
+
+  /* كلور + ماء → HCl + HClO */
+  rule('nonmetal', 'water', function (A, B) {
+    if (A.f !== 'Cl2') return null;
+    return mk([A.f, 'H2O'], ['HCl', 'HClO'], 'أخرى',
+      'الكلور بيذوب فى الماء ويتفاعل معاه: حمض هيدروكلوريك وحمض هيبوكلوروس — وده اللى بيخلى ماء الكلور مبيّض ومطهّر.');
+  });
+
+  /* فوق أكسيد + ماء → هيدروكسيد + فوق أكسيد الهيدروجين */
+  rule('salt', 'water', function (A, B) {
+    if (A.sp.an.sym !== 'O2') return null;
+    var cat = A.sp.cat;
+    var oh = saltOf(cat, 'OH');
+    if (!oh) return null;
+    return mk([A.f, 'H2O'], [oh, 'H2O2'], 'أخرى',
+      'فوق أكسيد الفلز بيتحلل بالماء وينتج هيدروكسيد الفلز وفوق أكسيد الهيدروجين.');
+  });
+
+  /* فوق أكسيد + ثانى أكسيد الكربون → كربونات + أكسجين (تنقية الهواء فى الغواصات) */
+  rule('salt', 'acidicOxide', function (A, B) {
+    if (A.sp.an.sym !== 'O2' || B.f !== 'CO2') return null;
+    var cat = A.sp.cat;
+    var carb = saltOf(cat, 'CO3');
+    if (!carb) return null;
+    return mk([A.f, B.f], [carb, 'O2'], 'أخرى',
+      'فوق أكسيد الفلز بيمتص ثانى أكسيد الكربون وبيحرر أكسجين — وده أساس أنظمة تنقية الهواء فى الغواصات.');
+  });
+
+  /* كربونات + ثانى أكسيد السيليكون → سيليكات + CO2 (صناعة الزجاج والأسمنت) */
+  rule('salt', 'acidicOxide', function (A, B) {
+    if (B.f !== 'SiO2' || A.sp.an.sym !== 'CO3') return null;
+    var cat = A.sp.cat;
+    var sil = saltOf(cat, 'SiO3');
+    if (!sil) return null;
+    return mk([A.f, B.f], [sil, 'CO2'], 'أخرى',
+      'فى حرارة عالية الكربونات بتتفاعل مع الرمل: سيليكات الفلز وثانى أكسيد الكربون — دى أساس صناعة الزجاج.', 'تسخين شديد');
+  });
+
+  /* فوق أكسيد الهيدروجين + يوديد → يود + هيدروكسيد (دليل على أكسدة فوق الأكسيد) */
+  rule('acid', 'salt', function (A, B) {
+    if (A.f !== 'H2O2' || B.sp.an.sym !== 'I') return null;
+    var cat = B.sp.cat;
+    var oh = saltOf(cat, 'OH');
+    if (!oh) return null;
+    return mk([A.f, B.f], ['I2', oh], 'أكسدة واختزال',
+      'فوق أكسيد الهيدروجين بيأكسد اليوديد ليود حر (لون بنى)، وهو نفسه بيترجع لماء.');
+  });
+
+  /* برمنجنات + حمض هيدروكلوريك مركز → كلور (تحضير الكلور فى المعمل) */
+  rule('salt', 'acid', function (A, B) {
+    if (A.sp.an.sym !== 'MnO4' || B.f !== 'HCl') return null;
+    var cat = A.sp.cat;
+    var cl = saltOf(cat, 'Cl');
+    if (!cl) return null;
+    return mk([A.f, B.f], [cl, 'MnCl2', 'Cl2', 'H2O'], 'أكسدة واختزال',
+      'البرمنجنات بتأكسد حمض الهيدروكلوريك المركز لكلور، وبتترجع لكلوريد منجنيز ثنائى — دى طريقة تحضير الكلور فى المعمل.', 'حمض مركز · تسخين');
+  });
+
+  /* بيكربونات + هيدروكسيد → كربونات + ماء (تيسير الماء العسر) */
+  rule('salt', 'base', function (A, B) {
+    if (A.sp.an.sym !== 'HCO3') return null;
+    if (!B.sp || B.sp.an.sym !== 'OH') return null;
+    var cat = A.sp.cat;
+    var carb = saltOf(cat, 'CO3');
+    if (!carb) return null;
+    return mk([A.f, B.f], [carb, 'H2O'], 'أخرى',
+      'بيكربونات الفلز مع هيدروكسيده: بيدّوا كربونات وماء — وده اللى بيحصل فى تيسير الماء العسر بالجير.');
+  });
 
   /* تفكك حرارى لمادة واحدة */
   function oxideOf(cat) {
