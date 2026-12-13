@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="assets/css/nutimg8.css?v=20261230u">
 <link rel="stylesheet" href="assets/css/nutimg9.css?v=20261230v">
 <link rel="stylesheet" href="assets/css/nutimg10.css?v=20261230f">
-<link rel="stylesheet" href="assets/css/nutreal.css?v=20261231a">
+<link rel="stylesheet" href="assets/css/nutreal.css?v=20261231b">
 </head>
 <body>
 <div class="wrap">
@@ -93,5 +93,23 @@
   <div class="sheet" id="sheet"></div>
 </div>
 <script src="assets/js/nutrients.js?v=20261229y"></script>
+<script>
+/* تثبيت اللعبة على شاشة واحدة: المسرح ٣٦٠×٨٤٤ بيتصغّر لو الشاشة أقصر، من غير سكرول */
+(function () {
+  var W = 360, H = 844, wrap = document.querySelector('.wrap');
+  if (!wrap) return;
+  function fit() {
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var s = Math.min(vw / W, vh / H, 1);
+    wrap.style.transform = 'scale(' + s + ')';
+    wrap.style.marginTop = Math.max(0, Math.round((vh - H * s) / 2)) + 'px';
+    wrap.style.marginBottom = '0';
+  }
+  fit();
+  window.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', fit);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', fit);
+})();
+</script>
 </body>
 </html>
