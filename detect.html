@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/detect.css?v=20261232e">
+<link rel="stylesheet" href="assets/css/detect.css?v=20261233a">
 </head>
 <body>
 <div class="wrap">
@@ -46,8 +46,8 @@
       <b>إزاي تلعب؟</b>
       <ol>
         <li>اختار تجربة من فوق.</li>
-        <li>دوس على أنبوبة عشان تختارها.</li>
-        <li>دوس «يود» أو «بندكت» وشوف لون الأنبوبة بيتغير.</li>
+        <li>امسك زجاجة «يود» أو «بندكت» بإصبعك.</li>
+        <li>اسحبها لحد الأنبوبة وسيبها عليها — وشوف لون السائل بيتغير.</li>
         <li>النتيجة بتتكتب لوحدها فى الدفتر — كرر مع الأنابيب التانية.</li>
         <li>لما تخلص دوس «خلصت» وحدد كل أنبوبة فيها إيه.</li>
       </ol>
@@ -68,17 +68,26 @@
       <div class="bathMsg">الأنبوبة فى حمام مائى دافئ…</div>
     </div>
 
-    <div class="reagents">
-      <button class="rBtn" type="button" data-reagent="iodine">يود<small>على البارد</small></button>
-      <button class="rBtn" type="button" data-reagent="benedict">بندكت<small>مع تسخين</small></button>
+    <div class="tray" id="tray">
+      <div class="bottles">
+        <button class="bottle" type="button" data-reagent="iodine" aria-label="زجاجة يود">
+          <span class="bBody"><span class="bCap"></span><span class="bFill"></span><span class="bShine"></span><span class="bLabel">يود</span></span>
+          <span class="bName">يود</span>
+        </button>
+        <button class="bottle" type="button" data-reagent="benedict" aria-label="زجاجة بندكت">
+          <span class="bBody"><span class="bCap"></span><span class="bFill"></span><span class="bShine"></span><span class="bLabel">بندكت</span></span>
+          <span class="bName">بندكت</span>
+        </button>
+      </div>
+      <p class="trayHint" id="trayHint">اسحب زجاجة الكاشف وحطها على الأنبوبة</p>
     </div>
 
     <div class="note">
       <h3><span>الدفتر</span><span id="noteCount"></span></h3>
-      <ul id="notes"><li class="empty">لسه مفيش نتايج — اختار أنبوبة واكشفها.</li></ul>
+      <ul id="notes"><li class="empty">لسه مفيش نتايج — اسحب زجاجة كاشف على أنبوبة.</li></ul>
     </div>
 
-    <p class="flow">١) دوس على أنبوبة &nbsp; ٢) دوس على كاشف &nbsp; ٣) شوف اللون وسجّله &nbsp; ٤) كرر مع التانية</p>
+    <p class="flow">١) اسحب الزجاجة &nbsp; ٢) حطها على الأنبوبة &nbsp; ٣) شوف اللون وسجّله &nbsp; ٤) كرر</p>
 
     <div class="actions">
       <button class="actBtn main" type="button" id="doneBtn" disabled>خلصت</button>
@@ -149,6 +158,7 @@
       kinds: kinds,          /* مادة كل أنبوبة */
       conc: conc,            /* تركيز الجلوكوز */
       sel: -1,
+      held: null,
       tests: 0,
       helps: 0,
       notes: [],             /* {tube, reagent, text, color} */
@@ -182,8 +192,9 @@
     box.querySelectorAll('.tube').forEach(function (t) {
       t.addEventListener('click', function () {
         if (state.busy) return;
-        state.sel = +t.dataset.i;
-        box.querySelectorAll('.tube').forEach(function (x) { x.classList.toggle('sel', x === t); });
+        var i = +t.dataset.i;
+        if (state.held) { var r = state.held; clearHeld(); test(r, i); return; }
+        state.sel = i; syncSel();
       });
     });
   }
@@ -191,10 +202,12 @@
   function tubeEl(i) { return document.querySelector('.tube[data-i="' + i + '"]'); }
 
   /* ---------- الكشف ---------- */
-  function test(reagent) {
+  function test(reagent, idx) {
     if (state.busy) return;
-    if (state.sel < 0) { toast('اختار أنبوبة الأول'); return; }
-    var i = state.sel, kind = state.kinds[i];
+    var i = (typeof idx === 'number' && idx >= 0) ? idx : state.sel;
+    if (i < 0) { toast('حطّ الزجاجة على أنبوبة الأول'); return; }
+    state.sel = i; syncSel();
+    var kind = state.kinds[i];
     state.busy = true;
 
     function apply() {
@@ -241,7 +254,7 @@
   function renderNotes() {
     var ul = $('#notes');
     if (!state.notes.length) {
-      ul.innerHTML = '<li class="empty">لسه مفيش نتايج — اختار أنبوبة واكشفها.</li>';
+      ul.innerHTML = '<li class="empty">لسه مفيش نتايج — اسحب زجاجة كاشف على أنبوبة.</li>';
       $('#noteCount').textContent = '';
       return;
     }
@@ -260,6 +273,7 @@
       '<p><b>اليود:</b> بنى مصفر. لو الأنبوبة فيها <b>نشا</b> بيبقى لونها <b>أزرق غامق</b>. بيتعمل على البارد.</p>' +
       '<p><b>بندكت:</b> أزرق. بيكشف <b>الجلوكوز</b> (سكر بسيط) لما يتسخّن فى حمام مائى: أخضر = قليل، برتقالى = متوسط، أحمر = كتير. لو مفيش جلوكوز يفضل أزرق.</p>' +
       '<p><b>تلميح:</b> اللى لونه بقى أزرق غامق مع اليود فيه نشا. واللى بندكت غيّر لونه (أخضر/برتقالى/أحمر) فيه جلوكوز. واللى مفيش فيه تغيير فى الاتنين يبقى ماء.</p>' +
+      '<p><b>الطريقة:</b> امسك زجاجة الكاشف بإصبعك واسحبها لحد الأنبوبة، ولما الأنبوبة تنوّر سيبه. لو مش عارف تسحب، دوس على الزجاجة مرة ودوس على الأنبوبة.</p>' +
       '<p style="color:#ffb4a2">المساعدة بتنقص ١٥ نقطة.</p>' +
       '<button class="actBtn main close" type="button" id="closeHelp">تمام</button>';
     $('#overlay').hidden = false;
@@ -349,8 +363,98 @@
   document.querySelectorAll('.expCard').forEach(function (c) {
     c.addEventListener('click', startGame);
   });
-  document.querySelectorAll('.rBtn').forEach(function (b) {
-    b.addEventListener('click', function () { test(b.dataset.reagent); });
+  /* ---------- سحب زجاجة الكاشف بالإصبع ---------- */
+  var drag = null;
+
+  function syncSel() {
+    document.querySelectorAll('.tube').forEach(function (x) { x.classList.toggle('sel', +x.dataset.i === state.sel); });
+  }
+  function clearHeld() {
+    state.held = null;
+    document.querySelectorAll('.bottle').forEach(function (x) { x.classList.remove('held'); });
+    var h = document.getElementById('trayHint');
+    if (h) h.textContent = 'اسحب زجاجة الكاشف وحطها على الأنبوبة';
+  }
+  function makeGhost(b) {
+    var g = document.createElement('div');
+    g.className = 'ghost';
+    g.innerHTML = b.querySelector('.bBody').outerHTML;
+    var body = g.firstChild;
+    body.style.width = '64px'; body.style.height = '90px';
+    return g;
+  }
+  function posGhost(x, y) {
+    drag.ghost.style.transform = 'translate(' + x + 'px,' + y + 'px) translate(-50%,-50%) scale(1.1) rotate(-10deg)';
+  }
+  function tubeAt(x, y) {
+    var hit = -1;
+    document.querySelectorAll('.tube').forEach(function (t) {
+      var r = t.getBoundingClientRect();
+      if (x >= r.left - 18 && x <= r.right + 18 && y >= r.top - 26 && y <= r.bottom + 18) hit = +t.dataset.i;
+    });
+    return hit;
+  }
+  function setHot(i) {
+    document.querySelectorAll('.tube').forEach(function (t) { t.classList.toggle('hot', +t.dataset.i === i); });
+    var h = document.getElementById('trayHint');
+    if (h) h.textContent = i >= 0 ? 'سيبه هنا…' : (state.held ? 'دلوقتى دوس على الأنبوبة' : 'اسحب زجاجة الكاشف وحطها على الأنبوبة');
+  }
+  function dropGhost(el, x, y, scale) {
+    el.style.transition = 'transform .2s ease-out, opacity .2s ease-out';
+    el.style.transform = 'translate(' + x + 'px,' + y + 'px) translate(-50%,-50%) scale(' + scale + ')';
+    el.style.opacity = '0';
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 230);
+  }
+  function startDrag(e) {
+    if (state.busy) return;
+    if (state.held) clearHeld();
+    e.preventDefault();
+    var b = e.currentTarget;
+    drag = { reagent: b.dataset.reagent, src: b, x0: e.clientX, y0: e.clientY, moved: false, ghost: null };
+    b.classList.add('lifting');
+    drag.ghost = makeGhost(b);
+    document.body.appendChild(drag.ghost);
+    posGhost(e.clientX, e.clientY);
+    document.addEventListener('pointermove', onMove, { passive: false });
+    document.addEventListener('pointerup', onUp);
+    document.addEventListener('pointercancel', onUp);
+  }
+  function onMove(e) {
+    if (!drag) return;
+    e.preventDefault();
+    if (Math.abs(e.clientX - drag.x0) > 6 || Math.abs(e.clientY - drag.y0) > 6) drag.moved = true;
+    posGhost(e.clientX, e.clientY);
+    setHot(tubeAt(e.clientX, e.clientY));
+  }
+  function onUp(e) {
+    if (!drag) return;
+    document.removeEventListener('pointermove', onMove);
+    document.removeEventListener('pointerup', onUp);
+    document.removeEventListener('pointercancel', onUp);
+    var d = drag; drag = null;
+    d.src.classList.remove('lifting');
+    var hot = tubeAt(e.clientX, e.clientY);
+    setHot(-1);
+    if (hot >= 0) {
+      var tr = document.querySelector('.tube[data-i="' + hot + '"]').getBoundingClientRect();
+      dropGhost(d.ghost, tr.left + tr.width / 2, tr.top + 20, .65);
+      test(d.reagent, hot);
+      return;
+    }
+    if (!d.moved) {
+      if (d.ghost.parentNode) d.ghost.parentNode.removeChild(d.ghost);
+      state.held = d.reagent;
+      d.src.classList.add('held');
+      setHot(-1);
+      return;
+    }
+    var sr = d.src.getBoundingClientRect();
+    dropGhost(d.ghost, sr.left + sr.width / 2, sr.top + 30, .8);
+    toast('قرّب الزجاجة من الأنبوبة وسيبها عليها');
+  }
+  document.querySelectorAll('.bottle').forEach(function (b) {
+    b.addEventListener('pointerdown', startDrag);
+    b.addEventListener('click', function (ev) { ev.preventDefault(); });
   });
   $('#helpBtn').addEventListener('click', openHelp);
   $('#backBtn').addEventListener('click', function () { show('scrChooser'); });
@@ -382,7 +486,7 @@
   showBest();
 
   /* رقم إصدار للتحقق */
-  window.DETECT_VERSION = '20261232e';
+  window.DETECT_VERSION = '20261233a';
 })();
 </script>
 </body>
