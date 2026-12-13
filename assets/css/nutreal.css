@@ -78,19 +78,20 @@
 .card.sel{box-shadow:none; transform:translateY(-2px) scale(1.02); filter:drop-shadow(0 0 10px #ffd75e)}
 
 /* طربيزة نص دايرة بدل الرفين */
-.board{position:relative; padding-top:8px}
-.board::before{content:""; position:absolute; z-index:0; left:-7%; right:-7%; top:16%; bottom:10%;
-  border-radius:50% / 44%;
-  background-image:var(--img-shelf), linear-gradient(180deg,#e2ab6e,#b57a3f 58%,#8a5a2b);
-  background-size:240% auto, 100% 100%; background-position:center 40%, center; background-repeat:no-repeat;
-  box-shadow:0 24px 36px rgba(0,0,0,.5), inset 0 10px 20px rgba(255,255,255,.18), inset 0 -16px 26px rgba(0,0,0,.32);
-  border:2px solid rgba(255,255,255,.10)}
+.board{position:relative; padding-top:8px; overflow:visible}
+.board::before{content:""; position:absolute; z-index:0; left:0; right:0; top:27%; bottom:13%;
+  border-radius:50%;
+  background:
+    radial-gradient(ellipse at 50% 14%, rgba(255,255,255,.30), rgba(255,255,255,0) 62%),
+    repeating-linear-gradient(93deg, rgba(110,64,26,.20) 0 2px, rgba(255,255,255,.06) 2px 7px, rgba(110,64,26,.12) 7px 12px),
+    linear-gradient(180deg,#e9b87d,#c4874c 56%,#98612f);
+  box-shadow:0 26px 42px rgba(0,0,0,.5), inset 0 12px 22px rgba(255,255,255,.22), inset 0 -20px 34px rgba(0,0,0,.34)}
 .board .tier,.board .msg{position:relative; z-index:1}
 .shelf{display:none}
-.rowTop .slot:first-child{transform:translateY(-10px) translateX(6px)}
-.rowTop .slot:last-child{transform:translateY(-10px) translateX(-6px)}
+.rowTop .slot:first-child{transform:translateY(-8px) translateX(4px)}
+.rowTop .slot:last-child{transform:translateY(-8px) translateX(-4px)}
 .rowBottom{align-items:flex-end}
-.rowBottom .slot:nth-child(1){transform:translateY(-20px)}
-.rowBottom .slot:nth-child(2){transform:translateY(-4px)}
-.rowBottom .slot:nth-child(3){transform:translateY(-4px)}
-.rowBottom .slot:nth-child(4){transform:translateY(-20px)}
+.rowBottom .slot:nth-child(1){transform:translateY(-18px)}
+.rowBottom .slot:nth-child(2){transform:translateY(-2px)}
+.rowBottom .slot:nth-child(3){transform:translateY(-2px)}
+.rowBottom .slot:nth-child(4){transform:translateY(-18px)}
