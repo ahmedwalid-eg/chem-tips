@@ -120,7 +120,9 @@
     { sym: 'N', ch: 3, ar: 'نيتريد', en: 'nitride' },
     { sym: 'P', ch: 3, ar: 'فوسفيد', en: 'phosphide' },
     { sym: 'As', ch: 3, ar: 'زرنيخيد', en: 'arsenide' },
-    { sym: 'C2', ch: 2, ar: 'كربيد', en: 'carbide' }
+    { sym: 'C2', ch: 2, ar: 'كربيد', en: 'carbide' },
+    { sym: 'AlO2', ch: 1, ar: 'ألومينات', en: 'aluminate' },
+    { sym: 'ZnO2', ch: 2, ar: 'زنكات', en: 'zincate' }
   ];
 
   var CAT_BY_SYM = {};
@@ -281,9 +283,11 @@
   var COMMON_CHARGE = { Li: 1, Na: 1, K: 1, Ag: 1, Mg: 2, Ca: 2, Sr: 2, Ba: 2, Zn: 2, Cu: 2, Fe: 3, Sn: 2, Pb: 2, Hg: 2, Mn: 2, Co: 2, Ni: 2, Al: 3, Cr: 3, Ti: 4 };
   var NONMETAL_CHARGE = { F: 1, Cl: 1, Br: 1, I: 1, H: 1, O: 2, S: 2, N: 3, P: 3, C: 4, Si: 4, B: 3 };
 
-  var OXIDE_ACID = { 'CO2': 'H2CO3', 'SO2': 'H2SO3', 'SO3': 'H2SO4', 'N2O5': 'HNO3', 'P4O10': 'H3PO4', 'P2O5': 'H3PO4', 'NO2': 'HNO3' };
-  var OXIDE_ANION = { 'CO2': 'CO3', 'SO2': 'SO3', 'SO3': 'SO4', 'N2O5': 'NO3', 'P4O10': 'PO4', 'P2O5': 'PO4', 'NO2': 'NO3' };
-  var BASIC_OXIDE_OK = { Li: 1, Na: 1, K: 1, Ca: 1, Ba: 1, Sr: 1 };
+  var OXIDE_ACID = { 'CO2': 'H2CO3', 'SO2': 'H2SO3', 'SO3': 'H2SO4', 'N2O5': 'HNO3', 'P4O10': 'H3PO4', 'P2O5': 'H3PO4', 'NO2': 'HNO3',
+    'Cl2O7': 'HClO4', 'Cl2O': 'HClO', 'N2O3': 'HNO2' };
+  var OXIDE_ANION = { 'CO2': 'CO3', 'SO2': 'SO3', 'SO3': 'SO4', 'N2O5': 'NO3', 'P4O10': 'PO4', 'P2O5': 'PO4', 'NO2': 'NO3',
+    'Cl2O7': 'ClO4', 'Cl2O': 'ClO', 'N2O3': 'NO2', 'SiO2': 'SiO3' };
+  var BASIC_OXIDE_OK = { Li: 1, Na: 1, K: 1, Ca: 1, Ba: 1, Sr: 1, Mg: 1 };
   var OXIDE_BY_METAL = { Li: 'Li2O', Na: 'Na2O', K: 'K2O', Ca: 'CaO', Ba: 'BaO', Sr: 'SrO' };
 
   function isElement(f) { return /^[A-Z][a-z]?$/.test(f); }
@@ -537,6 +541,7 @@
         'فلز نشط + هيدروجين بالحرارة: اتحاد مباشر بيدّى هيدريد فلزى.');
     }
     var HIGH = { 'Sn': 4, 'Fe': 3 };
+    if (!CAT_BY_SYM[A.f]) return null;
     var prefer = (x === 'S') ? catFor(A.f, true)
       : (HIGH[A.f] ? (CAT_BY_SYM[A.f].filter(function (q) { return q.ch === HIGH[A.f]; })[0] || catFor(A.f, false))
         : CAT_BY_SYM[A.f].filter(function (q) { return q.ch === (COMMON_CHARGE[A.f] || 1); })[0]);
@@ -554,6 +559,7 @@
     if (B.f !== 'O2') return null;
     var ox = OXIDE_BY_METAL[A.f];
     if (ox) return mk([A.f, 'O2'], [ox], 'اتحاد', 'فلز + أكسجين: احتراق الفلز بيدّى أكسيد قاعدى.');
+    if (!CAT_BY_SYM[A.f]) return null;
     var mc = CAT_BY_SYM[A.f].filter(function (q) { return q.ch === (COMMON_CHARGE[A.f] || 1); })[0];
     if (!mc) return null;
     var anO = ANS.filter(function (q) { return q.sym === 'O'; })[0];
@@ -582,7 +588,7 @@
 
   /* فلز نشط + ماء → هيدروكسيد + هيدروجين (أو أكسيد + هيدروجين مع البخار) */
   var WATER_ACTIVE = { Li: 1, Na: 1, K: 1, Ca: 1, Ba: 1, Sr: 1 };
-  var STEAM_METALS = { Mg: 1, Al: 1, Zn: 1, Fe: 1 };
+  var STEAM_OXIDE = { Mg: 'MgO', Al: 'Al2O3', Zn: 'ZnO', Fe: 'Fe3O4' };
   rule('metal', 'water', function (A, B) {
     if (WATER_ACTIVE[A.f]) {
       var cat = catFor(A.f, true) || { sym: A.f, ch: 1, ar: A.f, en: A.f };
@@ -590,10 +596,8 @@
       return mk([A.f, 'H2O'], [ionicFormula(cat, 1, anOH, cat.ch), 'H2'],
         'إحلال بسيط', 'فلز نشط جدًا + ماء بارد: بيدّى هيدروكسيد الفلز وغاز هيدروجين (↑).', 'ماء بارد');
     }
-    if (STEAM_METALS[A.f]) {
-      var c2 = catFor(A.f, true) || { sym: A.f, ch: COMMON_CHARGE[A.f] || 2, ar: A.f, en: A.f };
-      var anO = { sym: 'O', ch: 2, ar: 'أكسيد', en: 'oxide' };
-      return mk([A.f, 'H2O'], [ionicFormula(c2, 1, anO, c2.ch), 'H2'],
+    if (STEAM_OXIDE[A.f]) {
+      return mk([A.f, 'H2O'], [STEAM_OXIDE[A.f], 'H2'],
         'إحلال بسيط', 'فلز متوسط النشاط + بخار ماء ساخن: بيدّى أكسيد الفلز وهيدروجين.', 'بخار ماء ساخن');
     }
     return null;
@@ -782,7 +786,7 @@
   /* لافلز + أكسجين → أكسيد حمضى (الكربون والكبريت والسيليكون) */
   rule('nonmetal', 'nonmetal', function (A, B) {
     var pair = [A.f, B.f].sort().join('+');
-    var map = { 'C+O2': 'CO2', 'O2+S': 'SO2', 'O2+Si': 'SiO2', 'H2+O2': 'H2O' };
+    var map = { 'C+O2': 'CO2', 'O2+S': 'SO2', 'O2+Si': 'SiO2', 'H2+O2': 'H2O', 'O2+P': 'P2O5' };
     var p = map[pair];
     if (!p) return null;
     return mk([A.f, B.f], [p], 'اتحاد', 'احتراق اللافلز فى الأكسجين بيدّى أكسيد حمضى.');
@@ -837,7 +841,11 @@
     { r: ['Ca(ClO)2', 'CO2', 'H2O'], p: ['CaCO3', 'HClO'], type: 'أخرى', cond: '',
       why: 'ثانى أكسيد الكربون بيطرد حمض الهيبوكلوروس من مبيّض الكلور، وهو اللى بيقتل الميكروبات.' },
     { r: ['AlCl3', 'Na2CO3', 'H2O'], p: ['Al(OH)3', 'CO2', 'NaCl'], type: 'أخرى', cond: '',
-      why: 'ملح ألومنيوم + كربونات: التحلل المائى المتبادل بيدّى هيدروكسيد ألومنيوم راسب وغاز.' }
+      why: 'ملح ألومنيوم + كربونات: التحلل المائى المتبادل بيدّى هيدروكسيد ألومنيوم راسب وغاز.' },
+    { r: ['Zn', 'NaOH', 'H2O'], p: ['Na2Zn(OH)4', 'H2'], type: 'أكسدة واختزال', cond: 'قلوى قوى · تسخين',
+      why: 'الزنك أمفوتيرى: بيذوب فى القلوى القوى وينتج زنكات الصوديوم المائية وهيدروجين.' },
+    { r: ['Si', 'NaOH', 'H2O'], p: ['Na2SiO3', 'H2'], type: 'أكسدة واختزال', cond: 'قلوى قوى · تسخين',
+      why: 'السيليكون بيتفاعل مع القلوى القوى وينتج سيليكات الصوديوم وهيدروجين.' }
   ];
 
   /* ---------------- التنبؤ ---------------- */
@@ -978,6 +986,191 @@
       'تحلل مائى حمضى للإستر بيدّى الحمض والكحول.', 'حمض · تسخين');
   });
 
+  /* ================= توسيع nn: أمفوتيرية · حرارية · أكسدة لافلزات · عضوى ================= */
+
+  /* هيدروكسيد أمفوتيرى + قلوى قوى → ألومينات/زنكات + ماء */
+  var AMPHOTERIC_OH = { 'Al(OH)3': 'AlO2', 'Zn(OH)2': 'ZnO2' };
+  rule('base', 'base', function (A, B) {
+    if (!AMPHOTERIC_OH[A.f] && AMPHOTERIC_OH[B.f]) { var t = A; A = B; B = t; }
+    var am = AMPHOTERIC_OH[A.f];
+    if (!am) return null;
+    var cat = B.sp.cat;
+    if (['Na', 'K', 'Li'].indexOf(cat.sym) < 0) return null;
+    var an = ANS.filter(function (q) { return q.sym === am; })[0];
+    if (!an) return null;
+    var L = lcm2(cat.ch, an.ch);
+    return mk([A.f, B.f], [ionicFormula(cat, L / cat.ch, an, L / an.ch), 'H2O'], 'أخرى',
+      'هيدروكسيد أمفوتيرى + قلوى قوى: بيدّى ملح (ألومينات أو زنكات) وماء — دى خاصية الأمفوتيرية.', 'قلوى قوى');
+  });
+
+  /* أكسيد أمفوتيرى + قلوى قوى → ملح + ماء */
+  var AMPHOTERIC_OX = { 'Al2O3': 'AlO2', 'ZnO': 'ZnO2' };
+  rule('basicOxide', 'base', function (A, B) {
+    var am = AMPHOTERIC_OX[A.f];
+    if (!am) return null;
+    var cat = B.sp.cat;
+    if (['Na', 'K', 'Li'].indexOf(cat.sym) < 0) return null;
+    var an = ANS.filter(function (q) { return q.sym === am; })[0];
+    if (!an) return null;
+    var L = lcm2(cat.ch, an.ch);
+    return mk([A.f, B.f], [ionicFormula(cat, L / cat.ch, an, L / an.ch), 'H2O'], 'أخرى',
+      'أكسيد أمفوتيرى + قلوى قوى: بيدّى الملح والماء، لأن الأكسيد ده بيسلك كحمض قدام القلوى.', 'قلوى قوى');
+  });
+
+  /* تفاعل حرارى (ثرمايت): فلز نشط + أكسيد فلز أقل نشاطًا → أكسيد الفلز النشط + الفلز */
+  var THERMITE_OXIDE_METALS = { Fe: 1, Cu: 1, Pb: 1, Mn: 1, Cr: 1, Ni: 1, Co: 1, Sn: 1, Zn: 1, Ag: 1, Ti: 1, Bi: 1, Cd: 1 };
+  var THERMITE_REDUCERS = { Al: 1, Mg: 1, Zn: 1 };
+  rule('metal', 'basicOxide', function (A, B) {
+    if (!THERMITE_REDUCERS[A.f]) return null;
+    var cat = B.sp.cat;
+    if (!cat || cat.sym === A.f || !THERMITE_OXIDE_METALS[cat.sym]) return null;
+    var mi = ACTIVITY.indexOf(A.f), ci = ACTIVITY.indexOf(cat.sym);
+    if (mi < 0 || ci < 0 || mi >= ci) return null;
+    var rc = catFor(A.f, false);
+    if (!rc) return null;
+    return mk([A.f, B.f], [oxideOf(rc), cat.sym], 'أكسدة واختزال',
+      'فلز نشط بيختزل أكسيد فلز أقل نشاطًا: بياخد الأكسجين منه ويسيب الفلز حر (تفاعل حرارى).', 'اشتعال · حرارة عالية');
+  });
+
+  /* أكاسيد بتتأكسد بالأكسجين (CO · SO2 · NO) */
+  rule('acidicOxide', 'nonmetal', function (A, B) {
+    if (B.f !== 'O2') return null;
+    var map = { 'CO': ['CO2'], 'SO2': ['SO3'], 'NO': ['NO2'] };
+    var p = map[A.f];
+    if (!p) return null;
+    return mk([A.f, 'O2'], p, 'أكسدة واختزال',
+      'أكسيد بيتأكسد بأكسجين إضافى فيرتفع تكافؤ العنصر المركزى.');
+  });
+
+  /* كبريتيد الهيدروجين بيحترق لأكسيد كبريتيت وماء */
+  rule('acid', 'nonmetal', function (A, B) {
+    if (A.f !== 'H2S' || B.f !== 'O2') return null;
+    return mk([A.f, 'O2'], ['SO2', 'H2O'], 'احتراق',
+      'احتراق كبريتيد الهيدروجين بيدّى ثانى أكسيد الكبريت وماء.');
+  });
+
+  /* أكسدة الأمونيا الحفزية → أول أكسيد نيتروجين (أساس حمض النيتريك) */
+  rule('other', 'nonmetal', function (A, B) {
+    if (A.f !== 'NH3' || B.f !== 'O2') return null;
+    return mk([A.f, 'O2'], ['NO', 'H2O'], 'أكسدة واختزال',
+      'أكسدة الأمونيا حفزيًا بيدّى أول أكسيد النيتروجين وماء — أول خطوة فى تصنيع حمض النيتريك.', 'حفاز بلاتين · 900°س');
+  });
+
+  /* ---------------- كيمياء عضوية: إضافة · استبدال · هدرجة ---------------- */
+  var ALKENES = {
+    'C2H4': { alkane: 'C2H6', br2: 'C2H4Br2', cl2: 'C2H4Cl2', hcl: 'C2H5Cl', hbr: 'C2H5Br', hi: 'C2H5I', alc: 'C2H5OH' },
+    'C3H6': { alkane: 'C3H8', br2: 'C3H6Br2', cl2: 'C3H6Cl2', hcl: 'C3H7Cl', hbr: 'C3H7Br', hi: 'C3H7I', alc: 'C3H7OH' },
+    'C4H8': { alkane: 'C4H10', br2: 'C4H8Br2', cl2: 'C4H8Cl2', hcl: 'C4H9Cl', hbr: 'C4H9Br', hi: 'C4H9I', alc: 'C4H9OH' }
+  };
+  var ALKYNES = {
+    'C2H2': { alkane: 'C2H6', br2: 'C2H2Br4', cl2: 'C2H2Cl4', hcl: 'C2H3Cl', hbr: 'C2H3Br' },
+    'C3H4': { alkane: 'C3H8', br2: 'C3H4Br4', cl2: 'C3H4Cl4', hcl: 'C3H5Cl', hbr: 'C3H5Br' }
+  };
+  var ALKANES = {
+    'CH4': { cl2: 'CH3Cl', br2: 'CH3Br' },
+    'C2H6': { cl2: 'C2H5Cl', br2: 'C2H5Br' },
+    'C3H8': { cl2: 'C3H7Cl', br2: 'C3H7Br' }
+  };
+  /* هدرجة الرابطة المزدوجة/الثلاثية */
+  rule('organic', 'nonmetal', function (A, B) {
+    if (B.f !== 'H2') return null;
+    var a = ALKENES[A.f] || ALKYNES[A.f];
+    if (!a) return null;
+    return mk([A.f, 'H2'], [a.alkane], 'اتحاد',
+      'هدرجة: الهيدروجين بيتضاف على الرابطة غير المشبعة فبيتحول الألكين/الألكاين لألكان.', 'حفاز Ni · تسخين');
+  });
+  /* إضافة هالوجين على الرابطة المزدوجة/الثلاثية (اختبار عدم التشبع) */
+  rule('organic', 'nonmetal', function (A, B) {
+    var a = ALKENES[A.f] || ALKYNES[A.f];
+    if (!a) return null;
+    var p = B.f === 'Br2' ? a.br2 : (B.f === 'Cl2' ? a.cl2 : null);
+    if (!p) return null;
+    return mk([A.f, B.f], [p], 'اتحاد',
+      'إضافة الهالوجين على الرابطة غير المشبعة: لون البروم بيختفى — ده اختبار عدم التشبع.', 'فى الظلام · مذيب خامل');
+  });
+  /* استبدال فى الألكان (كلورة/برومة بضوء) */
+  rule('organic', 'nonmetal', function (A, B) {
+    var a = ALKANES[A.f];
+    if (!a) return null;
+    var p = B.f === 'Cl2' ? a.cl2 : (B.f === 'Br2' ? a.br2 : null);
+    if (!p) return null;
+    var hx = B.f === 'Cl2' ? 'HCl' : 'HBr';
+    return mk([A.f, B.f], [p, hx], 'إحلال بسيط',
+      'استبدال فى الألكان: ذرة هيدروجين بتتبدل بذرة هالوجين بوجود ضوء، والهيدروجين بيتحرر كـ ' + hx + '.', 'ضوء فوق بنفسجى');
+  });
+  /* استبدال فى البنزين */
+  rule('organic', 'nonmetal', function (A, B) {
+    if (A.f !== 'C6H6') return null;
+    if (B.f === 'Br2') return mk([A.f, 'Br2'], ['C6H5Br', 'HBr'], 'إحلال بسيط',
+      'استبدال إلكتروفيلى فى البنزين: ذرة هيدروجين بتتبدل ببروم، مش إضافة على الحلقة.', 'حفاز FeBr3');
+    if (B.f === 'Cl2') return mk([A.f, 'Cl2'], ['C6H5Cl', 'HCl'], 'إحلال بسيط',
+      'كلورة البنزين: استبدال ذرة هيدروجين بذرة كلور.', 'حفاز FeCl3');
+    if (B.f === 'H2') return mk([A.f, 'H2'], ['C6H12'], 'اتحاد',
+      'هدرجة البنزين بتحول الحلقة لألكان حلقى (سيكلوهكسان) بضغط وحرارة عالية.', 'حفاز Ni · ضغط');
+    return null;
+  });
+  rule('organic', 'acid', function (A, B) {
+    if (A.f !== 'C6H6') return null;
+    if (B.f === 'HNO3') return mk([A.f, 'HNO3'], ['C6H5NO2', 'H2O'], 'إحلال بسيط',
+      'نترة البنزين: مجموعة NO2 بتحل محل هيدروجين بوجود حمض كبريتيك مركز.', 'حمض كبريتيك مركز · 60°س');
+    if (B.f === 'H2SO4') return mk([A.f, 'H2SO4'], ['C6H5SO3H', 'H2O'], 'إحلال بسيط',
+      'سلفنة البنزين: مجموعة SO3H بتحل محل هيدروجين بوجود حمض كبريتيك مركز ودخان.', 'حمض كبريتيك دخان · تسخين');
+    return null;
+  });
+  /* إضافة هاليد الهيدروجين على الألكين */
+  rule('organic', 'acid', function (A, B) {
+    var a = ALKENES[A.f] || ALKYNES[A.f];
+    if (!a) return null;
+    var p = B.f === 'HCl' ? a.hcl : (B.f === 'HBr' ? a.hbr : (B.f === 'HI' ? a.hi : null));
+    if (!p) return null;
+    return mk([A.f, B.f], [p], 'اتحاد',
+      'إضافة هاليد الهيدروجين على الرابطة غير المشبعة بيدّى هاليد ألكيل.');
+  });
+  /* إماهة الألكين → كحول */
+  rule('organic', 'water', function (A, B) {
+    var a = ALKENES[A.f];
+    if (!a) return null;
+    return mk([A.f, 'H2O'], [a.alc], 'اتحاد',
+      'إماهة الألكين بوجود حفاز حمضى بتدى كحول.', 'حفاز حمض الفوسفوريك · تسخين');
+  });
+  /* نزع الماء من الكحول → ألكين */
+  var DEHYDRATE = { 'C2H5OH': 'C2H4', 'C3H7OH': 'C3H6', 'C4H9OH': 'C4H8' };
+  rule('organic', 'acid', function (A, B) {
+    var alk = DEHYDRATE[A.f];
+    if (!alk || B.f !== 'H2SO4') return null;
+    /* الحمض هنا حفاز مش متفاعل، فالمعادلة الموزونة هى الكحول → ألكين + ماء */
+    return mk([A.f], [alk, 'H2O'], 'أخرى',
+      'نزع الماء من الكحول بيدّى ألكين وماء. حمض الكبريتيك المركز عامل حفاز وبيتكتب فوق السهم مش فى المعادلة.', 'حمض كبريتيك مركز · 170°س');
+  });
+  /* زنك + صودا كاوية مصهورة → زنكات + هيدروجين */
+  rule('metal', 'base', function (A, B) {
+    if (A.f !== 'Zn') return null;
+    if (!B.sp || B.sp.an.sym !== 'OH') return null;
+    var cat = B.sp.cat;
+    if (['Na', 'K'].indexOf(cat.sym) < 0) return null;
+    var an = ANS.filter(function (q) { return q.sym === 'ZnO2'; })[0];
+    if (!an) return null;
+    var L = lcm2(cat.ch, an.ch);
+    return mk([A.f, B.f], [ionicFormula(cat, L / cat.ch, an, L / an.ch), 'H2'], 'أكسدة واختزال',
+      'الزنك أمفوتيرى: بيذوب فى الصودا الكاوية المصهورة وينتج زنكات الصوديوم وهيدروجين.', 'صودا كاوية مصهورة · تسخين');
+  });
+
+  /* كربيد + ماء → ألكاين + هيدروكسيد */
+  rule('salt', 'water', function (A, B) {
+    if (A.sp.an.sym !== 'C2') return null;
+    var cat = A.sp.cat;
+    var anOH = ANS.filter(function (q) { return q.sym === 'OH'; })[0];
+    return mk([A.f, 'H2O'], ['C2H2', ionicFormula(cat, 1, anOH, cat.ch)], 'أخرى',
+      'كربيد الفلز بيتحلل بالماء وينتج الأسيتيلين وهيدروكسيد الفلز.');
+  });
+
+  /* دهون وزيوت: تصبن وتحلل مائى */
+  var FATS = {
+    'C3H5(C17H33COO)3': { acid: 'C17H33COOH', salt: 'C17H33COONa', alc: 'C3H5(OH)3' },
+    'C3H5(C17H35COO)3': { acid: 'C17H35COOH', salt: 'C17H35COONa', alc: 'C3H5(OH)3' }
+  };
+  Object.keys(FATS).forEach(function (k) { ESTERS[k] = FATS[k]; });
+
   /* تفكك حرارى لمادة واحدة */
   function oxideOf(cat) {
     var anO = { sym: 'O', ch: 2, ar: 'أكسيد', en: 'oxide' };
@@ -990,7 +1183,17 @@
     if (info.kind === 'acid') {
       if (f === 'H2CO3') return mk([f], ['CO2', 'H2O'], 'تفكك', 'حمض الكربونيك غير ثابت، بيتفكك لثانى أكسيد الكربون وماء.');
       if (f === 'H2SO3') return mk([f], ['SO2', 'H2O'], 'تفكك', 'حمض الكبريتوز غير ثابت، بيتفكك لثانى أكسيد الكبريت وماء.');
+      if (f === 'H2O2') return mk([f], ['H2O', 'O2'], 'تفكك', 'فوق أكسيد الهيدروجين بيتفكك بالماء والأكسجين، والتفكك بيزيد بالضوء وبالمواد المحفزة (المنجنيز).');
       return null;
+    }
+    if (info.kind === 'organic') {
+      if (f === 'C6H12O6') return mk([f], ['C2H5OH', 'CO2'], 'تفكك', 'تخمر الجلوكوز بأنزيمات الخميرة بيدّى إيثانول وثانى أكسيد كربون.');
+      return null;
+    }
+    if (info.kind === 'basicOxide' && sp) {
+      var om = { 'Ag2O': 'Ag', 'HgO': 'Hg', 'Au2O3': 'Au' }[f];
+      if (!om) return null;
+      return mk([f], [om, 'O2'], 'تفكك', 'أكسيد فلز غير نشط بيتفكك بالحرارة لفلزه وأكسجين.');
     }
     if (info.kind === 'base' && sp) {
       var c = sp.cat;
@@ -1021,6 +1224,22 @@
       var L2 = lcm2(cat.ch, CL.ch);
       return mk([f], [ionicFormula(cat, L2 / cat.ch, CL, L2 / CL.ch), 'O2'], 'تفكك',
         'كلورات الفلز بتتفكك بالحرارة لكلوريد الفلز وأكسجين.');
+    }
+    if (cat.sym === 'NH4' && an.sym === 'NO3') {
+      return mk([f], ['N2O', 'H2O'], 'تفكك', 'نترات الأمونيوم بتتفكك بالحرارة لأكسيد النيتروز وماء (بتنفجر لو سخنت بسرعة).');
+    }
+    if (cat.sym === 'NH4' && an.sym === 'NO2') {
+      return mk([f], ['N2', 'H2O'], 'تفكك', 'نتريت الأمونيوم بيتفكك بالحرارة لنيتروجين وماء.');
+    }
+    if (cat.sym === 'NH4' && ['Cl', 'Br', 'I'].indexOf(an.sym) >= 0) {
+      return mk([f], ['NH3', an.sym === 'Cl' ? 'HCl' : (an.sym === 'Br' ? 'HBr' : 'HI')], 'تفكك',
+        'ملح الأمونيوم لهاليد هيدروجين بيتفكك بالحرارة لأمونيا وهاليد الهيدروجين.');
+    }
+    if (an.sym === 'MnO4') {
+      return mk([f], ['K2MnO4', 'MnO2', 'O2'], 'تفكك', 'برمنجنات البوتاسيوم بتتفكك بالحرارة لمنجنات وثانى أكسيد منجنيز وأكسجين.');
+    }
+    if (an.sym === 'SO4' && cat.sym === 'Ca') {
+      return mk([f], ['CaO', 'SO3'], 'تفكك', 'كبريتات الكالسيوم بتتفكك فى حرارة عالية جدًا لأكسيد الكالسيوم وثالث أكسيد الكبريت.');
     }
     if (an.sym === 'NO3' && ['K', 'Na', 'Li'].indexOf(cat.sym) >= 0) {
       var L3 = lcm2(cat.ch, NO2.ch);
@@ -1059,6 +1278,16 @@
           if (be.r.slice().sort().join('|') !== key3) continue;
           var res3b = mk(be.r, be.p, be.type, be.why, be.cond);
           if (res3b) out.push(res3b);
+        }
+      }
+      /* الماء هنا وسط مش متفاعل: جرّب المادتين التانيين لوحدهم (تحلل مائى فى محلول) */
+      if (!out.length && reactants.indexOf('H2O') >= 0) {
+        var rest3 = reactants.filter(function (x) { return x !== 'H2O'; });
+        if (rest3.length === 2) {
+          predict(rest3).forEach(function (r0) {
+            var r1 = mk(r0.r, r0.p, r0.type, r0.why, (r0.cond ? r0.cond + ' · ' : '') + 'فى محلول مائى');
+            if (r1) out.push(r1);
+          });
         }
       }
       return out;
@@ -1144,6 +1373,6 @@
     ensureSpecies: ensureSpecies,
     nameIonic: nameIonic,
     note: note,
-    version: 6
+    version: 7
   };
 })();
