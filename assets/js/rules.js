@@ -832,6 +832,9 @@
       'احتراق كامل للمركب العضوى (' + name + '): الكربون بيدّى CO2 والهيدروجين بيدّى H2O.');
   });
 
+  /* حفازات بتتكتب فوق السهم ومش بتدخل فى المعادلة */
+  var CATALYSTS = { 'MnO2': 1, 'Ni': 1, 'Pt': 1, 'V2O5': 1, 'Pd': 1 };
+
   /* ---------------- تفاعلات ثلاثية (وسط + مؤكسد + مختزل) ---------------- */
   var THREE = [
     { r: ['SO2', 'O2', 'H2O'], p: ['H2SO4'], type: 'أكسدة واختزال', cond: 'هواء رطب',
@@ -1191,6 +1194,7 @@
 
   /* ---------------- أكسدة بأحماض مؤكسدة · فوق أكسيدات · كلاسيكيات المنهج ---------------- */
   function isBelowH(sym) {
+    if (sym === 'Pt' || sym === 'Au') return false;   /* البلاتين والدهب بيقاوموا الأحماض المؤكسدة */
     var i = ACTIVITY.indexOf(sym), h = ACTIVITY.indexOf('H');
     return i > h && i >= 0;
   }
@@ -1203,7 +1207,8 @@
 
   /* فلز تحت الهيدروجين + حمض نيتريك مخفف → نترات + NO + ماء (مفيش هيدروجين) */
   rule('metal', 'acid', function (A, B) {
-    if (B.f !== 'HNO3' || !isBelowH(A.f)) return null;
+    if (B.f !== 'HNO3') return null;
+    if (A.f === 'Pt' || A.f === 'Au') return null;
     var cat = catFor(A.f, true);
     if (!cat) return null;
     var salt = saltOf(cat, 'NO3');
@@ -1296,6 +1301,74 @@
     if (!carb) return null;
     return mk([A.f, B.f], [carb, 'H2O'], 'أخرى',
       'بيكربونات الفلز مع هيدروكسيده: بيدّوا كربونات وماء — وده اللى بيحصل فى تيسير الماء العسر بالجير.');
+  });
+
+  /* ---------------- أكسدة واختزال كلاسيكية + الحفاز كمادة مش داخلة فى المعادلة ---------------- */
+  /* كبريتيد الهيدروجين + ثانى أكسيد الكبريت → كبريت وماء */
+  rule('acid', 'acidicOxide', function (A, B) {
+    if (A.f !== 'H2S' || B.f !== 'SO2') return null;
+    return mk([A.f, B.f], ['S', 'H2O'], 'أكسدة واختزال',
+      'كبريتيد الهيدروجين بيلتقط الأكسجين من ثانى أكسيد الكبريت: كبريت يترسب وماء — دى طريقة استرجاع الكبريت.');
+  });
+  /* كلور + كبريتيد هيدروجين → كبريت + HCl */
+  rule('nonmetal', 'acid', function (A, B) {
+    if (A.f !== 'Cl2' || B.f !== 'H2S') return null;
+    return mk([A.f, B.f], ['S', 'HCl'], 'أكسدة واختزال',
+      'الكلور بيأكسد الكبريتيد لكبريت حر، وهو نفسه بيتحول لحمض هيدروكلوريك — دليل على أن الكلور عامل مؤكسد أقوى.');
+  });
+  /* فلز نشط + ثانى أكسيد الكربون → أكسيد الفلز + كربون */
+  rule('metal', 'acidicOxide', function (A, B) {
+    if (B.f !== 'CO2') return null;
+    if (['Mg', 'Al', 'Ca', 'Na'].indexOf(A.f) < 0) return null;
+    var rc = catFor(A.f, false);
+    if (!rc) return null;
+    return mk([A.f, 'CO2'], [oxideOf(rc), 'C'], 'أكسدة واختزال',
+      'الفلز النشط بيحرق فى ثانى أكسيد الكربون وبياخد الأكسجين منه: أكسيد الفلز وكربون حر.', 'اشتعال');
+  });
+  /* ثانى أكسيد النيتروجين + ماء → حمض نيتريك + حمض نيتروز */
+  rule('acidicOxide', 'water', function (A, B) {
+    if (A.f !== 'NO2') return null;
+    return mk([A.f, 'H2O'], ['HNO3', 'HNO2'], 'أكسدة واختزال',
+      'ثانى أكسيد النيتروجين بيتفاعل مع الماء ويدى حمض نيتريك وحمض نيتروز — ده جزء من كيمياء المطر الحمضى.');
+  });
+  /* أسيتيلين + ماء → أسيتالدهيد */
+  rule('organic', 'water', function (A, B) {
+    if (A.f !== 'C2H2') return null;
+    return mk([A.f, 'H2O'], ['CH3CHO'], 'اتحاد',
+      'إماهة الأسيتيلين بوجود حفاز زئبقى بتدى أسيتالدهيد — طريقة صناعية قديمة.', 'حفاز · تسخين');
+  });
+  /* كبريتيد الفلز + أكسجين → أكسيد الفلز + SO2 (التحميص) */
+  rule('salt', 'nonmetal', function (A, B) {
+    if (B.f !== 'O2' || A.sp.an.sym !== 'S') return null;
+    var cat = A.sp.cat;
+    if (['Cu', 'Ag', 'Hg', 'Pb'].indexOf(cat.sym) >= 0) return null;
+    var ox = oxideOf(cat);
+    if (!ox) return null;
+    return mk([A.f, 'O2'], [ox, 'SO2'], 'أكسدة واختزال',
+      'تحميص كبريتيد الفلز فى الهواء: أكسيد الفلز وثانى أكسيد الكبريت — أول خطوة فى استخلاص الفلزات وفى صناعة حمض الكبريتيك.', 'تسخين فى هواء');
+  });
+  /* كلوريد الأمونيوم + نتريت الصوديوم → نيتروجين (تحضير النيتروجين فى المعمل) */
+  rule('salt', 'salt', function (A, B) {
+    var nh4 = null, nit = null;
+    if (A.sp.cat.sym === 'NH4' && A.sp.an.sym === 'Cl') nh4 = A;
+    if (B.sp.cat.sym === 'NH4' && B.sp.an.sym === 'Cl') nh4 = B;
+    if (A.sp.an.sym === 'NO2' && A.sp.cat.sym === 'Na') nit = A;
+    if (B.sp.an.sym === 'NO2' && B.sp.cat.sym === 'Na') nit = B;
+    if (!nh4 || !nit) return null;
+    return mk([nh4.f, nit.f], ['N2', 'NaCl', 'H2O'], 'أكسدة واختزال',
+      'تسخين كلوريد الأمونيوم مع نتريت الصوديوم بيدى نيتروجين نقى — دى طريقة تحضير النيتروجين فى المعمل.', 'تسخين');
+  });
+  /* ثيوكبريتات + يود → ثيوكبريتات رباعية + يوديد (معايرة اليود) */
+  rule('salt', 'nonmetal', function (A, B) {
+    if (B.f !== 'I2' || A.sp.an.sym !== 'S2O3') return null;
+    var cat = A.sp.cat;
+    var an4 = { sym: 'S4O6', ch: 2, ar: 'ثيوكبريتات رباعية', en: 'tetrathionate' };
+    var L = lcm2(cat.ch, an4.ch);
+    var anI = { sym: 'I', ch: 1, ar: 'يوديد', en: 'iodide' };
+    var LI = lcm2(cat.ch, 1);
+    return mk([A.f, 'I2'], [ionicFormula(cat, L / cat.ch, an4, L / an4.ch), ionicFormula(cat, LI / cat.ch, anI, LI)],
+      'أكسدة واختزال',
+      'اليود بيتأكسد بثيوكبريتات الصوديوم لثيوكبريتات رباعية، واليود لونه بيختفى — أساس معايرة اليود.');
   });
 
   /* تفكك حرارى لمادة واحدة */
@@ -1407,6 +1480,18 @@
           if (res3b) out.push(res3b);
         }
       }
+      /* حفاز فى المتفاعلات: شيله وجرّب الباقى */
+      if (!out.length) {
+        var kci = -1;
+        reactants.forEach(function (x, i) { if (CATALYSTS[x]) kci = i; });
+        if (kci >= 0) {
+          var kr = reactants.filter(function (x, i) { return i !== kci; });
+          if (kr.length >= 2) predict(kr).forEach(function (r0) {
+            var rk = mk(r0.r, r0.p, r0.type, r0.why, (r0.cond ? r0.cond + ' · ' : '') + 'حفاز ' + reactants[kci]);
+            if (rk) out.push(rk);
+          });
+        }
+      }
       /* الماء هنا وسط مش متفاعل: جرّب المادتين التانيين لوحدهم (تحلل مائى فى محلول) */
       if (!out.length && reactants.indexOf('H2O') >= 0) {
         var rest3 = reactants.filter(function (x) { return x !== 'H2O'; });
@@ -1432,6 +1517,18 @@
           if (!dup) out.push(res);
         });
       });
+      /* حفاز مع مادة واحدة: شيل الحفاز وجرّب المادة لوحدها (تفكك محفز) */
+      if (!out.length) {
+        var kc = -1;
+        reactants.forEach(function (x, i) { if (CATALYSTS[x]) kc = i; });
+        if (kc >= 0) {
+          var kr2 = reactants.filter(function (x, i) { return i !== kc; });
+          if (kr2.length) predict(kr2).forEach(function (r0) {
+            var rk2 = mk(r0.r, r0.p, r0.type, r0.why, (r0.cond ? r0.cond + ' · ' : '') + 'حفاز ' + reactants[kc]);
+            if (rk2) out.push(rk2);
+          });
+        }
+      }
       /* لو مفيش قاعدة، جرّب لافلزين اتحاد */
       if (!out.length) {
         var un = [A, B].filter(function (x) { return x.kind === 'nonmetal' || x.kind === 'acidicOxide' || x.kind === 'metal' || x.kind === 'basicOxide'; });
