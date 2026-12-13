@@ -524,7 +524,7 @@ img{display:block;max-width:100%}
 .mBlock.culprit .mCap .fm{color:#FFD79B}
 .mGrp{display:grid;grid-template-columns:repeat(2,auto);gap:calc(2 * var(--p));justify-content:center;align-content:end}
 .mGrp.one{grid-template-columns:auto}
-.mOne{display:flex;align-items:center;justify-content:center;flex:none}
+.mOne{display:flex;align-items:center;justify-content:center;flex:none;width:calc(var(--sz,54) * var(--p));height:calc(var(--sz,54) * var(--p))}
 .mOne svg{width:100%;height:100%;display:block}
 .mCap{display:flex;flex-direction:column;align-items:center;gap:calc(5 * var(--p));line-height:1.35}
 .mCapTop{display:flex;align-items:center;gap:calc(2 * var(--p));direction:ltr;unicode-bidi:isolate;line-height:1}
@@ -642,6 +642,8 @@ img{display:block;max-width:100%}
 .mOpCol .mOp{color:#8FA6BF}
 .mOpCol .mOp{padding-bottom:0}
 .mOpCol .mCond{width:100%;margin:0}
+.eqStage.xs .mCap .en{display:none}
+.eqStage.xs .mCap .an{font-size:calc(8.6 * var(--p))}
 .mCond{
   max-width:calc(112 * var(--p));white-space:normal;text-align:center;
   font-family:'Cairo','Noto Sans Arabic',system-ui,sans-serif;
