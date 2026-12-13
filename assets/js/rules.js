@@ -841,6 +841,40 @@
   ];
 
   /* ---------------- التنبؤ ---------------- */
+  /* ---------------- أحماض وكحولات وإسترات ---------------- */
+  var ALCOHOLS = { 'CH3OH': 'CH3', 'C2H5OH': 'C2H5', 'C3H7OH': 'C3H7', 'C4H9OH': 'C4H9' };
+  var ESTERS = {
+    'CH3COOCH3': { acid: 'CH3COOH', salt: 'CH3COONa', alc: 'CH3OH' },
+    'CH3COOC2H5': { acid: 'CH3COOH', salt: 'CH3COONa', alc: 'C2H5OH' },
+    'HCOOCH3': { acid: 'HCOOH', salt: 'HCOONa', alc: 'CH3OH' },
+    'HCOOC2H5': { acid: 'HCOOH', salt: 'HCOONa', alc: 'C2H5OH' },
+    'C2H5COOC2H5': { acid: 'C2H5COOH', salt: 'C2H5COONa', alc: 'C2H5OH' },
+    'C6H5COOCH3': { acid: 'C6H5COOH', salt: 'C6H5COONa', alc: 'CH3OH' },
+    'C6H5COOC2H5': { acid: 'C6H5COOH', salt: 'C6H5COONa', alc: 'C2H5OH' }
+  };
+  /* حمض عضوى + كحول → إستر + ماء (أسترة) */
+  rule('acid', 'organic', function (A, B) {
+    if (!A.organic || !ALCOHOLS[B.f]) return null;
+    var an = A.sp.an;
+    var ester = an.sym + ALCOHOLS[B.f];
+    return mk([A.f, B.f], [ester, 'H2O'], 'أخرى',
+      'أسترة: الحمض الكربوكسىلى + كحول بيدّوا إستر وماء بوجود حمض كبريتيك مركز.', 'حمض كبريتيك مركز · تسخين');
+  });
+  /* إستر + قلوى → ملح الصوديوم + كحول (تصبن) */
+  rule('organic', 'base', function (A, B) {
+    var e = ESTERS[A.f];
+    if (!e || !B.sp || B.sp.an.sym !== 'OH') return null;
+    return mk([A.f, B.f], [e.salt, e.alc], 'أخرى',
+      'تحلل مائى قلوى (تصبن): الإستر + الصودا الكاوية بيدّوا ملح الصوديوم والكحول.', 'تسخين');
+  });
+  /* إستر + ماء → حمض + كحول */
+  rule('organic', 'water', function (A, B) {
+    var e = ESTERS[A.f];
+    if (!e) return null;
+    return mk([A.f, 'H2O'], [e.acid, e.alc], 'أخرى',
+      'تحلل مائى حمضى للإستر بيدّى الحمض والكحول.', 'حمض · تسخين');
+  });
+
   /* تفكك حرارى لمادة واحدة */
   function oxideOf(cat) {
     var anO = { sym: 'O', ch: 2, ar: 'أكسيد', en: 'oxide' };
