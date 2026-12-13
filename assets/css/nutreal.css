@@ -67,3 +67,12 @@
   background-image:var(--img-stand); background-size:contain; background-repeat:no-repeat;
   background-position:bottom center}
 .pedestal span{display:none}
+
+/* الكارت شفاف: الأكل نفسه معروض على الستاند من غير غلاف أبيض */
+.card{background:none; border:0; box-shadow:none; padding:0; max-width:224px}
+.cardArt{height:154px}
+.cardArt .ph{filter:drop-shadow(0 10px 12px rgba(0,0,0,.45))}
+.cardName{margin-top:2px; font-size:17px; font-weight:800; color:#fff;
+  text-shadow:0 2px 5px rgba(0,0,0,.8), 0 0 2px rgba(0,0,0,.6);
+  background:rgba(9,40,52,.45); border-radius:999px; padding:3px 13px; display:inline-block}
+.card.sel{box-shadow:none; transform:translateY(-2px) scale(1.02); filter:drop-shadow(0 0 10px #ffd75e)}
