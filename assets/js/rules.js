@@ -226,6 +226,9 @@
       if (n === 1) return sym;
       return (multi ? '(' + sym + ')' : sym) + n;
     }
+    /* أملاح الأحماض العضوية بتتكتب أنيون الأول: CH3COONa مش NaCH3COO */
+    var ORG_FIRST = { 'CH3COO': 1, 'HCOO': 1, 'C6H5COO': 1, 'C2H5COO': 1 };
+    if (ORG_FIRST[an.sym]) return wrap(an.sym, anN) + wrap(cat.sym, catN);
     return wrap(cat.sym, catN) + wrap(an.sym, anN);
   }
 
@@ -285,6 +288,15 @@
   function onlyElements(d) { return Object.keys(d); }
 
   /* نوع المادة: metal · nonmetal · acid · base · basicOxide · acidicOxide · salt · water · oxide · organic */
+  /* أحماض عضوية: بتتفكك كحمض رغم إنها تساهمية */
+  var ORG_ACIDS = {
+    'CH3COOH': { sym: 'CH3COO', ch: 1, ar: 'أسيتات', en: 'acetate' },
+    'HCOOH': { sym: 'HCOO', ch: 1, ar: 'فورمات', en: 'formate' },
+    'H2C2O4': { sym: 'C2O4', ch: 2, ar: 'أوكسالات', en: 'oxalate' },
+    'C6H5COOH': { sym: 'C6H5COO', ch: 1, ar: 'بنزوات', en: 'benzoate' },
+    'C2H5COOH': { sym: 'C2H5COO', ch: 1, ar: 'بروبيونات', en: 'propanoate' }
+  };
+
   function classify(f) {
     var d = parseF(f), els = onlyElements(d);
     var sp = ionicSplit(f);
@@ -308,6 +320,14 @@
       if (sp.an.sym === 'O' && sp.cat.sym === 'NH4') { out.kind = 'other'; return out; }
       out.kind = 'salt';
       out.cat = sp.cat; out.an = sp.an;
+      return out;
+    }
+    /* حمض عضوى → يتعامل كحمض */
+    if (ORG_ACIDS[f]) {
+      var oa = ORG_ACIDS[f];
+      out.kind = 'acid';
+      out.organic = true;
+      out.sp = { cat: { sym: 'H', ch: 1, ar: 'هيدروجين', en: 'hydrogen' }, an: oa };
       return out;
     }
     /* مش أيونى: عضوى · أكسيد لافلز */
@@ -489,11 +509,15 @@
     if (Object.keys(B.d).length !== 1) return null;
     if (!NONMETAL_CHARGE[x] || x === 'O') return null;
     if (x === 'H') {
-      var mc0 = CAT_BY_SYM[A.f].filter(function (q) { return q.ch === (COMMON_CHARGE[A.f] || 1); })[0];
+      /* الهيدريدات بتتكوّن مع الفلزات النشطة بس (Li · Na · K · Ca · Sr · Ba) */
+      if (['Li', 'Na', 'K', 'Ca', 'Sr', 'Ba'].indexOf(A.f) < 0) return null;
+      var list0 = CAT_BY_SYM[A.f] || [];
+      var mc0 = list0.filter(function (q) { return q.ch === (COMMON_CHARGE[A.f] || 1); })[0];
       if (!mc0) return null;
-      var an0 = ANS.filter(function (q) { return q.sym === 'H'; })[0];
-      return mk([A.f, 'H2'], [ionicFormula(mc0, 1, an0, mc0.ch)], 'اتحاد',
-        'فلز + هيدروجين: اتحاد مباشر بيدّى هيدريد فلزى.');
+      var hyd = { sym: 'H', ch: 1, ar: 'هيدريد', en: 'hydride' };
+      var Lh = lcm2(mc0.ch, hyd.ch);
+      return mk([A.f, 'H2'], [ionicFormula(mc0, Lh / mc0.ch, hyd, Lh / hyd.ch)], 'اتحاد',
+        'فلز نشط + هيدروجين بالحرارة: اتحاد مباشر بيدّى هيدريد فلزى.');
     }
     var mc = CAT_BY_SYM[A.f].filter(function (q) { return q.ch === (COMMON_CHARGE[A.f] || 1); })[0];
     if (!mc) return null;
@@ -592,10 +616,21 @@
       'حمض + كبريتيد: بيدّوا ملح وغاز كبريتيد الهيدروجين (↑) بريحته المميزة.');
   });
 
+  /* حمض + ثيوكبريتات → ملح + SO2 + كبريت + ماء */
+  rule('acid', 'salt', function (A, B) {
+    if (B.an.sym !== 'S2O3') return null;
+    var cat = B.sp.cat, an = A.sp.an;
+    var L = lcm2(cat.ch, an.ch);
+    var salt = ionicFormula(cat, L / cat.ch, an, L / an.ch);
+    return mk([A.f, B.f], [salt, 'SO2', 'S', 'H2O'], 'أخرى',
+      'حمض + ثيوكبريتات: حمض الثيوكبريتيك غير ثابت فبيتفكك لثانى أكسيد كبريت وكبريت وماء.');
+  });
+
   /* حمض + ملح → حمض جديد + ملح (لو فيه ترسيب) */
   rule('acid', 'salt', function (A, B) {
     var cat = B.sp.cat, anB = B.sp.an, anA = A.sp.an;
     if (cat.sym === 'H') return null;
+    if (anA.sym === 'O2') return null;   /* فوق أكسيد مش بيدخل إحلال مزدوج */
     if (anB.sym === 'CO3' || anB.sym === 'HCO3' || anB.sym === 'SO3' || anB.sym === 'S') return null;
     var L1 = lcm2(cat.ch, anA.ch);
     var salt1 = ionicFormula(cat, L1 / cat.ch, anA, L1 / anA.ch);
@@ -626,6 +661,23 @@
     var salt = ionicFormula(cat, L / cat.ch, an, L / an.ch);
     return mk([A.f, B.f], [salt, 'NH3', 'H2O'], 'أخرى',
       'ملح أمونيوم + قاعدة: القلوى بيطرد الأمونيا (غاز نفّاذ ↑) — ده اختبار أملاح الأمونيوم.');
+  });
+
+  /* قاعدة قلوية + هالوجين → هيبوكلوريت + هاليد + ماء */
+  rule('base', 'nonmetal', function (A, B) {
+    var HAL = { 'Cl2': { s: 'Cl', h: 'ClO', har: 'هيبوكلوريت' }, 'Br2': { s: 'Br', h: 'BrO', har: 'هيبوبروميت' }, 'I2': { s: 'I', h: 'IO', har: 'هيبويوديت' } };
+    var h = HAL[B.f];
+    if (!h) return null;
+    if (!A.sp || A.sp.an.sym !== 'OH') return null;
+    var cat = A.sp.cat;
+    if (['Na', 'K', 'Li', 'Ca', 'Ba'].indexOf(cat.sym) < 0) return null;
+    var anH = { sym: h.s, ch: 1, ar: { Cl: 'كلوريد', Br: 'بروميد', I: 'يوديد' }[h.s], en: h.s.toLowerCase() + 'ide' };
+    var anO = { sym: h.h, ch: 1, ar: h.har, en: 'hypohalite' };
+    var L1 = lcm2(cat.ch, anH.ch), L2 = lcm2(cat.ch, anO.ch);
+    var salt1 = ionicFormula(cat, L1 / cat.ch, anH, L1 / anH.ch);
+    var salt2 = ionicFormula(cat, L2 / cat.ch, anO, L2 / anO.ch);
+    return mk([A.f, B.f], [salt1, salt2, 'H2O'], 'أكسدة واختزال',
+      'القلوى البارد المخفف + الهالوجين: بيدّى هاليد وهيبوهاليد (بيّاض) وماء.');
   });
 
   /* قاعدة + ملح → هيدروكسيد مترسّب + ملح */
@@ -689,6 +741,11 @@
   });
 
   /* احتراق المواد العضوية */
+  rule('acid', 'nonmetal', function (A, B) {
+    if (!A.organic || B.f !== 'O2') return null;
+    return mk([A.f, 'O2'], ['CO2', 'H2O'], 'احتراق',
+      'احتراق كامل للحمض العضوى: الكربون بيدّى CO2 والهيدروجين بيدّى H2O.');
+  });
   rule('organic', 'nonmetal', function (A, B) {
     if (B.f !== 'O2') return null;
     var name = ar(A.f);
@@ -783,6 +840,6 @@
     ensureSpecies: ensureSpecies,
     nameIonic: nameIonic,
     note: note,
-    version: 2
+    version: 3
   };
 })();
