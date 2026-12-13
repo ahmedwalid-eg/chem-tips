@@ -70,7 +70,7 @@
 
 /* الكارت شفاف: الأكل نفسه معروض على الستاند من غير غلاف أبيض */
 .card{background:none; border:0; box-shadow:none; padding:0; max-width:252px}
-.cardArt{height:154px}
+.cardArt{height:128px}
 .cardArt .ph{filter:drop-shadow(0 10px 12px rgba(0,0,0,.45))}
 .cardName{margin-top:2px; font-size:17px; font-weight:800; color:#fff;
   text-shadow:0 2px 5px rgba(0,0,0,.8), 0 0 2px rgba(0,0,0,.6);
@@ -78,8 +78,8 @@
 .card.sel{box-shadow:none; transform:translateY(-2px) scale(1.02); filter:drop-shadow(0 0 10px #ffd75e)}
 
 /* طربيزة نص دايرة بدل الرفين */
-.board{position:relative; padding-top:6px; overflow:visible}
-.board::before{content:""; position:absolute; z-index:0; left:0; right:0; top:36%; bottom:25%;
+.board{position:relative; padding-top:2px; overflow:visible; justify-content:flex-start}
+.board::before{content:""; position:absolute; z-index:0; left:0; right:0; top:27%; bottom:12%;
   border-radius:12px 12px 50% 50% / 12px 12px 52% 52%;
   background:
     radial-gradient(ellipse at 50% 2%, rgba(255,255,255,.38), rgba(255,255,255,0) 58%),
@@ -92,16 +92,17 @@
     inset 0 -22px 30px rgba(0,0,0,.42),
     inset 0 14px 26px rgba(255,255,255,.26)}
 .board .tier,.board .msg{position:relative; z-index:1}
+.board .msg{margin-top:18px}
 .shelf{display:none}
-.rowTop{grid-template-columns:1fr 1.25fr 1fr; gap:6px}
+.rowTop{grid-template-columns:1fr 1.25fr 1fr; gap:6px; padding-inline:4px}
 .rowTop .slot:first-child{transform:translateY(-4px)}
 .rowTop .slot:last-child{transform:translateY(-4px)}
-.rowBottom{gap:6px; margin-inline:0; align-items:flex-end}
+.rowBottom{gap:4px; margin-inline:0; padding-inline:6px; align-items:flex-end}
 .rowBottom .slot:nth-child(1),.rowBottom .slot:nth-child(4){transform:translateY(-4px)}
 .rowBottom .slot:nth-child(2),.rowBottom .slot:nth-child(3){transform:translateY(4px)}
 .basket{max-width:118px}
 /* الستاند يلزق تحت الأكل */
-.standWrap{padding-top:20px}
-.pedestal{margin-top:-34px; z-index:1}
-.cardName{position:relative; z-index:3; white-space:nowrap; font-size:15px; padding:2px 10px;
-  background:rgba(9,40,52,.35)}
+.standWrap{padding-top:22px}
+.pedestal{margin-top:0; z-index:1; width:66%; height:52px}
+.cardName{position:absolute; z-index:3; left:50%; transform:translateX(-50%); bottom:-4px;
+  white-space:nowrap; font-size:14px; padding:2px 10px; background:rgba(9,40,52,.42); border-radius:999px}
