@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071a26">
+<title>تعالى اكشف · Chem Tips</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/detect.css?v=20261232a">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <a class="brand" href="index.html">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v5.2L5.6 17A3 3 0 0 0 8.3 21h7.4a3 3 0 0 0 2.7-4L14 8.2V3" fill="none" stroke="#ffd75e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.3 15h9.4" stroke="#ffd75e" stroke-width="1.7" stroke-linecap="round"/></svg>
+      <b>Chem Tips</b>
+    </a>
+    <div class="scoreBox" id="scoreBox">النقاط: <b id="scoreVal">0</b></div>
+  </header>
+
+  <!-- ===== شاشة اختيار التجربة ===== -->
+  <section id="scrChooser">
+    <div class="banner"><h1>تعالى اكشف!</h1></div>
+    <p class="sub">اختار تجربة وابدأ الكشف بنفسك</p>
+    <div class="expCards" id="expCards">
+      <button class="expCard" type="button" data-exp="carbs">
+        <span class="expIco">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8 2.6h8M9 2.6v6.2L5.4 18a2.6 2.6 0 0 0 2.4 3.4h8.4A2.6 2.6 0 0 0 18.6 18L15 8.8V2.6" fill="none" stroke="#7FE7D6" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M6.6 14.4h10.8" stroke="#7FE7D6" stroke-width="1.7" stroke-linecap="round"/>
+            <circle cx="10" cy="16.6" r="1.1" fill="#7FE7D6"/><circle cx="13.4" cy="18" r="1.1" fill="#7FE7D6"/>
+          </svg>
+        </span>
+        <span class="expTxt">
+          <b>الكشف عن الكربوهيدرات</b>
+          <small>٣ أنابيب مجهولة · يود وبندكت</small>
+        </span>
+        <span class="expGo">‹</span>
+      </button>
+      <div class="expSoon">تجارب تانية جاية قريبًا (كشف النشا والبروتين…)</div>
+    </div>
+  </section>
+
+  <!-- ===== شاشة اللعبة ===== -->
+  <section id="scrGame" hidden>
+    <div class="gameHead">
+      <button class="miniBtn" type="button" id="backBtn">رجوع</button>
+      <h2>الكشف عن الكربوهيدرات</h2>
+      <button class="miniBtn help" type="button" id="helpBtn">مساعدة</button>
+    </div>
+
+    <div class="tubes" id="tubes">
+      <div class="bath"></div>
+      <div class="bathMsg">الأنبوبة فى حمام مائى دافئ…</div>
+    </div>
+
+    <div class="reagents">
+      <button class="rBtn" type="button" data-reagent="iodine">يود<small>على البارد</small></button>
+      <button class="rBtn" type="button" data-reagent="benedict">بندكت<small>مع تسخين</small></button>
+    </div>
+
+    <div class="note">
+      <h3><span>الدفتر</span><span id="noteCount"></span></h3>
+      <ul id="notes"><li class="empty">لسه مفيش نتايج — اختار أنبوبة واكشفها.</li></ul>
+    </div>
+
+    <div class="actions">
+      <button class="actBtn main" type="button" id="doneBtn" disabled>خلصت</button>
+    </div>
+  </section>
+
+  <!-- ===== شاشة الإجابة ===== -->
+  <section id="scrAnswer" hidden>
+    <div class="banner"><h1>إيه اللى فى كل أنبوبة؟</h1></div>
+    <p class="sub">اختار لكل أنبوبة: نشا / جلوكوز / ماء</p>
+    <div class="note" style="height:auto;max-height:104px;margin-top:8px">
+      <h3><span>من دفترك</span><span id="recapCount"></span></h3>
+      <ul id="recap"><li class="empty">—</li></ul>
+    </div>
+    <div class="ansList" id="ansList"></div>
+    <div class="actions">
+      <button class="actBtn main" type="button" id="checkBtn" disabled>تحقق</button>
+    </div>
+  </section>
+
+  <!-- ===== شاشة النتيجة ===== -->
+  <section id="scrResult" hidden>
+    <div class="banner"><h1>النتيجة</h1></div>
+    <div class="resultBox">
+      <div class="big" id="finalScore">0</div>
+      <p id="finalMsg"></p>
+      <div class="reveal" id="revealList"></div>
+    </div>
+    <div class="actions">
+      <button class="actBtn main" type="button" id="againBtn">العب تانى</button>
+      <a class="actBtn ghost" href="index.html" style="text-align:center;line-height:1.5">الرئيسية</a>
+    </div>
+  </section>
+</div>
+
+<div class="overlay" id="overlay" hidden><div class="sheet" id="sheet"></div></div>
+
+<script>
+/* ================= تعالى اكشف — كشف الكربوهيدرات ================= */
+(function () {
+  'use strict';
+
+  var LETTERS = ['أ', 'ب', 'ج'];
+
+  /* نتايج الكواشف */
+  var IODINE_COLOR = { starch: '#3a2a9e', other: '#d9b25a' };
+  var BENEDICT_COLOR = { none: '#2f6fd0', low: '#4caf50', mid: '#f39c12', high: '#c0392b' };
+
+  var TUBE_START = '#b9c6cf';
+
+  var state = null;
+
+  function $(s) { return document.querySelector(s); }
+  function show(id) {
+    ['scrChooser', 'scrGame', 'scrAnswer', 'scrResult'].forEach(function (k) {
+      document.getElementById(k).hidden = (k !== id);
+    });
+  }
+  function rnd(n) { return Math.floor(Math.random() * n); }
+
+  /* ---------- بدء تجربة ---------- */
+  function startGame() {
+    var kinds = ['starch', 'glucose', 'water'];
+    /* ترتيب عشوائى للمواد فى الأنابيب */
+    for (var i = kinds.length - 1; i > 0; i--) { var j = rnd(i + 1); var t = kinds[i]; kinds[i] = kinds[j]; kinds[j] = t; }
+    var conc = ['low', 'mid', 'high'][rnd(3)];
+    state = {
+      kinds: kinds,          /* مادة كل أنبوبة */
+      conc: conc,            /* تركيز الجلوكوز */
+      sel: -1,
+      tests: 0,
+      helps: 0,
+      notes: [],             /* {tube, reagent, text, color} */
+      seen: [{}, {}, {}],    /* اللى اتكشف لكل أنبوبة */
+      busy: false
+    };
+    buildTubes();
+    renderNotes();
+    $('#doneBtn').disabled = true;
+    show('scrGame');
+  }
+
+  function buildTubes() {
+    var box = $('#tubes');
+    box.classList.remove('bathing');
+    box.innerHTML = '<div class="bath"></div><div class="bathMsg">الأنبوبة فى حمام مائى دافئ…</div>';
+    for (var i = 0; i < 3; i++) {
+      var col = document.createElement('div');
+      col.className = 'tubeCol';
+      col.innerHTML =
+        '<div class="tube" data-i="' + i + '">' +
+        '<div class="liquid" style="background:' + TUBE_START + '"></div>' +
+        '<div class="shine"></div>' +
+        '<span class="bub" style="left:12px"></span><span class="bub"></span><span class="bub"></span>' +
+        '</div>' +
+        '<div class="tubeLabel">' + LETTERS[i] + '</div>' +
+        '<div class="tubeTag" data-tag="' + i + '"></div>';
+      box.appendChild(col);
+    }
+    box.querySelectorAll('.tube').forEach(function (t) {
+      t.addEventListener('click', function () {
+        if (state.busy) return;
+        state.sel = +t.dataset.i;
+        box.querySelectorAll('.tube').forEach(function (x) { x.classList.toggle('sel', x === t); });
+      });
+    });
+  }
+
+  function tubeEl(i) { return document.querySelector('.tube[data-i="' + i + '"]'); }
+
+  /* ---------- الكشف ---------- */
+  function test(reagent) {
+    if (state.busy) return;
+    if (state.sel < 0) { toast('اختار أنبوبة الأول'); return; }
+    var i = state.sel, kind = state.kinds[i];
+    state.busy = true;
+
+    function apply() {
+      var liq = tubeEl(i).querySelector('.liquid');
+      var color, text;
+      if (reagent === 'iodine') {
+        if (kind === 'starch') { color = IODINE_COLOR.starch; text = 'أزرق غامق'; }
+        else { color = IODINE_COLOR.other; text = 'فضل بنى مصفر (مفيش تغيير)'; }
+      } else {
+        if (kind === 'glucose') {
+          if (state.conc === 'low') { color = BENEDICT_COLOR.low; text = 'أخضر (جلوكوز قليل)'; }
+          else if (state.conc === 'mid') { color = BENEDICT_COLOR.mid; text = 'برتقالى (جلوكوز متوسط)'; }
+          else { color = BENEDICT_COLOR.high; text = 'أحمر طوبى (جلوكوز كتير)'; }
+        } else { color = BENEDICT_COLOR.none; text = 'فضل أزرق (مفيش تغيير)'; }
+      }
+      liq.style.background = color;
+      state.notes.push({ tube: i, reagent: reagent, text: text, color: color });
+      state.seen[i][reagent] = true;
+      state.tests++;
+      var tag = document.querySelector('[data-tag="' + i + '"]');
+      tag.textContent = (reagent === 'iodine' ? 'يود' : 'بندكت') + ': ' + text;
+      renderNotes();
+      $('#doneBtn').disabled = !(state.seen[0].iodine || state.seen[0].benedict) &&
+        !(state.seen[1].iodine || state.seen[1].benedict) && !(state.seen[2].iodine || state.seen[2].benedict);
+      state.busy = false;
+    }
+
+    if (reagent === 'benedict') {
+      /* خطوة الحمام المائى */
+      var box = $('#tubes');
+      box.classList.add('bathing');
+      tubeEl(i).classList.add('boil');
+      setTimeout(function () {
+        tubeEl(i).classList.remove('boil');
+        box.classList.remove('bathing');
+        apply();
+      }, 1600);
+    } else {
+      setTimeout(apply, 350);
+    }
+  }
+
+  /* ---------- الدفتر ---------- */
+  function renderNotes() {
+    var ul = $('#notes');
+    if (!state.notes.length) {
+      ul.innerHTML = '<li class="empty">لسه مفيش نتايج — اختار أنبوبة واكشفها.</li>';
+      $('#noteCount').textContent = '';
+      return;
+    }
+    ul.innerHTML = state.notes.map(function (n) {
+      return '<li><i style="background:' + n.color + '"></i>' +
+        LETTERS[n.tube] + ' · ' + (n.reagent === 'iodine' ? 'يود' : 'بندكت') + ' ← ' + n.text + '</li>';
+    }).join('');
+    $('#noteCount').textContent = state.tests + ' اختبار';
+  }
+
+  /* ---------- المساعدة ---------- */
+  function openHelp() {
+    state.helps++;
+    $('#sheet').innerHTML =
+      '<h2>الكواشف بتكشف إيه؟</h2>' +
+      '<p><b>اليود:</b> بنى مصفر. لو الأنبوبة فيها <b>نشا</b> بيبقى لونها <b>أزرق غامق</b>. بيتعمل على البارد.</p>' +
+      '<p><b>بندكت:</b> أزرق. بيكشف <b>الجلوكوز</b> (سكر بسيط) لما يتسخّن فى حمام مائى: أخضر = قليل، برتقالى = متوسط، أحمر = كتير. لو مفيش جلوكوز يفضل أزرق.</p>' +
+      '<p><b>تلميح:</b> اللى لونه بقى أزرق غامق مع اليود فيه نشا. واللى بندكت غيّر لونه (أخضر/برتقالى/أحمر) فيه جلوكوز. واللى مفيش فيه تغيير فى الاتنين يبقى ماء.</p>' +
+      '<p style="color:#ffb4a2">المساعدة بتنقص ١٥ نقطة.</p>' +
+      '<button class="actBtn main close" type="button" id="closeHelp">تمام</button>';
+    $('#overlay').hidden = false;
+    $('#closeHelp').onclick = function () { $('#overlay').hidden = true; };
+  }
+
+  function toast(msg) {
+    $('#sheet').innerHTML = '<h2>' + msg + '</h2><button class="actBtn main close" type="button" id="closeHelp">تمام</button>';
+    $('#overlay').hidden = false;
+    $('#closeHelp').onclick = function () { $('#overlay').hidden = true; };
+  }
+
+  /* ---------- شاشة الإجابة ---------- */
+  var ANSWERS = ['نشا', 'جلوكوز', 'ماء'];
+  function buildAnswer() {
+    /* ملخص الدفتر عشان يقارن */
+    var rc = $('#recap');
+    if (state.notes.length) {
+      rc.innerHTML = state.notes.map(function (n) {
+        return '<li><i style="background:' + n.color + '"></i>' + LETTERS[n.tube] + ' · ' +
+          (n.reagent === 'iodine' ? 'يود' : 'بندكت') + ' ← ' + n.text + '</li>';
+      }).join('');
+      $('#recapCount').textContent = state.tests + ' اختبار';
+    } else { rc.innerHTML = '<li class="empty">مفيش نتايج — رجعت من غير ما تكشف حاجة.</li>'; }
+    var list = $('#ansList');
+    list.innerHTML = '';
+    state.answers = [null, null, null];
+    for (var i = 0; i < 3; i++) {
+      var row = document.createElement('div');
+      row.className = 'ansRow';
+      row.innerHTML = '<div class="who">الأنبوبة ' + LETTERS[i] + '</div><div class="chips">' +
+        ANSWERS.map(function (a) { return '<button class="chip" type="button" data-i="' + i + '" data-a="' + a + '">' + a + '</button>'; }).join('') +
+        '</div>';
+      list.appendChild(row);
+    }
+    list.querySelectorAll('.chip').forEach(function (c) {
+      c.addEventListener('click', function () {
+        var i = +c.dataset.i;
+        state.answers[i] = c.dataset.a;
+        list.querySelectorAll('.chip[data-i="' + i + '"]').forEach(function (x) { x.classList.toggle('on', x === c); });
+        $('#checkBtn').disabled = state.answers.some(function (a) { return !a; });
+      });
+    });
+    $('#checkBtn').disabled = true;
+  }
+
+  /* ---------- النتيجة ---------- */
+  function scoreNow() {
+    var right = 0;
+    var kindName = { starch: 'نشا', glucose: 'جلوكوز', water: 'ماء' };
+    state.answers.forEach(function (a, i) { if (a === kindName[state.kinds[i]]) right++; });
+    var s = right * 20;                       /* ٦٠ */
+    if (state.tests <= 4) s += 40;            /* بونص أقل عدد اختبارات */
+    else s -= (state.tests - 4) * 10;
+    s -= state.helps * 15;
+    if (s < 0) s = 0;
+    if (s > 100) s = 100;
+    return { s: s, right: right };
+  }
+
+  function finish() {
+    var r = scoreNow();
+    var kindName = { starch: 'نشا', glucose: 'جلوكوز', water: 'ماء' };
+    $('#finalScore').textContent = r.s;
+    $('#finalMsg').textContent = r.right === 3
+      ? 'كشف صح لكل الأنابيب بـ' + state.tests + ' اختبار!'
+      : 'عرفت ' + r.right + ' من ٣ — جرّب تانى بمحاولة أذكى.';
+    $('#revealList').innerHTML = state.kinds.map(function (k, i) {
+      var ok = state.answers[i] === kindName[k];
+      return '<div class="revealRow"><span>الأنبوبة ' + LETTERS[i] + '</span>' +
+        '<span>الصح: <b class="ok">' + kindName[k] + '</b>' + (ok ? '' : ' · إجابتك: <b class="no">' + state.answers[i] + '</b>') + '</span></div>';
+    }).join('');
+    $('#scoreVal').textContent = r.s;
+    var box = document.getElementById('revealList');
+    box.insertAdjacentHTML('afterend',
+      '<p style="margin:12px 2px 0;font-size:11px;line-height:1.7;color:#a9d6e6;text-align:right">' +
+      'السبب: اليود بيدى لون أزرق غامق مع النشا على البارد، وبندكت بيلوّن المحلول أخضر/برتقالى/أحمر مع الجلوكوز بالحرارة، ' +
+      'والماء مبيتفاعلش مع أى منهم فبيفضل لونه زى ما هو.</p>');
+    show('scrResult');
+  }
+
+  /* ---------- ربط الأحداث ---------- */
+  document.querySelectorAll('.expCard').forEach(function (c) {
+    c.addEventListener('click', startGame);
+  });
+  document.querySelectorAll('.rBtn').forEach(function (b) {
+    b.addEventListener('click', function () { test(b.dataset.reagent); });
+  });
+  $('#helpBtn').addEventListener('click', openHelp);
+  $('#backBtn').addEventListener('click', function () { show('scrChooser'); });
+  $('#doneBtn').addEventListener('click', function () { buildAnswer(); show('scrAnswer'); });
+  $('#checkBtn').addEventListener('click', finish);
+  $('#againBtn').addEventListener('click', startGame);
+
+  /* ---------- تثبيت على شاشة واحدة ---------- */
+  var W = 360, H = 844, wrap = document.querySelector('.wrap');
+  function fit() {
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var s = Math.min(vw / W, vh / H, 1);
+    wrap.style.transform = 'scale(' + s + ')';
+    wrap.style.marginTop = Math.max(0, Math.round((vh - H * s) / 2)) + 'px';
+  }
+  fit();
+  window.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', fit);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', fit);
+
+  /* رقم إصدار للتحقق */
+  window.DETECT_VERSION = '20261232a';
+})();
+</script>
+</body>
+</html>
