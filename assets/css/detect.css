@@ -11,7 +11,7 @@ body{
 .wrap{width:360px;height:844px;flex:0 0 auto;transform-origin:top center;
   display:flex;flex-direction:column;padding:8px 10px 10px;position:relative}
 .wrap > section{flex:1;display:flex;flex-direction:column;min-height:0}
-#scrGame .note{flex:1;height:auto;min-height:120px}
+#scrGame .note{flex:0 0 auto;height:196px}
 #scrAnswer .ansList{flex:1}
 
 /* ===== هيدر ===== */
@@ -108,6 +108,7 @@ body{
 .note .empty{font-size:11px;color:#7f9bb0}
 
 /* أزرار أسفل */
+.flow{margin:10px 2px 0;font-size:11px;line-height:1.8;color:#8fb3c6;text-align:center}
 .actions{margin-top:auto;display:flex;gap:8px}
 .actBtn{flex:1;font-family:inherit;font-size:14px;font-weight:800;border:0;border-radius:14px;padding:13px 10px;cursor:pointer}
 .actBtn.main{background:linear-gradient(180deg,#2DD4BF,#149e8d);color:#04211d;box-shadow:0 10px 22px rgba(20,158,141,.35)}
