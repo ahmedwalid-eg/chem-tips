@@ -361,7 +361,7 @@
     var cat = sp.cat.sym, an = sp.an.sym;
     if (/^(Na|K|Li|NH4|Rb|Cs)$/.test(cat)) return true;
     if (an === 'NO3' || an === 'CH3COO' || an === 'ClO3' || an === 'ClO4' || an === 'HCO3' || an === 'HSO4' || an === 'NO2') return true;
-    if (an === 'Cl' || an === 'Br' || an === 'I') return !(cat === 'Ag' || cat === 'Pb' || cat === 'Hg' || (an === 'Cl' && cat === 'Cu'));
+    if (an === 'Cl' || an === 'Br' || an === 'I') return !(cat === 'Ag' || cat === 'Pb' || cat === 'Hg' || (cat === 'Cu' && sp.cat.ch === 1));
     if (an === 'SO4') return !(cat === 'Ba' || cat === 'Pb' || cat === 'Sr' || cat === 'Ag');
     if (an === 'OH') return /^(Ba|Sr)$/.test(cat);
     if (an === 'O' || an === 'S') return false;
@@ -488,6 +488,8 @@
   function mk(r, p, type, why, cond) {
     if (!p || !p.length) return null;
     p = p.filter(function (x, i, arr) { return x && arr.indexOf(x) === i; });
+    /* لو ناتج هو نفسه متفاعل يبقى مفيش تفاعل حقيقى (تكوين ذاتى) */
+    if (p.some(function (x) { return r.indexOf(x) >= 0; })) return null;
     var c = solve(r, p);
     if (!c) return null;
     p.forEach(ensureSpecies);
@@ -688,12 +690,19 @@
     if (anA.sym === 'O2') return null;   /* فوق أكسيد مش بيدخل إحلال مزدوج */
     if (anB.sym === 'CO3' || anB.sym === 'HCO3' || anB.sym === 'SO3' || anB.sym === 'S') return null;
     if (anB.sym === 'HPO4' || anB.sym === 'H2PO4' || anB.sym === 'HSO4' || anB.sym === 'HS') return null;
+    if (anB.sym === 'C2' || anB.sym === 'N' || anB.sym === 'P') return null;   /* كربيد/نيتريد/فوسفيد */
+    /* لازم يكون للأنيون حمض حقيقى معروف، مش صيغة مخترعة */
+    var ACID_FORM = { Cl: 1, Br: 1, I: 1, F: 1, S: 1, NO3: 1, SO4: 1, CO3: 1, HCO3: 1, SO3: 1, HSO4: 1,
+      CH3COO: 1, ClO: 1, ClO4: 1, NO2: 1, CN: 1, SiO3: 1 };
+    if (!ACID_FORM[anB.sym]) return null;
     var L1 = lcm2(cat.ch, anA.ch);
     var salt1 = ionicFormula(cat, L1 / cat.ch, anA, L1 / anA.ch);
     var H = CATS.filter(function (q) { return q.sym === 'H'; })[0];
     var L2 = lcm2(1, anB.ch);
     var acid2 = ionicFormula(H, L2, anB, L2 / anB.ch);
     if (soluble(salt1) && soluble(acid2)) return null;
+    var STRONG = { 'HCl': 1, 'HBr': 1, 'HI': 1, 'HNO3': 1, 'H2SO4': 1, 'HClO4': 1 };
+    if (soluble(salt1) && STRONG[acid2]) return null;   /* حمض قوى + ملح ذواب = مفيش تفاعل */
     return mk([A.f, B.f], [salt1, acid2], 'إحلال مزدوج',
       'حمض + ملح: الحمض الأقوى بيطرد الأضعف، والناتج اللى مش بيذوب بيترسّب (↓).');
   });
