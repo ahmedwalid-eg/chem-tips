@@ -79,7 +79,7 @@
 
 /* طربيزة نص دايرة بدل الرفين */
 .board{position:relative; padding-top:2px; overflow:visible; justify-content:flex-start}
-.board::before{content:""; position:absolute; z-index:0; left:0; right:0; top:21%; bottom:5%;
+.board::before{content:""; position:absolute; z-index:0; left:0; right:0; top:20%; bottom:31%;
   border-radius:12px 12px 50% 50% / 12px 12px 52% 52%;
   background:
     radial-gradient(ellipse at 50% 2%, rgba(255,255,255,.38), rgba(255,255,255,0) 58%),
@@ -92,10 +92,10 @@
     inset 0 -22px 30px rgba(0,0,0,.42),
     inset 0 14px 26px rgba(255,255,255,.26)}
 .board .tier,.board .msg{position:relative; z-index:1}
-.board .msg{position:absolute; left:0; right:0; bottom:4px; z-index:2; margin:0}
+.board .msg{position:relative; z-index:2; margin:14px 0 0}
 .shelf{display:none}
 .rowTop{grid-template-columns:1fr 1.25fr 1fr; gap:6px; padding-inline:4px}
-.tier+.tier{margin-top:10px}
+.tier+.tier{margin-top:104px}
 .rowTop .slot:first-child{transform:translateY(-4px)}
 .rowTop .slot:last-child{transform:translateY(-4px)}
 .rowBottom{gap:4px; margin-inline:0; padding-inline:6px; align-items:flex-end}
