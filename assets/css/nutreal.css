@@ -116,12 +116,12 @@
 .tier,.rowTop,.rowBottom{display:contents}
 .board::after{display:none}
 .board .slot{position:absolute; z-index:2; width:56px; transform:none!important}
-#slotMono {left:290px; top:373.7px}
-#slotDi {left:230px; top:382.4px}
-#slotOligo{left:170px; top:425.7px}
-#slotPoly {left:110px; top:426px}
-#slotProt {left:50px;  top:386.8px}
-#slotFat {left:-10px; top:368px}
+#slotMono {left:290px; top:378.7px}
+#slotDi {left:230px; top:402.4px}
+#slotOligo {left:170px; top:430.7px}
+#slotPoly {left:110px; top:431px}
+#slotProt {left:50px; top:406.8px}
+#slotFat {left:-10px; top:373px}
 .standWrap{position:absolute; z-index:3; left:50%; transform:translateX(-50%); top:238px; width:150px; padding-top:0}
 .standWrap .hint{position:absolute; top:-214px; left:50%; transform:translateX(-50%) scale(.85); width:150px;
   color:#fff; text-shadow:0 2px 6px rgba(0,0,0,.9), 0 0 2px rgba(0,0,0,.8); filter:drop-shadow(0 2px 4px rgba(0,0,0,.55))}
