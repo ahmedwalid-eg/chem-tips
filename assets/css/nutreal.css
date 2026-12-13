@@ -162,3 +162,13 @@
 .standWrap .hint span{display:block; white-space:nowrap}
 .standWrap .hint .arrow{width:28px; height:20px; margin:0; transform:none}
 .standWrap .hint .hand{display:none}
+
+/* رفع كل الشغل ١٥px لفوق (الاسم · الصورة · الستاند · التلميح · التربيزة · السلال) */
+.standWrap{top:223px}
+#slotFat{top:363px}
+#slotProt{top:396.8px}
+#slotPoly{top:421px}
+#slotOligo{top:420.7px}
+#slotDi{top:392.4px}
+#slotMono{top:368.7px}
+.board::before{top:424px}
