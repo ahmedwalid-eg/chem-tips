@@ -69,7 +69,7 @@
 .pedestal span{display:none}
 
 /* الكارت شفاف: الأكل نفسه معروض على الستاند من غير غلاف أبيض */
-.card{background:none; border:0; box-shadow:none; padding:0; max-width:224px}
+.card{background:none; border:0; box-shadow:none; padding:0; max-width:252px}
 .cardArt{height:154px}
 .cardArt .ph{filter:drop-shadow(0 10px 12px rgba(0,0,0,.45))}
 .cardName{margin-top:2px; font-size:17px; font-weight:800; color:#fff;
@@ -103,4 +103,5 @@
 /* الستاند يلزق تحت الأكل */
 .standWrap{padding-top:20px}
 .pedestal{margin-top:-34px; z-index:1}
-.cardName{position:relative; z-index:3}
+.cardName{position:relative; z-index:3; white-space:nowrap; font-size:15px; padding:2px 10px;
+  background:rgba(9,40,52,.35)}
