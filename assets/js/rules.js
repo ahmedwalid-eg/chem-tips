@@ -632,9 +632,12 @@
   });
 
   /* أكسيد قاعدى + أكسيد حمضى → ملح */
+  var ACTIVE_FOR_ANION = { Na: 1, K: 1, Li: 1, NH4: 1, Ca: 1, Ba: 1, Sr: 1, Mg: 1 };
   rule('basicOxide', 'acidicOxide', function (A, B) {
     var cat = A.sp.cat, anSym = OXIDE_ANION[B.f];
     if (!anSym) return null;
+    /* كربونات وكبريتيت الألومنيوم والحديد والنحاس مش موجودة فعلاً */
+    if ((anSym === 'CO3' || anSym === 'SO3') && !ACTIVE_FOR_ANION[cat.sym]) return null;
     var an = ANS.filter(function (q) { return q.sym === anSym; })[0];
     if (!an) return null;
     var L = lcm2(cat.ch, an.ch);
@@ -758,6 +761,9 @@
   rule('base', 'salt', function (A, B) {
     var catA = A.sp.cat, catB = B.sp.cat, anA = A.sp.an, anB = B.sp.an;
     if (catB.sym === 'NH4') return null;
+    /* القاعدة لازم تكون ذوابة (أو جير مطفى/باريتا): هيدروكسيد غير ذواب مابيعملش إحلال مزدوج */
+    var SEMI_BASE = { 'Ca(OH)2': 1, 'Ba(OH)2': 1, 'Sr(OH)2': 1 };
+    if (!SEMI_BASE[A.f] && !soluble(A.f)) return null;
     var L1 = lcm2(catB.ch, anA.ch);
     var salt1 = ionicFormula(catB, L1 / catB.ch, anA, L1 / anA.ch);
     var L2 = lcm2(catA.ch, anB.ch);
