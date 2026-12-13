@@ -3,13 +3,14 @@
   'use strict';
 
   var CATS = [
-    { id: 'mono',  name: 'سكريات أحادية', sub: 'حلقة واحدة',        c: '#25b7c9' },
-    { id: 'di',    name: 'سكريات ثنائية', sub: 'حلقتين متوصلين',   c: '#e0568f' },
-    { id: 'oligo', name: 'سكريات محدودة', sub: 'سلسلة قصيرة',       c: '#7a5ae0' },
-    { id: 'poly',  name: 'سكريات عديدة',  sub: 'سلسلة متشعبة',      c: '#3f9d4f' },
-    { id: 'prot',  name: 'بروتينات',      sub: 'سلسلة أحماض أمينية', c: '#2f7fd1' },
-    { id: 'fat',   name: 'دهون',          sub: 'جلسرول + ذيل دهنى', c: '#e08a1e' }
+    { id: 'mono',  name: 'سكريات أحادية', sub: 'حلقة واحدة',        c1: '#49d3de', c2: '#1b8fa0', ex: 'مثل: الفواكه، العسل' },
+    { id: 'di',    name: 'سكريات ثنائية', sub: 'حلقتين متوصلين',   c1: '#ee6298', c2: '#b62c66', ex: 'مثل: سكر القصب، اللبن' },
+    { id: 'oligo', name: 'سكريات محدودة', sub: 'سلسلة قصيرة',       c1: '#77c25a', c2: '#3d7f33', ex: 'مثل: البقوليات، الهليون' },
+    { id: 'poly',  name: 'سكريات عديدة',  sub: 'سلسلة متشعبة',      c1: '#9a63b5', c2: '#5a2f6e', ex: 'مثل: النشا، الخبز، البطاطس' },
+    { id: 'prot',  name: 'بروتينات',      sub: 'سلسلة أحماض أمينية', c1: '#8a79c4', c2: '#4a3a7a', ex: 'مثل: البيض، السمك' },
+    { id: 'fat',   name: 'دهون',          sub: 'جلسرول + ذيل دهنى', c1: '#f5c958', c2: '#c98a1e', ex: 'مثل: الزيت، الزبدة' }
   ];
+
 
   var CARDS = [
     { n: 'العسل', ic: 'honey',            e: '🍯', c: 'mono',  w: 'العسل جلوكوز + فركتوز، والاتنين سكريات أحادية.' },
@@ -71,7 +72,9 @@
   var $ = function (id) { return document.getElementById(id); };
   var cardEl = $('card'), artEl = $('cardArt'), nameEl = $('cardName');
   var msgEl = $('msg'), scoreEl = $('score'), levelEl = $('level'), progEl = $('prog'), timeEl = $('time');
-  var basketsEl = $('baskets'), overlay = $('overlay'), sheet = $('sheet');
+  var overlay = $('overlay'), sheet = $('sheet');
+  var SLOTS = { mono: $('slotMono'), di: $('slotDi'), oligo: $('slotOligo'), poly: $('slotPoly'), prot: $('slotProt'), fat: $('slotFat') };
+  function allBaskets() { return Array.prototype.slice.call(document.querySelectorAll('.basket')); }
 
   var st = { level: 1, score: 0, done: 0, order: [], i: 0, left: TIME_PER_LEVEL, timer: null, locked: false, sel: null };
 
@@ -125,16 +128,21 @@
     var b = document.createElement('button');
     b.type = 'button';
     b.className = 'basket';
-    b.style.setProperty('--c', c.c);
+    b.style.setProperty('--c1', c.c1);
+    b.style.setProperty('--c2', c.c2);
     b.setAttribute('data-cat', c.id);
-    b.setAttribute('aria-label', c.name);
-    b.innerHTML = '<span class="basketBox"><span class="badge">' + (idx + 1) + '</span>' + svgFor(c.id, c.c) +
-      '<span class="nm">' + c.name + '</span><span class="sb">' + c.sub + '</span></span>';
+    b.setAttribute('aria-label', c.name + ' — ' + c.sub);
+    b.innerHTML = '<span class="handle h1"></span><span class="handle h2"></span>' +
+      '<span class="weave"><span class="plaque">' +
+        '<span class="chem">' + svgFor(c.id, c.c2) + '</span>' +
+        '<span class="nm">' + c.name + '</span>' +
+        '<span class="ex">' + c.ex + '</span>' +
+      '</span></span>';
     b.addEventListener('click', function () { answer(c.id); });
-    basketsEl.appendChild(b);
+    (SLOTS[c.id] || document.body).appendChild(b);
   });
 
-  function basketOf(id) { return basketsEl.querySelector('[data-cat="' + id + '"]'); }
+  function basketOf(id) { return document.querySelector('.basket[data-cat="' + id + '"]'); }
   function catById(id) { for (var k = 0; k < CATS.length; k++) if (CATS[k].id === id) return CATS[k]; return null; }
 
   function shuffle(a) {
@@ -238,7 +246,7 @@
   function hover(x, y) {
     var el = document.elementFromPoint(x, y);
     var b = el && el.closest ? el.closest('.basket') : null;
-    Array.prototype.forEach.call(basketsEl.children, function (k) { k.classList.toggle('hot', k === b); });
+    allBaskets().forEach(function (k) { k.classList.toggle('hot', k === b); });
     return b;
   }
   function endDrag(ev) {
@@ -249,7 +257,7 @@
       if (drag.ghost && drag.ghost.parentNode) drag.ghost.parentNode.removeChild(drag.ghost);
       drag.ghost = null;
       cardEl.style.opacity = '';
-      Array.prototype.forEach.call(basketsEl.children, function (k) { k.classList.remove('hot'); });
+      allBaskets().forEach(function (k) { k.classList.remove('hot'); });
       if (b) { answer(b.getAttribute('data-cat')); return; }
     } else {
       cardEl.classList.toggle('sel');
@@ -261,7 +269,7 @@
   cardEl.addEventListener('pointercancel', function () {
     if (drag.ghost && drag.ghost.parentNode) drag.ghost.parentNode.removeChild(drag.ghost);
     drag.ghost = null; drag.on = false; cardEl.style.opacity = '';
-    Array.prototype.forEach.call(basketsEl.children, function (k) { k.classList.remove('hot'); });
+    allBaskets().forEach(function (k) { k.classList.remove('hot'); });
   });
 
   document.addEventListener('keydown', function (ev) {
