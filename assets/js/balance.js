@@ -43,12 +43,21 @@
 
   /* شكل الجزيء الحقيقى */
   var SHAPE = {
-    H2O: 'bent', H2S: 'bent', SO2: 'bent', O3: 'bent',
-    CO2: 'linear', CS2: 'linear', HCN: 'linear',
-    CH4: 'tetra', CCl4: 'tetra', SiH4: 'tetra',
-    NH3: 'pyramidal', PCl3: 'pyramidal', H3O: 'pyramidal',
-    BF3: 'trigonal', SO3: 'trigonal',
-    C6H6: 'ring'
+    H2O: 'bent', H2S: 'bent', SO2: 'bent', O3: 'bent', Cl2O: 'bent', H2Se: 'bent',
+    CO2: 'linear', CS2: 'linear', HCN: 'linear', N2O: 'linear', CO: 'diatomic',
+    CH4: 'tetra', CCl4: 'tetra', SiH4: 'tetra', CH3Cl: 'tetra', CH2Cl2: 'tetra', CHCl3: 'tetra',
+    NH3: 'pyramidal', PCl3: 'pyramidal', H3O: 'pyramidal', PH3: 'pyramidal',
+    BF3: 'trigonal', SO3: 'trigonal', HCHO: 'planar',
+    C2H4: 'ethene', C2H2: 'ethyne',
+    C6H6: 'ring',
+    C2H6: 'chain', C2H5OH: 'chain', CH3OH: 'chain', CH3COOH: 'chain', HCOOH: 'chain',
+    CH3CHO: 'chain', C2H5CHO: 'chain', CH3COCH3: 'chain', C2H5Cl: 'chain', C3H7OH: 'chain',
+    C3H8: 'chain', C2H5COOH: 'chain', CH3OCH3: 'chain', CH3CN: 'chain', C2H5CN: 'chain',
+    C2H5NH2: 'chain', C6H5OH: 'ring', C6H5NH2: 'ring', C6H5CH3: 'ring', C6H5COOH: 'ring',
+    C6H5CHO: 'ring', C6H5NO2: 'ring', C6H5Cl: 'ring', C6H12: 'ring', C6H5ONa: 'ring',
+    C6H5NH3Cl: 'ring', C6H5COONa: 'ring', C6H5COOC2H5: 'ring', C6H5CH2Cl: 'ring',
+    C6H5CH2OH: 'ring', C6H5SO3H: 'ring', C6H4Cl2: 'ring', C6H2Br3NH2: 'ring',
+    C6H5NH3Cl: 'ring'
   };
 
   var NONMETAL = { H: 1, C: 1, N: 1, O: 1, S: 1, Cl: 1, P: 1, F: 1, Br: 1, I: 1 };
@@ -433,20 +442,146 @@
       var i1 = push(a1, dd / 2, 0, 0);
       bonds.push([i0, i1]);
     } else if (shape === 'ring') {
+      /* حلقة بنزين + مجموعات مستبدلة على كربونات الحلقة */
       var carb = 'C', hyd = 'H';
       var n = 6, R = dist(carb, carb);
-      var cs = [], hs = [];
+      var cs = [];
       for (i = 0; i < n; i++) {
         var ang = -90 + 360 * i / n, rad = ang * Math.PI / 180;
         cs.push(push(carb, R * Math.cos(rad), R * Math.sin(rad), 0));
       }
-      for (i = 0; i < n; i++) {
-        var ang2 = -90 + 360 * i / n, rad2 = ang2 * Math.PI / 180;
-        var dOut = R + dist(carb, hyd);
-        hs.push(push(hyd, dOut * Math.cos(rad2), dOut * Math.sin(rad2), 0));
-        bonds.push([cs[i], hs[i]]);
-      }
       for (i = 0; i < n; i++) bonds.push([cs[i], cs[(i + 1) % n]]);
+      function outward(ci, el, extra) {
+        var aa = (-90 + 360 * ci / n) * Math.PI / 180;
+        var dd = R + dist(carb, el) * (extra || 1);
+        return { x: dd * Math.cos(aa), y: dd * Math.sin(aa), ang: aa };
+      }
+      var heavyGroups = [];
+      keys.forEach(function (k) {
+        if (k === 'H') return;
+        var cnt = d[k] - (k === 'C' ? n : 0);
+        if (cnt > 0) heavyGroups.push({ el: k, n: cnt });
+      });
+      var usedCarbons = 0;
+      heavyGroups.forEach(function (g) {
+        if (usedCarbons >= n) return;
+        var ci = usedCarbons++;
+        var pos = outward(ci, g.el);
+        var first = push(g.el, pos.x, pos.y, 0);
+        bonds.push([cs[ci], first]);
+        for (var q = 1; q < g.n; q++) {
+          var aa = pos.ang + (q % 2 ? 0.7 : -0.7);
+          var rr2 = dist(g.el, g.el) * 0.95;
+          var idx2 = push(g.el, pos.x + rr2 * Math.cos(aa), pos.y + rr2 * Math.sin(aa), 0.35);
+          bonds.push([first, idx2]);
+        }
+      });
+      var hLeftR = d.H || 0;
+      for (i = usedCarbons; i < n && hLeftR > 0; i++) {
+        var posH = outward(i, hyd);
+        bonds.push([cs[i], push(hyd, posH.x, posH.y, 0)]);
+        hLeftR--;
+      }
+      /* الباقى من الهيدروجين على ذرات المجموعات (حسب التكافؤ) */
+      function degR(idx) { var c2 = 0; for (var q2 = 0; q2 < bonds.length; q2++) if (bonds[q2][0] === idx || bonds[q2][1] === idx) c2++; return c2; }
+      for (var ai = 0; ai < atoms.length && hLeftR > 0; ai++) {
+        if (atoms[ai].el === 'C' && cs.indexOf(ai) >= 0) continue;
+        var maxD = atoms[ai].el === 'C' ? 4 : (atoms[ai].el === 'O' || atoms[ai].el === 'N' ? 3 : 1);
+        while (degR(ai) < maxD && hLeftR > 0) {
+          var ar0 = -Math.PI / 2 + (degR(ai) * 0.9);
+          var dhR = dist(atoms[ai].el, 'H');
+          bonds.push([ai, push('H', atoms[ai].x + dhR * Math.cos(ar0), atoms[ai].y + dhR * Math.sin(ar0), 0.3)]);
+          hLeftR--;
+        }
+      }
+    } else if (shape === 'chain') {
+      /* سلسلة كربون متعرجة + الهيدروجينات حوالين كل ذرة */
+      var nc = d.C || 0, no = d.O || 0, nh = d.H || 0;
+      var step = dist('C', 'C'), dh = dist('C', 'H');
+      var cIdx = [];
+      for (i = 0; i < nc; i++) cIdx.push(push('C', i * step, (i % 2 ? -1 : 1) * step * 0.34, 0));
+      for (i = 0; i < nc - 1; i++) bonds.push([cIdx[i], cIdx[i + 1]]);
+      var oIdx = [];
+      for (i = 0; i < no; i++) {
+        var host = (i % 2 === 0) ? nc - 1 : 0;
+        var dirO = (i % 2 === 0) ? 1 : -1;
+        var ca = atoms[cIdx[host]];
+        var idxO = push('O', ca.x + dirO * dh * 0.85, ca.y - dh * 0.7, 0.6);
+        bonds.push([cIdx[host], idxO]);
+        oIdx.push(idxO);
+      }
+      function nbAngles(t) {
+        var out = [];
+        for (var q = 0; q < bonds.length; q++) {
+          var other = -1;
+          if (bonds[q][0] === t) other = bonds[q][1];
+          else if (bonds[q][1] === t) other = bonds[q][0];
+          if (other < 0) continue;
+          out.push(Math.atan2(atoms[other].y - atoms[t].y, atoms[other].x - atoms[t].x));
+        }
+        return out;
+      }
+      function freeAngle(t) {
+        var used = nbAngles(t), best = 0, bestGap = -1;
+        for (var a = 0; a < 24; a++) {
+          var ang = a * Math.PI / 12, gap = 9;
+          for (var u = 0; u < used.length; u++) {
+            var dd = Math.abs(Math.atan2(Math.sin(ang - used[u]), Math.cos(ang - used[u])));
+            if (dd < gap) gap = dd;
+          }
+          if (gap > bestGap) { bestGap = gap; best = ang; }
+        }
+        return best;
+      }
+      var hLeft = nh, guardH = 0;
+      while (hLeft > 0 && guardH++ < 200) {
+        var placed = false;
+        for (var cq = 0; cq < cIdx.length && hLeft > 0; cq++) {
+          var t2 = cIdx[cq];
+          if (nbAngles(t2).length >= 4) continue;
+          var ang2 = freeAngle(t2), base2 = atoms[t2];
+          var hi = push('H', base2.x + dh * Math.cos(ang2), base2.y + dh * Math.sin(ang2), 0.25);
+          bonds.push([t2, hi]); hLeft--; placed = true;
+        }
+        if (!placed) break;
+      }
+      for (var oq = 0; oq < oIdx.length && hLeft > 0; oq++) {
+        var to = oIdx[oq];
+        if (nbAngles(to).length >= 2) continue;
+        var ango = freeAngle(to), baseo = atoms[to];
+        var ho = push('H', baseo.x + dh * 0.9 * Math.cos(ango), baseo.y + dh * 0.9 * Math.sin(ango), 0.3);
+        bonds.push([to, ho]); hLeft--;
+      }
+    } else if (shape === 'ethene') {
+      /* C=C مستوية */
+      var dc = dist('C', 'C'), dhe = dist('C', 'H'), hx = Math.cos(Math.PI / 6), hy = Math.sin(Math.PI / 6);
+      var c1 = push('C', -dc / 2, 0, 0), c2 = push('C', dc / 2, 0, 0);
+      bonds.push([c1, c2]);
+      var hs = [[-dc / 2 - dhe * hx, -dhe * hy], [-dc / 2 - dhe * hx, dhe * hy], [dc / 2 + dhe * hx, -dhe * hy], [dc / 2 + dhe * hx, dhe * hy]];
+      hs.forEach(function (pt, qi) {
+        var hIdx = push('H', pt[0], pt[1], 0);
+        bonds.push([qi < 2 ? c1 : c2, hIdx]);
+      });
+    } else if (shape === 'ethyne') {
+      /* H-C≡C-H خط مستقيم */
+      var da = dist('C', 'C'), dha = dist('C', 'H');
+      var e1 = push('C', -da / 2, 0, 0), e2 = push('C', da / 2, 0, 0);
+      bonds.push([e1, e2]);
+      bonds.push([e1, push('H', -da / 2 - dha, 0, 0)]);
+      bonds.push([e2, push('H', da / 2 + dha, 0, 0)]);
+    } else if (shape === 'planar') {
+      /* كربونيل مستوٍ: C مركزى + O مزدوجة + الهيدروجينات */
+      var hubP = 'C', dpo = dist('C', 'O'), dph = dist('C', 'H');
+      var cp = push('C', 0, 0, 0);
+      var op = push('O', 0, -dpo, 0);
+      bonds.push([cp, op]);
+      var others = [];
+      keys.forEach(function (k) { var cnt = d[k] - (k === 'C' ? 1 : 0) - (k === 'O' ? 1 : 0); for (var q = 0; q < cnt; q++) others.push(k); });
+      others.forEach(function (k, qi) {
+        var angp = Math.PI / 2 + (qi - (others.length - 1) / 2) * (Math.PI * 0.62);
+        var dpk = dist('C', k);
+        bonds.push([cp, push(k, dpk * Math.cos(angp), dpk * Math.sin(angp), 0)]);
+      });
     } else {
       var hub = hubOf(d);
       var hubIdx = push(hub, 0, 0, 0);
