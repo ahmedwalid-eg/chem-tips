@@ -31,15 +31,19 @@
 .ph-nuts{background-image:var(--img-food-nuts)}
 
 /* السلال: صور سلال مضفورة واقعية */
-.basket{aspect-ratio:1.18/1; background-repeat:no-repeat; background-position:center bottom; background-size:contain;
+.basket{aspect-ratio:1.16/1; max-width:150px; background-repeat:no-repeat; background-position:center bottom; background-size:contain;
   justify-content:flex-end}
 .basket .handle{display:none}
 .basket .weave{background:none; border:0; box-shadow:none; padding:0; height:100%; display:flex;
   align-items:flex-end; justify-content:center}
 .basket .weave::before{display:none}
-.basket .plaque{position:absolute; inset-inline:16%; bottom:9%; background:rgba(255,255,255,.94);
-  border:1.5px solid var(--c2); border-radius:9px; padding:2px 3px 3px;
-  box-shadow:0 2px 6px rgba(0,0,0,.28)}
+.basket .plaque{position:absolute; inset-inline:18%; bottom:8%;
+  background:linear-gradient(180deg,var(--c1),var(--c2));
+  border:1.5px solid rgba(255,255,255,.55); border-radius:10px; padding:3px 3px 4px;
+  box-shadow:0 3px 8px rgba(0,0,0,.32), 0 1px 0 rgba(255,255,255,.35) inset}
+.basket .plaque .nm{color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.basket .plaque .ex{color:rgba(255,255,255,.88)}
+.basket .plaque .chem svg{filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
 .basket[data-cat="mono"]{background-image:var(--img-basket-mono)}
 .basket[data-cat="di"]{background-image:var(--img-basket-di)}
 .basket[data-cat="oligo"]{background-image:var(--img-basket-oligo)}
@@ -51,7 +55,8 @@
 .basket.bad{animation:badShake .5s ease; filter:drop-shadow(0 0 9px rgba(224,74,74,.95))}
 
 /* الرف الخشبى */
-.shelf{height:24px; border-radius:0; box-shadow:none; background-image:var(--img-shelf);
+.board{justify-content:center; gap:10px}
+.shelf{height:30px; border-radius:0; box-shadow:none; background-image:var(--img-shelf);
   background-size:100% 100%; background-repeat:no-repeat}
 .shelf i,.shelf::after{display:none}
 
