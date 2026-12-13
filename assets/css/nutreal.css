@@ -37,7 +37,7 @@
 .basket .weave{background:none; border:0; box-shadow:none; padding:0; height:100%; display:flex;
   align-items:flex-end; justify-content:center}
 .basket .weave::before{display:none}
-.basket .plaque{position:absolute; inset-inline:22%; bottom:7%;
+.basket .plaque{position:absolute; inset-inline:24%; bottom:6%;
   background:linear-gradient(180deg,var(--c1),var(--c2));
   border:1.5px solid rgba(255,255,255,.55); border-radius:10px; padding:3px 3px 4px;
   box-shadow:0 3px 8px rgba(0,0,0,.32), 0 1px 0 rgba(255,255,255,.35) inset}
@@ -55,7 +55,7 @@
 .basket.bad{animation:badShake .5s ease; filter:drop-shadow(0 0 9px rgba(224,74,74,.95))}
 
 /* الرف الخشبى */
-.board{justify-content:center; gap:10px}
+.board{justify-content:space-between; gap:6px}
 .shelf{height:30px; border-radius:0; box-shadow:none; background-image:var(--img-shelf);
   background-size:100% 100%; background-repeat:no-repeat}
 .shelf i,.shelf::after{display:none}
