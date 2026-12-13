@@ -108,38 +108,29 @@
 .cardName{position:absolute; z-index:3; left:50%; transform:translateX(-50%); bottom:-84px;
   white-space:nowrap; font-size:14px; padding:2px 10px; background:rgba(9,40,52,.42); border-radius:999px}
 
-/* ===== كاونتر بار خشب منحنى (American kitchen bar) — صف واحد من السلال على الحرف ===== */
+
+/* ===== تربيزة بانحناءة الموزة: الطرفين عاليين والنص واطى ===== */
 .board{display:block; position:relative; min-height:633px; padding:0; overflow:visible}
 .tier,.rowTop,.rowBottom{display:contents}
-.board::before{content:""; position:absolute; z-index:0; left:-10px; right:-10px; top:52px; height:473px;
-  border-radius:0 0 50% 50% / 0 0 58px 58px;
-  background:
-    radial-gradient(ellipse at 50% -6%, rgba(255,255,255,.45), rgba(255,255,255,0) 62%),
-    repeating-linear-gradient(2deg, rgba(92,52,18,.16) 0 2px, rgba(255,242,224,.08) 2px 9px, rgba(92,52,18,.10) 9px 17px),
-    repeating-linear-gradient(179deg, rgba(120,70,30,.06) 0 27px, rgba(255,255,255,.05) 27px 61px),
-    linear-gradient(180deg,#f6cd9b,#dda163 42%,#b3784a 76%,#8f5c34);
-  box-shadow:
-    0 32px 54px rgba(0,0,0,.62),
-    inset 0 -34px 0 rgba(120,70,32,.72),
-    inset 0 -34px 38px rgba(0,0,0,.46),
-    inset 0 -2px 0 rgba(255,226,190,.35),
-    inset 0 20px 34px rgba(255,255,255,.30)}
-.board::after{content:""; position:absolute; z-index:0; left:-10px; right:-10px; top:52px; height:16px;
-  background:linear-gradient(180deg,rgba(255,255,255,.30),rgba(255,255,255,0))}
+.board::before{content:""; position:absolute; z-index:0; left:-10px; right:-10px; top:103px; height:445px;
+  border-radius:0; background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 500' preserveAspectRatio='none'><defs><linearGradient id='w' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23f4cfa4'/><stop offset='.45' stop-color='%23d29a62'/><stop offset='1' stop-color='%23936239'/></linearGradient><pattern id='g' width='9' height='9' patternUnits='userSpaceOnUse'><path d='M0 3h9' stroke='%235a3414' stroke-opacity='.15' stroke-width='1.7'/></pattern></defs><path d='M-20 10 Q180 55 380 10 L380 430 Q180 475 -20 430 Z' fill='url(%23w)'/><path d='M-20 10 Q180 55 380 10 L380 430 Q180 475 -20 430 Z' fill='url(%23g)'/></svg>") no-repeat 0 0/100% 100%;
+  filter:drop-shadow(0 20px 26px rgba(0,0,0,.55))}
+.board::after{display:none}
 .board .slot{position:absolute; z-index:2; width:56px; transform:none!important}
-#slotMono {left:284px; top:387px}
-#slotDi   {left:228px; top:407px}
-#slotOligo{left:172px; top:414px}
-#slotPoly {left:116px; top:414px}
-#slotProt {left:60px;  top:407px}
-#slotFat  {left:4px;   top:387px}
-.standWrap{position:absolute; z-index:3; left:50%; transform:translateX(-50%); top:120px; width:145px; padding-top:0}
-.standWrap .hint{position:absolute; top:-52px; left:50%; transform:translateX(-50%) scale(.8); width:150px;
-  color:#3d2409; text-shadow:0 1px 2px rgba(255,255,255,.75); filter:drop-shadow(0 1px 2px rgba(255,255,255,.6))}
-.card{width:145px; max-width:none; margin:0 auto}
-.cardArt{height:180px}
-.cardName{bottom:-72px; font-size:13px; padding:2px 9px}
-.pedestal{width:81px; height:52px; margin:0 auto}
+#slotMono {left:284px; top:354px}
+#slotDi   {left:228px; top:387px}
+#slotOligo{left:172px; top:405px}
+#slotPoly {left:116px; top:405px}
+#slotProt {left:60px;  top:387px}
+#slotFat  {left:4px;   top:354px}
+.standWrap{position:absolute; z-index:3; left:50%; transform:translateX(-50%); top:143px; width:150px; padding-top:0}
+.standWrap .hint{position:absolute; top:-136px; left:50%; transform:translateX(-50%) scale(.85); width:150px;
+  color:#fff; text-shadow:0 2px 6px rgba(0,0,0,.9), 0 0 2px rgba(0,0,0,.8); filter:drop-shadow(0 2px 4px rgba(0,0,0,.55))}
+.card{width:150px; max-width:none; margin:0 auto}
+.cardArt{height:190px}
+.cardName{position:absolute; z-index:3; left:50%; transform:translateX(-50%); bottom:auto; top:-34px;
+  white-space:nowrap; font-size:14px; padding:2px 10px; background:rgba(9,40,52,.45); border-radius:999px}
+.pedestal{display:none}
 .basket{max-width:56px; aspect-ratio:1/1.42; background-size:contain; background-position:center top}
 .basket .plaque{inset-inline:2%; bottom:0; padding:2px 1px 3px; border-radius:8px 8px 6px 6px}
 .basket .plaque .nm{font-size:8.5px; line-height:1.1}
