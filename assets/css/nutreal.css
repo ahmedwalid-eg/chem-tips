@@ -172,3 +172,9 @@
 #slotDi{top:357.4px}
 #slotMono{top:333.7px}
 .board::before{top:389px}
+
+/* ===== شاشة واحدة من غير سكرول: مسرح ثابت ٣٦٠×٨٤٤ بيتصغّر ليدخل ارتفاع الشاشة ===== */
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{display:flex;align-items:flex-start;justify-content:center}
+.wrap{width:360px;max-width:none;height:844px;min-height:0;margin:0;flex:0 0 auto;
+  transform-origin:top center;will-change:transform}
