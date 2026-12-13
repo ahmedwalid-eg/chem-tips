@@ -1,0 +1,62 @@
+/* صور واقعية للعبة تصنيف المغذيات — الصور نفسها مضمّنة فى nutdata1..4.css */
+
+/* الكارت: صورة فوتوغرافية بدل الرسم */
+.cardArt{height:88px; background-repeat:no-repeat; background-position:center; background-size:contain}
+.cardArt svg{display:none}
+.ph{display:block; width:100%; height:100%; background-repeat:no-repeat; background-position:center; background-size:contain;
+  filter:drop-shadow(0 3px 3px rgba(0,0,0,.18))}
+.ph-honey{background-image:var(--img-food-honey)}
+.ph-grapes{background-image:var(--img-food-grapes)}
+.ph-melon{background-image:var(--img-food-melon)}
+.ph-juice{background-image:var(--img-food-juice)}
+.ph-milk{background-image:var(--img-food-milk)}
+.ph-sugar{background-image:var(--img-food-sugar)}
+.ph-cane{background-image:var(--img-food-cane)}
+.ph-barley{background-image:var(--img-food-barley)}
+.ph-onion{background-image:var(--img-food-onion)}
+.ph-garlic{background-image:var(--img-food-garlic)}
+.ph-asparagus{background-image:var(--img-food-asparagus)}
+.ph-banana{background-image:var(--img-food-banana)}
+.ph-rice{background-image:var(--img-food-rice)}
+.ph-potato{background-image:var(--img-food-potato)}
+.ph-bread{background-image:var(--img-food-bread)}
+.ph-pasta{background-image:var(--img-food-pasta)}
+.ph-egg{background-image:var(--img-food-egg)}
+.ph-meat{background-image:var(--img-food-meat)}
+.ph-fish{background-image:var(--img-food-fish)}
+.ph-cheese{background-image:var(--img-food-cheese)}
+.ph-oil{background-image:var(--img-food-oil)}
+.ph-butter{background-image:var(--img-food-butter)}
+.ph-coconut{background-image:var(--img-food-coconut)}
+.ph-nuts{background-image:var(--img-food-nuts)}
+
+/* السلال: صور سلال مضفورة واقعية */
+.basket{aspect-ratio:1.18/1; background-repeat:no-repeat; background-position:center bottom; background-size:contain;
+  justify-content:flex-end}
+.basket .handle{display:none}
+.basket .weave{background:none; border:0; box-shadow:none; padding:0; height:100%; display:flex;
+  align-items:flex-end; justify-content:center}
+.basket .weave::before{display:none}
+.basket .plaque{position:absolute; inset-inline:16%; bottom:9%; background:rgba(255,255,255,.94);
+  border:1.5px solid var(--c2); border-radius:9px; padding:2px 3px 3px;
+  box-shadow:0 2px 6px rgba(0,0,0,.28)}
+.basket[data-cat="mono"]{background-image:var(--img-basket-mono)}
+.basket[data-cat="di"]{background-image:var(--img-basket-di)}
+.basket[data-cat="oligo"]{background-image:var(--img-basket-oligo)}
+.basket[data-cat="poly"]{background-image:var(--img-basket-poly)}
+.basket[data-cat="prot"]{background-image:var(--img-basket-prot)}
+.basket[data-cat="fat"]{background-image:var(--img-basket-fat)}
+.basket.hot{transform:translateY(-3px) scale(1.04); filter:drop-shadow(0 0 7px #ffd75e) brightness(1.08)}
+.basket.ok{animation:okPop .6s ease; filter:drop-shadow(0 0 9px rgba(47,180,92,.95))}
+.basket.bad{animation:badShake .5s ease; filter:drop-shadow(0 0 9px rgba(224,74,74,.95))}
+
+/* الرف الخشبى */
+.shelf{height:24px; border-radius:0; box-shadow:none; background-image:var(--img-shelf);
+  background-size:100% 100%; background-repeat:no-repeat}
+.shelf i,.shelf::after{display:none}
+
+/* الستاند الخشبى */
+.pedestal{height:44px; width:88%; border-radius:0; box-shadow:none; background-color:transparent;
+  background-image:var(--img-stand); background-size:contain; background-repeat:no-repeat;
+  background-position:bottom center}
+.pedestal span{display:none}
