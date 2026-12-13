@@ -93,12 +93,14 @@
     inset 0 14px 26px rgba(255,255,255,.26)}
 .board .tier,.board .msg{position:relative; z-index:1}
 .shelf{display:none}
-.rowTop{gap:8px}
-.rowTop .slot:first-child{transform:translateY(-6px)}
-.rowTop .slot:last-child{transform:translateY(-6px)}
+.rowTop{grid-template-columns:1fr 1.25fr 1fr; gap:6px}
+.rowTop .slot:first-child{transform:translateY(-4px)}
+.rowTop .slot:last-child{transform:translateY(-4px)}
 .rowBottom{gap:6px; margin-inline:0; align-items:flex-end}
-.rowBottom .slot:nth-child(1){transform:translateY(-8px)}
-.rowBottom .slot:nth-child(2){transform:translateY(2px)}
-.rowBottom .slot:nth-child(3){transform:translateY(2px)}
-.rowBottom .slot:nth-child(4){transform:translateY(-8px)}
+.rowBottom .slot:nth-child(1),.rowBottom .slot:nth-child(4){transform:translateY(-4px)}
+.rowBottom .slot:nth-child(2),.rowBottom .slot:nth-child(3){transform:translateY(4px)}
 .basket{max-width:118px}
+/* الستاند يلزق تحت الأكل */
+.standWrap{padding-top:20px}
+.pedestal{margin-top:-34px; z-index:1}
+.cardName{position:relative; z-index:3}
