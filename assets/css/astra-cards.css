@@ -1,22 +1,22 @@
 /* =========================================================
    astra-cards.css — كروت المواضيع فى الشاشة الرئيسية بستايل أسترا
-   (متصلة من index.html فقط)
+   كارت عريض وقصير: الاسم يمين فوق، الوصف تحته، والأيقونة شمال تحت
+   ومقطوعة من حرف الكارت (overflow: hidden)
    ========================================================= */
 .cards{
-  gap:24px;
+  gap:20px;
   padding:0 16px;
   margin-top:22px;
 }
 
 .card{
-  display:flex;flex-direction:column;align-items:center;text-align:center;gap:16px;
-  padding:26px 24px;
-  border-radius:38px;
+  display:block;position:relative;
+  height:96px;
+  padding:15px 20px 0;
+  border-radius:30px;
   background:
     radial-gradient(130% 95% at 50% -18%,
-      rgba(255,255,255,.11) 0%,
-      rgba(255,255,255,.025) 46%,
-      rgba(255,255,255,.045) 100%),
+      rgba(255,255,255,.11) 0%, rgba(255,255,255,.025) 46%, rgba(255,255,255,.045) 100%),
     linear-gradient(180deg, rgb(27,27,33) 0%, rgb(17,17,21) 100%);
   border:1px solid rgba(255,255,255,.055);
   box-shadow:none;
@@ -27,36 +27,37 @@
 .card:hover{filter:brightness(1.07)}
 .card.on{border-color:rgba(255,255,255,.075);box-shadow:none}
 .card.on:active,.card.off:active{transform:scale(.985)}
-.card.off{opacity:.62}
+.card.off{opacity:.85}
 .card::after{display:none}
 
+.cardTxt{
+  display:flex;flex-direction:column;align-items:flex-end;gap:5px;
+  padding-left:92px;text-align:right;
+}
+.cardName{
+  font-family:'Noto Kufi Arabic','Noto Sans Arabic',sans-serif;
+  font-size:18px;font-weight:700;line-height:1.35;letter-spacing:0;color:#fff;
+}
+.cardDesc{
+  font-size:12.5px;font-weight:400;line-height:1.45;letter-spacing:0;color:#8A9BAD;
+  text-align:right;
+}
+
+/* الأيقونة 3D فى الركن الشمال السفلى، جزء منها بره حدود الكارت */
 .thumb{
-  position:static;left:auto;bottom:auto;align-self:center;
-  margin:2px 0 2px;
-  width:62px;height:62px;border-radius:0;
-  background:none;border:0;overflow:visible;
+  position:absolute;left:-10px;bottom:-14px;
+  width:96px;height:96px;border-radius:0;
+  background:none;border:0;overflow:visible;pointer-events:none;
 }
 .thumb img{
   width:100%;height:100%;object-fit:contain;
-  filter:drop-shadow(0 6px 14px rgba(0,0,0,.45));
+  filter:drop-shadow(0 8px 16px rgba(0,0,0,.5));
 }
 
-.cardTxt{padding-left:0;width:100%;gap:10px;align-items:center;text-align:center}
-.cardTop{width:100%;flex-direction:column;justify-content:center;align-items:center;gap:9px}
-.cardName{
-  font-family:'Noto Kufi Arabic','Noto Sans Arabic',sans-serif;
-  font-size:27px;font-weight:700;line-height:1.25;letter-spacing:0;color:#fff;
+.tag,.cardTop,.cardArrow{display:none}
+.cardLock{
+  position:absolute;top:12px;left:12px;
+  width:22px;height:22px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  color:#8DA0BA;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);
 }
-.cardDesc{
-  font-size:18px;font-weight:400;line-height:1.45;letter-spacing:0;color:#8A9BAD;text-align:center;
-}
-
-.tag{
-  margin-top:4px;
-  font-size:12px;font-weight:600;padding:5px 11px;border-radius:999px;
-  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);color:#B9C4D4;
-}
-.tag.on{background:rgba(255,255,255,.085);border-color:rgba(255,255,255,.13);color:#E9F0FA}
-
-.cardArrow{display:none}
-.cardLock{top:22px;left:22px;background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.08)}
