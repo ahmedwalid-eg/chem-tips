@@ -368,6 +368,16 @@
     return false;
   }
 
+  /* كربونات/كبريتيت/بيكربونات الألومنيوم والحديد والفضة والنحاس مش موجودة كأملاح ثابتة فى المحلول */
+  var NO_CARB_CAT = { Al: 1, Fe: 1, Ag: 1, Cu: 1, Cr: 1 };
+  function unstableSalt(f) {
+    var sp = ionicSplit(f);
+    if (!sp) return false;
+    var an = sp.an.sym;
+    if (an === 'CO3' || an === 'HCO3' || an === 'SO3') return !!NO_CARB_CAT[sp.cat.sym];
+    return false;
+  }
+
   /* ---------------- الوزن الآلى ---------------- */
   function solve(reactants, products) {
     var all = reactants.concat(products), n = all.length;
@@ -764,6 +774,8 @@
     /* القاعدة لازم تكون ذوابة (أو جير مطفى/باريتا): هيدروكسيد غير ذواب مابيعملش إحلال مزدوج */
     var SEMI_BASE = { 'Ca(OH)2': 1, 'Ba(OH)2': 1, 'Sr(OH)2': 1 };
     if (!SEMI_BASE[A.f] && !soluble(A.f)) return null;
+    /* الملح المتفاعل لازم يكون ذواب: الإحلال المزدوج بيحصل فى محلول */
+    if (!soluble(B.f)) return null;
     var L1 = lcm2(catB.ch, anA.ch);
     var salt1 = ionicFormula(catB, L1 / catB.ch, anA, L1 / anA.ch);
     var L2 = lcm2(catA.ch, anB.ch);
@@ -777,10 +789,13 @@
   /* ملح + ملح → إحلال مزدوج (لو فيه ترسيب) */
   rule('salt', 'salt', function (A, B) {
     var c1 = A.sp.cat, a1 = A.sp.an, c2 = B.sp.cat, a2 = B.sp.an;
+    /* الإحلال المزدوج فى محلول: المتفاعلين لازم يكونوا ذوابين (CaCO3 + CuSO4 مش تفاعل) */
+    if (!soluble(A.f) || !soluble(B.f)) return null;
     var L1 = lcm2(c1.ch, a2.ch), L2 = lcm2(c2.ch, a1.ch);
     var s1 = ionicFormula(c1, L1 / c1.ch, a2, L1 / a2.ch);
     var s2 = ionicFormula(c2, L2 / c2.ch, a1, L2 / a1.ch);
     if (s1 === A.f || s2 === B.f || s1 === B.f || s2 === A.f) return null;
+    if (unstableSalt(s1) || unstableSalt(s2)) return null;
     var sol1 = soluble(s1), sol2 = soluble(s2);
     if (sol1 && sol2) return null;
     return mk([A.f, B.f], [s1, s2], 'إحلال مزدوج',
