@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d3b45">
+<title>لعبة تصنيف المغذيات · Chem Tips</title>
+<link rel="stylesheet" href="assets/css/nutrients.css?v=20261224t">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="index.html">
+      <svg class="flask" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v5.2L5.6 17A3 3 0 0 0 8.3 21h7.4a3 3 0 0 0 2.7-4L14 8.2V3" fill="none" stroke="#7FE7D6" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.3 15h9.4" stroke="#7FE7D6" stroke-width="1.7" stroke-linecap="round"/></svg>
+      <b>Chem Tips</b>
+    </a>
+    <div class="stats">
+      <div class="st"><span class="lbl">النقاط</span><b id="score">0</b></div>
+      <div class="st"><span class="lbl">المستوى</span><b id="level">1</b><span class="sep">·</span><b id="prog">0/10</b></div>
+      <div class="st"><span class="lbl">الوقت</span><b id="time">01:45</b></div>
+    </div>
+  </header>
+
+  <div class="banner"><span class="star">✦</span><h1>لعبة تصنيف المغذيات!</h1><span class="star">✦</span></div>
+  <p class="sub">صنّف الغذاء في السلة الصحيحة!</p>
+
+  <section class="stage">
+    <div class="stand">
+      <div class="card" id="card" tabindex="0" role="button" aria-label="كارت الغذاء">
+        <div class="cardArt" id="cardArt"></div>
+        <div class="cardName" id="cardName">العسل</div>
+      </div>
+      <div class="plate"></div>
+    </div>
+  </section>
+
+  <p class="msg" id="msg" aria-live="polite">اسحب الكارت على السلة الصح.</p>
+
+  <section class="baskets" id="baskets"></section>
+
+  <footer class="foot">
+    <button class="btn ghost" id="helpBtn">مساعدة</button>
+    <button class="btn ghost" id="resetBtn">إعادة</button>
+    <button class="btn main" id="checkBtn">تحقق</button>
+  </footer>
+</div>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="sheet" id="sheet"></div>
+</div>
+<script src="assets/js/nutrients.js?v=20261224t"></script>
+</body>
+</html>
