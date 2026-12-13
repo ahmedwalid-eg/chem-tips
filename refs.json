@@ -1,6 +1,6 @@
 {
   "repo": "ahmedwalid-eg/chem-tips",
-  "updated": "2026-12-16",
+  "updated": "2026-12-17",
   "batches": [
     {
       "id": "b20261216",
@@ -25,6 +25,31 @@
           "where": "solver داخلى (rules.js) — نفس المعاملات لكل الـ773 معادلة القديمة"
         }
       ]
+    },
+    {
+      "id": "b20261217",
+      "count": 119,
+      "bank_after": 1086,
+      "method": "مرشحات آلية (rules.js) + مراجعة كيميائية يدوية لكل سطر؛ كل معادلة متحقق وزنها آليًا بأقل معاملات صحيحة",
+      "sources": [
+        {
+          "what": "قواعد التفاعلات غير العضوية والعضوية المدرسية",
+          "where": "OpenStax Chemistry 2e — https://openstax.org/details/books/chemistry-2e"
+        },
+        {
+          "what": "أسماء المركبات والصيغ والكتل الجزيئية",
+          "where": "PubChem PUG-REST — https://pubchem.ncbi.nlm.nih.gov/docs/pug-rest"
+        },
+        {
+          "what": "جدول الذوبان وسلسلة النشاطية وقواعد الترسيب",
+          "where": "Chemistry LibreTexts — https://chem.libretexts.org/Bookshelves/Inorganic_Chemistry"
+        },
+        {
+          "what": "تحقق الوزن الآلى",
+          "where": "solver داخلى (rules.js)"
+        }
+      ],
+      "also": "تصحيح نوع 23 تفاعل كان متصنّف غلط فى equations.js (استبدال · تحلل مائى · أكسدة واختزال · مذبذب)"
     }
   ],
   "pending": "الدفعات القديمة (773 معادلة) لسه من غير سجل مرجعى — محتاجة إعادة توثيق"
