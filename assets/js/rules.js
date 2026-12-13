@@ -4,7 +4,8 @@
    حمض+قاعدة · حمض+كربونات · حمض+كبريتيت · حمض+كبريتيد · حمض+فلز
    أكسيد+ماء · أكسيد قاعدى+أكسيد حمضى · أكسيد+حمض · قاعدة+أكسيد حمضى
    إحلال مفرد (فلز+ملح · هالوجين+ملح) · إحلال مزدوج (ملح+ملح · قاعدة+ملح · حمض+ملح)
-   اتحاد (فلز+لافلز) · احتراق · ملح أمونيوم+قاعدة
+   اتحاد (فلز+لافلز) · احتراق · ملح أمونيوم+قاعدة · فلز+ماء · حمض+أمونيا
+   تفكك حرارى لمادة واحدة (كربونات · بيكربونات · هيدروكسيد · كلورات · نترات)
    والوزن بيتحسب آليًا (مصفوفة كسور + أقل معاملات صحيحة).
    ========================================================= */
 (function () {
@@ -280,8 +281,8 @@
   var COMMON_CHARGE = { Li: 1, Na: 1, K: 1, Ag: 1, Mg: 2, Ca: 2, Sr: 2, Ba: 2, Zn: 2, Cu: 2, Fe: 3, Sn: 2, Pb: 2, Hg: 2, Mn: 2, Co: 2, Ni: 2, Al: 3, Cr: 3, Ti: 4 };
   var NONMETAL_CHARGE = { F: 1, Cl: 1, Br: 1, I: 1, H: 1, O: 2, S: 2, N: 3, P: 3, C: 4, Si: 4, B: 3 };
 
-  var OXIDE_ACID = { 'CO2': 'H2CO3', 'SO2': 'H2SO3', 'SO3': 'H2SO4', 'N2O5': 'HNO3', 'P4O10': 'H3PO4', 'NO2': 'HNO3' };
-  var OXIDE_ANION = { 'CO2': 'CO3', 'SO2': 'SO3', 'SO3': 'SO4', 'N2O5': 'NO3', 'P4O10': 'PO4', 'NO2': 'NO3' };
+  var OXIDE_ACID = { 'CO2': 'H2CO3', 'SO2': 'H2SO3', 'SO3': 'H2SO4', 'N2O5': 'HNO3', 'P4O10': 'H3PO4', 'P2O5': 'H3PO4', 'NO2': 'HNO3' };
+  var OXIDE_ANION = { 'CO2': 'CO3', 'SO2': 'SO3', 'SO3': 'SO4', 'N2O5': 'NO3', 'P4O10': 'PO4', 'P2O5': 'PO4', 'NO2': 'NO3' };
   var BASIC_OXIDE_OK = { Li: 1, Na: 1, K: 1, Ca: 1, Ba: 1, Sr: 1 };
   var OXIDE_BY_METAL = { Li: 'Li2O', Na: 'Na2O', K: 'K2O', Ca: 'CaO', Ba: 'BaO', Sr: 'SrO' };
 
@@ -579,6 +580,35 @@
       'أكسيد فلز قاعدى + ماء: بيدّى هيدروكسيد الفلز (قلوى).');
   });
 
+  /* فلز نشط + ماء → هيدروكسيد + هيدروجين (أو أكسيد + هيدروجين مع البخار) */
+  var WATER_ACTIVE = { Li: 1, Na: 1, K: 1, Ca: 1, Ba: 1, Sr: 1 };
+  var STEAM_METALS = { Mg: 1, Al: 1, Zn: 1, Fe: 1 };
+  rule('metal', 'water', function (A, B) {
+    if (WATER_ACTIVE[A.f]) {
+      var cat = catFor(A.f, true) || { sym: A.f, ch: 1, ar: A.f, en: A.f };
+      var anOH = ANS.filter(function (q) { return q.sym === 'OH'; })[0];
+      return mk([A.f, 'H2O'], [ionicFormula(cat, 1, anOH, cat.ch), 'H2'],
+        'إحلال بسيط', 'فلز نشط جدًا + ماء بارد: بيدّى هيدروكسيد الفلز وغاز هيدروجين (↑).', 'ماء بارد');
+    }
+    if (STEAM_METALS[A.f]) {
+      var c2 = catFor(A.f, true) || { sym: A.f, ch: COMMON_CHARGE[A.f] || 2, ar: A.f, en: A.f };
+      var anO = { sym: 'O', ch: 2, ar: 'أكسيد', en: 'oxide' };
+      return mk([A.f, 'H2O'], [ionicFormula(c2, 1, anO, c2.ch), 'H2'],
+        'إحلال بسيط', 'فلز متوسط النشاط + بخار ماء ساخن: بيدّى أكسيد الفلز وهيدروجين.', 'بخار ماء ساخن');
+    }
+    return null;
+  });
+
+  /* حمض + أمونيا → ملح أمونيوم */
+  rule('acid', 'other', function (A, B) {
+    if (B.f !== 'NH3') return null;
+    var an = A.sp.an;
+    var nh4 = { sym: 'NH4', ch: 1, ar: 'أمونيوم', en: 'ammonium' };
+    var L = lcm2(1, an.ch);
+    return mk([A.f, 'NH3'], [ionicFormula(nh4, L, an, L / an.ch)], 'اتحاد',
+      'الأمونيا قاعدة ضعيفة، بتاخد بروتون من الحمض وتكوّن ملح أمونيوم.');
+  });
+
   /* أكسيد لافلز + ماء → حمض */
   rule('acidicOxide', 'water', function (A, B) {
     var acid = OXIDE_ACID[A.f];
@@ -811,11 +841,71 @@
   ];
 
   /* ---------------- التنبؤ ---------------- */
+  /* تفكك حرارى لمادة واحدة */
+  function oxideOf(cat) {
+    var anO = { sym: 'O', ch: 2, ar: 'أكسيد', en: 'oxide' };
+    var L = lcm2(cat.ch, 2);
+    return ionicFormula(cat, L / cat.ch, anO, L / 2);
+  }
+  function decompose(info) {
+    if (!info) return null;
+    var sp = info.sp, f = info.f;
+    if (info.kind === 'acid') {
+      if (f === 'H2CO3') return mk([f], ['CO2', 'H2O'], 'تفكك', 'حمض الكربونيك غير ثابت، بيتفكك لثانى أكسيد الكربون وماء.');
+      if (f === 'H2SO3') return mk([f], ['SO2', 'H2O'], 'تفكك', 'حمض الكبريتوز غير ثابت، بيتفكك لثانى أكسيد الكبريت وماء.');
+      return null;
+    }
+    if (info.kind === 'base' && sp) {
+      var c = sp.cat;
+      if (WATER_ACTIVE[c.sym]) return null;   /* هيدروكسيدات الفلزات النشطة ثابتة حراريًا */
+      return mk([f], [oxideOf(c), 'H2O'], 'تفكك', 'هيدروكسيد فلز غير نشط بيتفكك بالحرارة لأكسيد الفلز وماء.');
+    }
+    if (info.kind !== 'salt' || !sp) return null;
+    var cat = sp.cat, an = sp.an;
+    var CO3 = ANS.filter(function (q) { return q.sym === 'CO3'; })[0];
+    var HCO3 = ANS.filter(function (q) { return q.sym === 'HCO3'; })[0];
+    var NO2 = { sym: 'NO2', ch: 1, ar: 'نتريت', en: 'nitrite' };
+    var CL = { sym: 'Cl', ch: 1, ar: 'كلوريد', en: 'chloride' };
+    if (an.sym === 'CO3' && cat.sym === 'NH4') {
+      return mk([f], ['NH3', 'CO2', 'H2O'], 'تفكك', 'كربونات الأمونيوم بتتفكك لأمونيا وماء وثانى أكسيد الكربون.');
+    }
+    if (an.sym === 'HCO3' && cat.sym === 'NH4') {
+      return mk([f], ['NH3', 'CO2', 'H2O'], 'تفكك', 'بيكربونات الأمونيوم بتتفكك لأمونيا وماء وثانى أكسيد الكربون.');
+    }
+    if (an.sym === 'CO3') {
+      return mk([f], [oxideOf(cat), 'CO2'], 'تفكك', 'كربونات الفلز بتتفكك بالحرارة لأكسيد الفلز وثانى أكسيد الكربون.');
+    }
+    if (an.sym === 'HCO3' && HCO3) {
+      var L1 = lcm2(cat.ch, CO3.ch);
+      return mk([f], [ionicFormula(cat, L1 / cat.ch, CO3, L1 / CO3.ch), 'CO2', 'H2O'], 'تفكك',
+        'بيكربونات الفلز بتتفكك لكربونات وماء وثانى أكسيد الكربون.');
+    }
+    if (an.sym === 'ClO3') {
+      var L2 = lcm2(cat.ch, CL.ch);
+      return mk([f], [ionicFormula(cat, L2 / cat.ch, CL, L2 / CL.ch), 'O2'], 'تفكك',
+        'كلورات الفلز بتتفكك بالحرارة لكلوريد الفلز وأكسجين.');
+    }
+    if (an.sym === 'NO3' && ['K', 'Na', 'Li'].indexOf(cat.sym) >= 0) {
+      var L3 = lcm2(cat.ch, NO2.ch);
+      return mk([f], [ionicFormula(cat, L3 / cat.ch, NO2, L3 / NO2.ch), 'O2'], 'تفكك',
+        'نترات فلز نشط بتتفكك لنيتريت الفلز وأكسجين.');
+    }
+    if (an.sym === 'NO3') {
+      return mk([f], [oxideOf(cat), 'NO2', 'O2'], 'تفكك',
+        'نترات فلز غير نشط بتتفكك لأكسيد الفلز وثانى أكسيد النيتروجين وأكسجين.');
+    }
+    return null;
+  }
+
   function predict(reactants) {
     var out = [];
     if (!reactants || !reactants.length) return out;
     var infos = reactants.map(classify);
-    if (infos.length === 1) return out;
+    if (infos.length === 1) {
+      var d1 = decompose(infos[0]);
+      if (d1) out.push(d1);
+      return out;
+    }
     if (infos.length === 3) {
       var key3 = reactants.slice().sort().join('|');
       THREE.forEach(function (t) {
