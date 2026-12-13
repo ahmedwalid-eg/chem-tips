@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/detect.css?v=20261232d">
+<link rel="stylesheet" href="assets/css/detect.css?v=20261232e">
 </head>
 <body>
 <div class="wrap">
@@ -170,7 +170,8 @@
       col.className = 'tubeCol';
       col.innerHTML =
         '<div class="tube" data-i="' + i + '">' +
-        '<div class="liquid" style="background:' + TUBE_START + '"></div>' +
+        '<div class="liquid" style="background-color:' + TUBE_START + '"></div>' +
+        '<div class="glass"></div>' +
         '<div class="shine"></div>' +
         '<span class="bub" style="left:12px"></span><span class="bub"></span><span class="bub"></span>' +
         '</div>' +
@@ -209,7 +210,7 @@
           else { color = BENEDICT_COLOR.high; text = 'أحمر طوبى (جلوكوز كتير)'; }
         } else { color = BENEDICT_COLOR.none; text = 'فضل أزرق (مفيش تغيير)'; }
       }
-      liq.style.background = color;
+      liq.style.backgroundColor = color;
       state.notes.push({ tube: i, reagent: reagent, text: text, color: color });
       state.seen[i][reagent] = true;
       state.tests++;
@@ -381,7 +382,7 @@
   showBest();
 
   /* رقم إصدار للتحقق */
-  window.DETECT_VERSION = '20261232d';
+  window.DETECT_VERSION = '20261232e';
 })();
 </script>
 </body>
