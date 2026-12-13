@@ -176,6 +176,7 @@ img{display:block;max-width:100%}
   background:radial-gradient(120% 90% at 100% 0%, rgba(45,212,191,.10), transparent 60%);
   opacity:0;transition:opacity .25s ease;
 }
+a.card{text-decoration:none;color:inherit}
 .card.on{border-color:rgba(45,212,191,.34);box-shadow:0 calc(14 * var(--p)) calc(30 * var(--p)) rgba(0,0,0,.45), 0 0 0 1px rgba(45,212,191,.12) inset}
 .card.on::after{opacity:1}
 .card.on:active{transform:scale(.977)}
