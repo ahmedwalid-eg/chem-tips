@@ -108,6 +108,12 @@ body{
 .note .empty{font-size:11px;color:#7f9bb0}
 
 /* أزرار أسفل */
+.howto{margin-top:14px;background:rgba(7,26,38,.66);border:1px solid rgba(127,231,214,.22);
+  border-radius:16px;padding:12px 14px;font-size:12px;line-height:1.9;color:#cfe6f1}
+.howto b{display:block;margin-bottom:4px;color:#7FE7D6;font-size:12.5px}
+.howto ol{margin:0;padding-inline-start:18px}
+.howto li{margin-bottom:2px}
+.howto .best{margin:8px 0 0;font-size:11px;color:#ffd75e}
 .flow{margin:10px 2px 0;font-size:11px;line-height:1.8;color:#8fb3c6;text-align:center}
 .actions{margin-top:auto;display:flex;gap:8px}
 .actBtn{flex:1;font-family:inherit;font-size:14px;font-weight:800;border:0;border-radius:14px;padding:13px 10px;cursor:pointer}
