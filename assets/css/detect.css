@@ -135,21 +135,40 @@ body{
 .tubes.bathing .tube{transform:translateY(-6px)}
 .tubes.bathing .tubeTag{opacity:0}
 
-/* الكواشف */
-.reagents{display:flex;gap:8px;margin-top:12px}
-.rBtn{flex:1;font-family:inherit;font-size:14px;font-weight:800;color:#08222e;cursor:pointer;
-  border:1px solid rgba(255,255,255,.35);border-radius:14px;padding:12px 8px;
-  display:flex;flex-direction:column;align-items:center;gap:2px;
-  box-shadow:0 6px 0 -1px rgba(6,26,34,.75), 0 14px 20px rgba(0,0,0,.45),
-    inset 0 2px 0 rgba(255,255,255,.65), inset 0 -8px 14px rgba(0,0,0,.28);
-  transition:transform .1s ease, box-shadow .1s ease}
-.rBtn small{font-size:10px;font-weight:600;opacity:.8}
-.rBtn[data-reagent="iodine"]{background:linear-gradient(180deg,#f7df85,#e5bd3c 48%,#c99a1e)}
-.rBtn[data-reagent="benedict"]{background:linear-gradient(180deg,#a8d3ff,#5b96e6 48%,#2f66bd);color:#04121f}
-.rBtn:disabled{opacity:.45;filter:grayscale(.35)}
-.rBtn:active{transform:translateY(4px);
-  box-shadow:0 2px 0 -1px rgba(6,26,34,.75), 0 5px 10px rgba(0,0,0,.4),
-    inset 0 2px 0 rgba(255,255,255,.5), inset 0 -5px 10px rgba(0,0,0,.35)}
+/* الكواشف — زجاجات تتسحب بالإصبع */
+.tray{margin-top:6px;display:flex;flex-direction:column;align-items:center;gap:4px;position:relative}
+.bottles{display:flex;gap:34px;align-items:flex-end;justify-content:center;padding-top:10px}
+.bottle{position:relative;font-family:inherit;background:none;border:0;padding:0;cursor:grab;touch-action:none;
+  display:flex;flex-direction:column;align-items:center;gap:4px;color:#eaf4fb;
+  transition:transform .15s ease, filter .15s ease, opacity .15s ease}
+.bottle:active{cursor:grabbing}
+.bBody{position:relative;display:block;width:58px;height:82px;border-radius:12px 12px 16px 16px;overflow:hidden;
+  background:linear-gradient(90deg,rgba(255,255,255,.55) 0 4px,rgba(255,255,255,.14) 4px 9px,rgba(255,255,255,.02) 42%,rgba(255,255,255,.14) 78%,rgba(255,255,255,.42) 100%);
+  border:1.5px solid rgba(210,240,255,.6);
+  box-shadow:inset -8px 0 14px -6px rgba(0,0,0,.5),inset 8px 0 12px -6px rgba(255,255,255,.4),
+    0 10px 18px -6px rgba(0,0,0,.6),0 3px 6px rgba(0,0,0,.4)}
+.bCap{position:absolute;left:50%;top:-2px;transform:translateX(-50%);width:24px;height:11px;border-radius:4px 4px 2px 2px;z-index:3;
+  background:linear-gradient(180deg,#f6fafc,#c2d2dc 58%,#8ea2b0);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 2px 4px rgba(0,0,0,.5)}
+.bFill{position:absolute;left:0;right:0;bottom:0;height:64%;background-color:#c9a227;
+  background-image:linear-gradient(180deg,rgba(255,255,255,.45),rgba(255,255,255,.08) 22%,rgba(0,0,0,.22) 68%,rgba(0,0,0,.45));
+  box-shadow:inset 0 6px 8px -5px rgba(255,255,255,.6),inset 0 -12px 16px -8px rgba(0,0,0,.5)}
+.bottle[data-reagent="benedict"] .bFill{background-color:#2f6fd0}
+.bShine{position:absolute;left:7px;top:10px;width:6px;bottom:16px;border-radius:6px;
+  background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,.15) 60%,rgba(255,255,255,0));filter:blur(1px)}
+.bLabel{position:absolute;left:4px;right:4px;bottom:8px;text-align:center;font-size:9px;font-weight:800;color:#08222e;
+  background:rgba(255,255,255,.88);border-radius:4px;padding:1px 0;box-shadow:0 1px 2px rgba(0,0,0,.45)}
+.bName{font-size:11px;font-weight:800;color:#dff3ff;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.bottle.lifting{opacity:.35;transform:scale(.94)}
+.bottle.held{transform:translateY(-5px);filter:drop-shadow(0 0 10px rgba(255,215,94,.85))}
+.trayHint{margin:2px 0 0;height:14px;font-size:10.5px;color:#8fb3c6;text-align:center;white-space:nowrap}
+.ghost{position:fixed;left:0;top:0;z-index:120;pointer-events:none;will-change:transform;
+  filter:drop-shadow(0 18px 20px rgba(0,0,0,.6))}
+.tube.hot{border-color:#7FE7D6;
+  box-shadow:0 0 0 3px rgba(127,231,214,.45),0 0 26px rgba(127,231,214,.55),0 18px 28px -6px rgba(0,0,0,.6)}
+.tube.hot::after{content:"";position:absolute;inset:2px;border-radius:inherit;pointer-events:none;
+  border:2px dashed rgba(127,231,214,.8);animation:ringPulse .9s ease-in-out infinite}
+@keyframes ringPulse{0%,100%{opacity:.35}50%{opacity:1}}
 
 /* الدفتر */
 .bathMsg{position:absolute;left:50%;bottom:0;transform:translateX(-50%);white-space:nowrap;
