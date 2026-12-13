@@ -31,13 +31,13 @@
 .ph-nuts{background-image:var(--img-food-nuts)}
 
 /* السلال: صور سلال مضفورة واقعية */
-.basket{aspect-ratio:1.16/1; max-width:150px; background-repeat:no-repeat; background-position:center bottom; background-size:contain;
+.basket{aspect-ratio:1.16/1; max-width:172px; background-repeat:no-repeat; background-position:center bottom; background-size:contain;
   justify-content:flex-end}
 .basket .handle{display:none}
 .basket .weave{background:none; border:0; box-shadow:none; padding:0; height:100%; display:flex;
   align-items:flex-end; justify-content:center}
 .basket .weave::before{display:none}
-.basket .plaque{position:absolute; inset-inline:18%; bottom:8%;
+.basket .plaque{position:absolute; inset-inline:22%; bottom:7%;
   background:linear-gradient(180deg,var(--c1),var(--c2));
   border:1.5px solid rgba(255,255,255,.55); border-radius:10px; padding:3px 3px 4px;
   box-shadow:0 3px 8px rgba(0,0,0,.32), 0 1px 0 rgba(255,255,255,.35) inset}
