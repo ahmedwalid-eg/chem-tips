@@ -65,7 +65,7 @@
     'coconut': '<circle cx="24" cy="26" r="14" fill="#8a5a33"/><circle cx="24" cy="26" r="9" fill="#fdfaf2"/><path d="M24 26c0-3 2-5 4-6" stroke="#d8cfbb" stroke-width="1.8" fill="none"/>',
     'nuts': '<g fill="#b9823f"><ellipse cx="16" cy="30" rx="7" ry="9" transform="rotate(-18 16 30)"/><ellipse cx="30" cy="30" rx="7" ry="9" transform="rotate(16 30 30)"/><ellipse cx="23" cy="18" rx="6" ry="8"/></g>',
   };
-  function foodArt(id) { return '<svg viewBox="0 0 48 48" aria-hidden="true">' + (FOOD[id] || '') + '</svg>'; }
+  function foodArt(id) { return '<i class="ph ph-' + id + '"></i>'; }
 
   var PER_LEVEL = 10, TIME_PER_LEVEL = 105;
 
