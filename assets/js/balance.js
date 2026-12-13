@@ -18,6 +18,24 @@
     });
   }
   var AUTO_EQ = {};   /* معادلات مولّدة بقواعد التفاعل — بنحفظها مرة واحدة فى البنك */
+  /* كل معادلة لازم يكون ليها معاملات محفوظة أرقام:
+     نصلّح أى معاملات متخزنة كنصوص، ونحسب الناقص بقواعد الوزن الآلى. */
+  (function fixCoefs() {
+    var fixed = 0, filled = 0;
+    BANK.forEach(function (e) {
+      var need = e.r.length + e.p.length;
+      if (e.c && e.c.length === need) {
+        if (e.c.some(function (v) { return typeof v !== 'number'; })) { e.c = e.c.map(Number); fixed++; }
+        return;
+      }
+      if (RULES && RULES.solve) {
+        var sol = RULES.solve(e.r, e.p);
+        var c = Array.isArray(sol) ? sol : (sol && sol.c);
+        if (c && c.length === need && c.every(function (v) { return v > 0; })) { e.c = c.map(Number); filled++; }
+      }
+    });
+    if (window.console && console.info) console.info('[bank] coefs fixed=' + fixed + ' filled=' + filled + ' total=' + BANK.length);
+  })();
 
   /* لون CPK + نصف قطر نسبى (فان دير فالس) لكل عنصر */
   var ELEM = {
@@ -32,7 +50,7 @@
     Mn: { c: '#9C7AC7', r: 205 }, X:  { c: '#8DA0BA', r: 170 }
   };
   /* أقصى معامل يقدر الطالب يوصله — عشان المعادلات اللى أقل معاملاتها كبير (البنزين ١٥، الأوكتان ٢٥) */
-  var MAXCOEF = 25;
+  var MAXCOEF = 35;   /* أعلى معامل فى البنك 31 (احتراق C10H22) — لازم السقف يعدّيه */
   function elemOf(sym) { return ELEM[sym] || ELEM.X; }
   var RU = 11.8;
   function rrel(sym) {
@@ -1811,7 +1829,7 @@
     var c = coefs(), p = pr();
     if (!p) return;
     if (p.lock && eq() && i >= eq().r.length) return;
-    c[i] = Math.min(MAXCOEF, Math.max(1, c[i] + d));
+    c[i] = Math.min(MAXCOEF, Math.max(1, Number(c[i]) + d));
     p.solved = false; p.msg = ''; p.culprit = -1; p.diff = [];
     histPush(state.i, { k: 'c', c: c.slice() });
     render();
