@@ -163,12 +163,12 @@
 .standWrap .hint .arrow{width:28px; height:20px; margin:0; transform:none}
 .standWrap .hint .hand{display:none}
 
-/* رفع كل الشغل ١٥px لفوق (الاسم · الصورة · الستاند · التلميح · التربيزة · السلال) */
-.standWrap{top:223px}
-#slotFat{top:363px}
-#slotProt{top:396.8px}
-#slotPoly{top:421px}
-#slotOligo{top:420.7px}
-#slotDi{top:392.4px}
-#slotMono{top:368.7px}
-.board::before{top:424px}
+/* رفع كل الشغل ٥٠px لفوق من الأصل (الاسم · الصورة · الستاند · التلميح · التربيزة · السلال) */
+.standWrap{top:188px}
+#slotFat{top:328px}
+#slotProt{top:361.8px}
+#slotPoly{top:386px}
+#slotOligo{top:385.7px}
+#slotDi{top:357.4px}
+#slotMono{top:333.7px}
+.board::before{top:389px}
