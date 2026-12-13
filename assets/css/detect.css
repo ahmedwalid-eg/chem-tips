@@ -3,8 +3,7 @@
 html,body{margin:0;padding:0;height:100%;overflow:hidden;overscroll-behavior:none}
 body{
   font-family:'Noto Sans Arabic',system-ui,-apple-system,sans-serif;
-  background:
-    radial-gradient(120% 80% at 50% 0%, #10304a 0%, #0a2233 42%, #071a26 100%);
+  background:#0d0d0d;
   color:#eaf4fb;
   display:flex;justify-content:center;align-items:flex-start;
 }
@@ -16,7 +15,8 @@ body{
 
 /* ===== هيدر ===== */
 .top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:30px}
-.brand{display:flex;align-items:center;gap:4px;color:#ffd75e;text-decoration:none;font-weight:800;font-size:13px}
+.brand{display:flex;align-items:center;gap:4px;color:#707DFF;text-decoration:none;font-weight:800;font-size:13px}
+.brand svg path{stroke:#707DFF}
 .brand svg{width:17px;height:17px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
 .scoreBox{font-size:12px;color:#bfe6f5;border-radius:999px;padding:3px 10px;
   background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.04));
@@ -30,9 +30,9 @@ body{
   border:2px solid #ffd75e;
   box-shadow:0 8px 0 -3px #082f3c, 0 16px 26px rgba(0,0,0,.45),
     inset 0 2px 0 rgba(255,255,255,.35), inset 0 -10px 18px rgba(0,0,0,.35)}
-.banner h1{margin:0;font-size:19px;font-weight:800;color:#fff;
+.banner h1{margin:0;font-size:19px;font-weight:800;color:#FFFFFF;
   text-shadow:0 1px 0 rgba(0,0,0,.4), 0 3px 8px rgba(0,0,0,.55)}
-.sub{margin:6px 0 0;text-align:center;font-size:12px;color:#bfe6f5}
+.sub{margin:6px 0 0;text-align:center;font-size:12px;color:#999999}
 
 /* ===== كروت التجارب ===== */
 .expCards{margin-top:16px;display:flex;flex-direction:column;gap:10px}
@@ -167,7 +167,7 @@ body{
 .bName{font-size:11px;font-weight:800;color:#dff3ff;text-shadow:0 1px 3px rgba(0,0,0,.7)}
 .bottle.lifting{opacity:.35;transform:scale(.94)}
 .bottle.held{transform:translateY(-5px);filter:drop-shadow(0 0 10px rgba(255,215,94,.85))}
-.trayHint{margin:0 0 2px;height:14px;font-size:10.5px;color:#8fb3c6;text-align:center;white-space:nowrap}
+.trayHint{margin:0 0 2px;height:14px;font-size:10.5px;color:#999999;text-align:center;white-space:nowrap}
 .ghost{position:fixed;left:0;top:0;z-index:120;pointer-events:none;will-change:transform;
   filter:drop-shadow(0 18px 20px rgba(0,0,0,.6))}
 .tube.hot{border-color:#7FE7D6;
@@ -203,7 +203,7 @@ body{
 .howto ol{margin:0;padding-inline-start:18px}
 .howto li{margin-bottom:2px}
 .howto .best{margin:8px 0 0;font-size:11px;color:#ffd75e}
-.flow{margin:10px 2px 0;font-size:11px;line-height:1.8;color:#8fb3c6;text-align:center}
+.flow{margin:10px 2px 0;font-size:11px;line-height:1.8;color:#999999;text-align:center}
 .actions{margin-top:auto;display:flex;gap:8px}
 .actBtn{flex:1;font-family:inherit;font-size:14px;font-weight:800;border:1px solid rgba(255,255,255,.28);border-radius:14px;padding:13px 10px;cursor:pointer;
   box-shadow:0 6px 0 -1px rgba(4,20,26,.75), 0 14px 22px rgba(0,0,0,.45),
