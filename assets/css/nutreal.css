@@ -3,7 +3,7 @@
 /* الكارت: صورة فوتوغرافية بدل الرسم */
 .cardArt{height:88px; background-repeat:no-repeat; background-position:center; background-size:contain}
 .cardArt svg{display:none}
-.ph{display:block; width:100%; height:100%; background-repeat:no-repeat; background-position:center; background-size:contain;
+.ph{display:block; width:100%; height:100%; background-repeat:no-repeat; background-position:bottom center; background-size:contain;
   filter:drop-shadow(0 3px 3px rgba(0,0,0,.18))}
 .ph-honey{background-image:var(--img-food-honey)}
 .ph-grapes{background-image:var(--img-food-grapes)}
@@ -79,12 +79,12 @@
 
 /* طربيزة نص دايرة بدل الرفين */
 .board{position:relative; padding-top:2px; overflow:visible; justify-content:flex-start}
-.board::before{content:""; position:absolute; z-index:0; left:0; right:0; top:20%; bottom:25%;
-  border-radius:12px 12px 50% 50% / 12px 12px 52% 52%;
+.board::before{content:""; position:absolute; z-index:0; left:0; right:0; top:12%; bottom:15%;
+  border-radius:12px 12px 50% 50% / 12px 12px 90px 90px;
   background:
     radial-gradient(ellipse at 50% 2%, rgba(255,255,255,.38), rgba(255,255,255,0) 58%),
-    repeating-linear-gradient(88deg, rgba(92,52,18,.15) 0 2px, rgba(255,242,224,.07) 2px 9px, rgba(92,52,18,.09) 9px 17px),
-    repeating-linear-gradient(91deg, rgba(120,70,30,.06) 0 27px, rgba(255,255,255,.05) 27px 61px),
+    repeating-linear-gradient(2deg, rgba(92,52,18,.15) 0 2px, rgba(255,242,224,.07) 2px 9px, rgba(92,52,18,.09) 9px 17px),
+    repeating-linear-gradient(179deg, rgba(120,70,30,.06) 0 27px, rgba(255,255,255,.05) 27px 61px),
     linear-gradient(180deg,#f2c58f,#d1955a 46%,#a86c3c 80%,#8a5730);
   box-shadow:
     0 26px 44px rgba(0,0,0,.55),
@@ -92,18 +92,55 @@
     inset 0 -22px 30px rgba(0,0,0,.42),
     inset 0 14px 26px rgba(255,255,255,.26)}
 .board .tier,.board .msg{position:relative; z-index:1}
-.board .msg{position:relative; z-index:2; margin:14px 0 0}
+.board .msg{position:relative; z-index:2; margin:30px 0 0}
 .shelf{display:none}
 .rowTop{grid-template-columns:1fr 1.25fr 1fr; gap:6px; padding-inline:4px}
-.tier+.tier{margin-top:104px}
+.tier+.tier{margin-top:211px}
 .rowTop .slot:first-child{transform:translateY(-4px)}
 .rowTop .slot:last-child{transform:translateY(-4px)}
 .rowBottom{gap:4px; margin-inline:0; padding-inline:6px; align-items:flex-end}
-.rowBottom .slot:nth-child(1),.rowBottom .slot:nth-child(4){transform:translateY(-4px)}
+.rowBottom .slot:nth-child(1),.rowBottom .slot:nth-child(4){transform:translateY(-28px)}
 .rowBottom .slot:nth-child(2),.rowBottom .slot:nth-child(3){transform:translateY(4px)}
 .basket{max-width:118px}
 /* الستاند يلزق تحت الأكل */
-.standWrap{padding-top:22px}
+.standWrap{padding-top:22px; transform:translateY(145px)}
 .pedestal{margin-top:0; z-index:1; width:66%; height:52px}
-.cardName{position:absolute; z-index:3; left:50%; transform:translateX(-50%); bottom:-4px;
+.cardName{position:absolute; z-index:3; left:50%; transform:translateX(-50%); bottom:-84px;
   white-space:nowrap; font-size:14px; padding:2px 10px; background:rgba(9,40,52,.42); border-radius:999px}
+
+/* ===== كاونتر بار خشب منحنى (American kitchen bar) — صف واحد من السلال على الحرف ===== */
+.board{display:block; position:relative; min-height:633px; padding:0; overflow:visible}
+.tier,.rowTop,.rowBottom{display:contents}
+.board::before{content:""; position:absolute; z-index:0; left:-10px; right:-10px; top:52px; height:473px;
+  border-radius:0 0 50% 50% / 0 0 58px 58px;
+  background:
+    radial-gradient(ellipse at 50% -6%, rgba(255,255,255,.45), rgba(255,255,255,0) 62%),
+    repeating-linear-gradient(2deg, rgba(92,52,18,.16) 0 2px, rgba(255,242,224,.08) 2px 9px, rgba(92,52,18,.10) 9px 17px),
+    repeating-linear-gradient(179deg, rgba(120,70,30,.06) 0 27px, rgba(255,255,255,.05) 27px 61px),
+    linear-gradient(180deg,#f6cd9b,#dda163 42%,#b3784a 76%,#8f5c34);
+  box-shadow:
+    0 32px 54px rgba(0,0,0,.62),
+    inset 0 -34px 0 rgba(120,70,32,.72),
+    inset 0 -34px 38px rgba(0,0,0,.46),
+    inset 0 -2px 0 rgba(255,226,190,.35),
+    inset 0 20px 34px rgba(255,255,255,.30)}
+.board::after{content:""; position:absolute; z-index:0; left:-10px; right:-10px; top:52px; height:16px;
+  background:linear-gradient(180deg,rgba(255,255,255,.30),rgba(255,255,255,0))}
+.board .slot{position:absolute; z-index:2; width:56px; transform:none!important}
+#slotMono {left:284px; top:387px}
+#slotDi   {left:228px; top:407px}
+#slotOligo{left:172px; top:414px}
+#slotPoly {left:116px; top:414px}
+#slotProt {left:60px;  top:407px}
+#slotFat  {left:4px;   top:387px}
+.standWrap{position:absolute; z-index:3; left:50%; transform:translateX(-50%); top:120px; width:145px; padding-top:0}
+.standWrap .hint{position:absolute; top:-52px; left:50%; transform:translateX(-50%) scale(.8); width:150px}
+.card{width:145px; max-width:none; margin:0 auto}
+.cardArt{height:180px}
+.cardName{bottom:-72px; font-size:13px; padding:2px 9px}
+.pedestal{width:81px; height:52px; margin:0 auto}
+.basket{max-width:56px; aspect-ratio:1/1.42; background-size:contain; background-position:center top}
+.basket .plaque{inset-inline:2%; bottom:0; padding:2px 1px 3px; border-radius:8px 8px 6px 6px}
+.basket .plaque .nm{font-size:8.5px; line-height:1.1}
+.basket .plaque .ex{font-size:6.5px; line-height:1.1}
+.board .msg{position:absolute; left:0; right:0; top:543px; margin:0}
