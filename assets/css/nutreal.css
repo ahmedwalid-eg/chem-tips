@@ -79,8 +79,8 @@
 
 /* طربيزة نص دايرة بدل الرفين */
 .board{position:relative; padding-top:8px; overflow:visible}
-.board::before{content:""; position:absolute; z-index:0; left:0; right:0; top:27%; bottom:13%;
-  border-radius:50%;
+.board::before{content:""; position:absolute; z-index:0; left:1px; right:1px; top:30%; bottom:21%;
+  border-radius:10px 10px 50% 50% / 10px 10px 48% 48%;
   background:
     radial-gradient(ellipse at 50% 14%, rgba(255,255,255,.30), rgba(255,255,255,0) 62%),
     repeating-linear-gradient(93deg, rgba(110,64,26,.20) 0 2px, rgba(255,255,255,.06) 2px 7px, rgba(110,64,26,.12) 7px 12px),
