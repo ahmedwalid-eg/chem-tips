@@ -152,3 +152,13 @@
 .nameRow .hint span{display:inline; white-space:nowrap}
 .nameRow .hint .arrow{width:26px; height:20px; margin:0; flex:0 0 auto; transform:scaleX(-1)}
 .nameRow .hint .hand{display:none}
+
+/* تلميح السحب جنب صورة الصنف (مش على سطر الاسم) */
+.standWrap .hint{position:absolute; top:44px; right:-92px; left:auto; width:82px;
+  display:flex; flex-direction:column; align-items:center; gap:2px;
+  transform:none; font-size:11px; line-height:1.15; color:#fff; z-index:6;
+  text-shadow:0 2px 6px rgba(0,0,0,.9), 0 0 2px rgba(0,0,0,.8);
+  filter:drop-shadow(0 2px 4px rgba(0,0,0,.55))}
+.standWrap .hint span{display:block; white-space:nowrap}
+.standWrap .hint .arrow{width:34px; height:26px; margin:0; transform:none}
+.standWrap .hint .hand{display:none}
