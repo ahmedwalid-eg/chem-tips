@@ -841,6 +841,109 @@
   ];
 
   /* ---------------- التنبؤ ---------------- */
+  /* ---------------- مجموعات عضوية: ألدهيد · كيتون · كحول · أمين · فينول ---------------- */
+  var ALDEHYDES = {
+    'HCHO': { acid: 'HCOOH', salt: 'HCOONH4', alc: 'CH3OH', cn: 'HOCH2CN' },
+    'CH3CHO': { acid: 'CH3COOH', salt: 'CH3COONH4', alc: 'C2H5OH', cn: 'CH3CH(OH)CN' },
+    'C2H5CHO': { acid: 'C2H5COOH', salt: 'C2H5COONH4', alc: 'C3H7OH', cn: 'C2H5CH(OH)CN' },
+    'C6H5CHO': { acid: 'C6H5COOH', salt: 'C6H5COONH4', alc: 'C6H5CH2OH', cn: 'C6H5CH(OH)CN' }
+  };
+  var ALCOHOLS_FROM = {
+    'CH3OH': { ald: 'HCHO', alk: 'CH3ONa' },
+    'C2H5OH': { ald: 'CH3CHO', alk: 'C2H5ONa' },
+    'C3H7OH': { ald: 'C2H5CHO', alk: 'C3H7ONa' }
+  };
+  var AMINES = { 'CH3NH2': 'CH3NH3Cl', 'C2H5NH2': 'C2H5NH3Cl', 'C6H5NH2': 'C6H5NH3Cl' };
+  var HALIDES = {
+    'CH3Cl': { alc: 'CH3OH', alkene: 'CH2' },
+    'C2H5Cl': { alc: 'C2H5OH', alkene: 'C2H4' },
+    'C2H5Br': { alc: 'C2H5OH', alkene: 'C2H4' },
+    'C3H7Cl': { alc: 'C3H7OH', alkene: 'C3H6' },
+    'C3H7Br': { alc: 'C3H7OH', alkene: 'C3H6' },
+    'C6H5Br': { alc: 'C6H5OH', alkene: 'C6H4' },
+    'C6H5Cl': { alc: 'C6H5OH', alkene: 'C6H4' }
+  };
+  /* ألدهيد + كاشف تولنز → ملح الأمونيوم + فضة */
+  rule('organic', 'other', function (A, B) {
+    var a = ALDEHYDES[A.f];
+    if (!a || B.f !== 'Ag(NH3)2OH') return null;
+    return mk([A.f, B.f], [a.salt, 'Ag', 'NH3', 'H2O'], 'أكسدة واختزال',
+      'كاشف تولنز: الألدهيد بيتأكسد لملح الحمض والفضة بتترسب مرآة لامعة.', 'حمّام مائى دافئ');
+  });
+  /* ألدهيد + هيدروكسيد نحاس ثنائى (كاشف فهلنج) */
+  rule('organic', 'base', function (A, B) {
+    var a = ALDEHYDES[A.f];
+    if (!a || B.f !== 'Cu(OH)2') return null;
+    return mk([A.f, B.f], [a.acid, 'Cu2O', 'H2O'], 'أكسدة واختزال',
+      'كاشف فهلنج: الألدهيد بيختزل النحاس الثنائى لأكسيد نحاسوز أحمر.', 'تسخين');
+  });
+  /* ألدهيد/كيتون + هيدروجين → كحول */
+  rule('organic', 'nonmetal', function (A, B) {
+    if (B.f !== 'H2') return null;
+    var a = ALDEHYDES[A.f];
+    if (a) return mk([A.f, 'H2'], [a.alc], 'أكسدة واختزال', 'هدرجة الألدهيد بترجّعه لكحول أولى.', 'حفاز Ni');
+    if (A.f === 'CH3COCH3') return mk([A.f, 'H2'], ['C3H7OH'], 'أكسدة واختزال', 'هدرجة الكيتون بترجّعه لكحول ثانوى.', 'حفاز Ni');
+    return null;
+  });
+  /* كحول + أكسيد نحاس ساخن → ألدهيد */
+  rule('organic', 'basicOxide', function (A, B) {
+    var al = ALCOHOLS_FROM[A.f];
+    if (!al || B.f !== 'CuO') return null;
+    return mk([A.f, B.f], [al.ald, 'Cu', 'H2O'], 'أكسدة واختزال',
+      'أكسدة الكحول الأول بيدّى ألدهيد، والنحاس الثنائى بيترجع نحاس أحمر.', 'تسخين');
+  });
+  /* كحول + صوديوم → ألكوكسيد + هيدروجين */
+  rule('organic', 'metal', function (A, B) {
+    var al = ALCOHOLS_FROM[A.f];
+    if (!al || B.f !== 'Na') return null;
+    return mk([A.f, B.f], [al.alk, 'H2'], 'إحلال بسيط',
+      'الصوديوم بيحل محل هيدروجين مجموعة الهيدروكسيل وينتج ألكوكسيد وهيدروجين.');
+  });
+  /* فينول + صوديوم / قلوى */
+  rule('organic', 'metal', function (A, B) {
+    if (A.f !== 'C6H5OH' || B.f !== 'Na') return null;
+    return mk([A.f, B.f], ['C6H5ONa', 'H2'], 'إحلال بسيط',
+      'الفينول بيتفاعل مع الصوديوم وينتج فينوكسيد الصوديوم وهيدروجين.');
+  });
+  rule('organic', 'base', function (A, B) {
+    if (A.f !== 'C6H5OH' || !B.sp || B.sp.an.sym !== 'OH') return null;
+    return mk([A.f, B.f], ['C6H5ONa', 'H2O'], 'تعادل',
+      'الفينول حمض ضعيف، بيذوب فى القلوى ويكوّن فينوكسيد الصوديوم.');
+  });
+  /* أمين + حمض → ملح أمونيومى */
+  rule('other', 'acid', function (A, B) {
+    var salt = AMINES[A.f];
+    if (!salt || B.f !== 'HCl') return null;
+    return mk([A.f, B.f], [salt], 'تعادل',
+      'الأمين بياخد بروتون من الحمض ويكوّن ملح أمونيومى ذواب.');
+  });
+  /* هالوجين عضوى + قلوى مائى → كحول */
+  rule('other', 'base', function (A, B) {
+    var h = HALIDES[A.f];
+    if (!h || !B.sp || B.sp.an.sym !== 'OH') return null;
+    var cat = B.sp.cat, hal = A.f.replace(/^.*?([A-Z][a-z]?)$/, '$1');
+    var an = { sym: hal, ch: 1, ar: hal === 'Cl' ? 'كلوريد' : 'بروميد', en: hal === 'Cl' ? 'chloride' : 'bromide' };
+    var L = lcm2(cat.ch, 1);
+    return mk([A.f, B.f], [h.alc, ionicFormula(cat, L / cat.ch, an, L) ], 'إحلال بسيط',
+      'الهالوجين العضوى بيتحلل بالقلوى المائى لكحول وهاليد الصوديوم.', 'محلول مائى · تسخين');
+  });
+  /* كحول + هاليد هيدروجين → هاليد عضوى */
+  rule('organic', 'acid', function (A, B) {
+    var al = ALCOHOLS_FROM[A.f];
+    if (!al || (B.f !== 'HBr' && B.f !== 'HCl' && B.f !== 'HI')) return null;
+    var map = { C2H5OH: { HBr: 'C2H5Br', HCl: 'C2H5Cl', HI: 'C2H5I' }, CH3OH: { HBr: 'CH3Br', HCl: 'CH3Cl', HI: 'CH3I' }, C3H7OH: { HBr: 'C3H7Br', HCl: 'C3H7Cl', HI: 'C3H7I' } };
+    var prod = map[A.f] && map[A.f][B.f];
+    if (!prod) return null;
+    return mk([A.f, B.f], [prod, 'H2O'], 'إحلال بسيط',
+      'الكحول مع هاليد هيدروجين بيدّى هاليد الألكيل وماء (استبدال مجموعة OH).');
+  });
+  /* كيتون + HCN → سيانوهيدرين */
+  rule('organic', 'acid', function (A, B) {
+    if (A.f !== 'CH3COCH3' || B.f !== 'HCN') return null;
+    return mk([A.f, B.f], ['(CH3)2C(OH)CN'], 'اتحاد',
+      'إضافة HCN على مجموعة الكربونيل فى الكيتون بتدى سيانوهيدرين.');
+  });
+
   /* ---------------- أحماض وكحولات وإسترات ---------------- */
   var ALCOHOLS = { 'CH3OH': 'CH3', 'C2H5OH': 'C2H5', 'C3H7OH': 'C3H7', 'C4H9OH': 'C4H9' };
   var ESTERS = {
