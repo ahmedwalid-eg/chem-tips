@@ -9,8 +9,8 @@
 }
 
 .card{
-  display:flex;flex-direction:column;align-items:flex-start;gap:14px;
-  padding:24px;
+  display:flex;flex-direction:column;align-items:center;text-align:center;gap:16px;
+  padding:26px 24px;
   border-radius:38px;
   background:
     radial-gradient(130% 95% at 50% -18%,
@@ -31,7 +31,8 @@
 .card::after{display:none}
 
 .thumb{
-  position:static;left:auto;bottom:auto;
+  position:static;left:auto;bottom:auto;align-self:center;
+  margin:2px 0 2px;
   width:62px;height:62px;border-radius:0;
   background:none;border:0;overflow:visible;
 }
@@ -40,14 +41,14 @@
   filter:drop-shadow(0 6px 14px rgba(0,0,0,.45));
 }
 
-.cardTxt{padding-left:0;width:100%;gap:7px}
-.cardTop{width:100%;justify-content:space-between;gap:10px;align-items:flex-start}
+.cardTxt{padding-left:0;width:100%;gap:10px;align-items:center;text-align:center}
+.cardTop{width:100%;flex-direction:column;justify-content:center;align-items:center;gap:9px}
 .cardName{
   font-family:'Noto Kufi Arabic','Noto Sans Arabic',sans-serif;
   font-size:27px;font-weight:700;line-height:1.25;letter-spacing:0;color:#fff;
 }
 .cardDesc{
-  font-size:18px;font-weight:400;line-height:1.45;letter-spacing:0;color:#8A9BAD;
+  font-size:18px;font-weight:400;line-height:1.45;letter-spacing:0;color:#8A9BAD;text-align:center;
 }
 
 .tag{
@@ -57,5 +58,5 @@
 }
 .tag.on{background:rgba(255,255,255,.085);border-color:rgba(255,255,255,.13);color:#E9F0FA}
 
-.cardArrow{position:absolute;top:22px;left:22px;color:#5E6A7C;font-size:20px}
+.cardArrow{display:none}
 .cardLock{top:22px;left:22px;background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.08)}
