@@ -74,6 +74,7 @@
     { sym: 'Pb', ch: 2, ar: 'الرصاص', en: 'lead(II)' },
     { sym: 'Hg', ch: 2, ar: 'الزئبق', en: 'mercury(II)' },
     { sym: 'Al', ch: 3, ar: 'الألومنيوم', en: 'aluminium' },
+    { sym: 'Cr', ch: 2, ar: 'الكروم الثنائى', en: 'chromium(II)' },
     { sym: 'Cr', ch: 3, ar: 'الكروم الثلاثى', en: 'chromium(III)' },
     { sym: 'Fe', ch: 3, ar: 'الحديد الثلاثى', en: 'iron(III)' },
     { sym: 'Bi', ch: 3, ar: 'البزموت', en: 'bismuth(III)' },
@@ -228,7 +229,7 @@
     }
     /* أملاح الأحماض العضوية بتتكتب أنيون الأول: CH3COONa مش NaCH3COO */
     var ORG_FIRST = { 'CH3COO': 1, 'HCOO': 1, 'C6H5COO': 1, 'C2H5COO': 1 };
-    if (ORG_FIRST[an.sym]) return wrap(an.sym, anN) + wrap(cat.sym, catN);
+    if (ORG_FIRST[an.sym] && anN === 1) return wrap(an.sym, anN) + wrap(cat.sym, catN);
     return wrap(cat.sym, catN) + wrap(an.sym, anN);
   }
 
@@ -274,7 +275,7 @@
   var NONMETALS = { H: 1, C: 1, N: 1, O: 1, F: 1, Si: 1, P: 1, S: 1, Cl: 1, Br: 1, I: 1, B: 1 };
   var HALOGENS = { F: 1, Cl: 1, Br: 1, I: 1 };
   var HALIDE_AN = { F: 'F', Cl: 'Cl', Br: 'Br', I: 'I' };
-  var ACTIVITY = ['K', 'Ba', 'Ca', 'Na', 'Mg', 'Al', 'Zn', 'Cr', 'Fe', 'Sn', 'Pb', 'H', 'Cu', 'Hg', 'Ag', 'Pt', 'Au'];
+  var ACTIVITY = ['K', 'Ba', 'Ca', 'Na', 'Mg', 'Al', 'Mn', 'Zn', 'Cr', 'Fe', 'Sn', 'Pb', 'H', 'Cu', 'Hg', 'Ag', 'Pt', 'Au'];
   var HALOGEN_ACT = ['F', 'Cl', 'Br', 'I'];
   var COMMON_CHARGE = { Li: 1, Na: 1, K: 1, Ag: 1, Mg: 2, Ca: 2, Sr: 2, Ba: 2, Zn: 2, Cu: 2, Fe: 3, Sn: 2, Pb: 2, Hg: 2, Mn: 2, Co: 2, Ni: 2, Al: 3, Cr: 3, Ti: 4 };
   var NONMETAL_CHARGE = { F: 1, Cl: 1, Br: 1, I: 1, H: 1, O: 2, S: 2, N: 3, P: 3, C: 4, Si: 4, B: 3 };
@@ -462,6 +463,19 @@
 
   /* ---------------- قواعد التفاعل ---------------- */
   var RULES = [];
+  /* حالة التأكسد الافتراضية للفلز فى المحلول المائى (حمض مخفف · ملح) */
+  var AQUEOUS_STATE = { 'Fe': 2, 'Sn': 2, 'Mn': 2, 'Cr': 2, 'Co': 2, 'Ni': 2, 'Pb': 2, 'Cu': 2, 'Hg': 2, 'Au': 3 };
+
+  function catFor(sym, preferLow) {
+    var list = CAT_BY_SYM[sym] || [];
+    if (!list.length) return null;
+    if (preferLow && AQUEOUS_STATE[sym]) {
+      var low = list.filter(function (q) { return q.ch === AQUEOUS_STATE[sym]; })[0];
+      if (low) return low;
+    }
+    return list.filter(function (q) { return q.ch === (COMMON_CHARGE[sym] || 1); })[0] || list[0];
+  }
+
   function rule(a, b, fn) { RULES.push({ a: a, b: b, fn: fn }); }
 
   function ar(f) { var s = S[f]; return s ? s.ar : f; }
@@ -479,9 +493,9 @@
   rule('metal', 'acid', function (A, B) {
     var mi = ACTIVITY.indexOf(A.f), hi = ACTIVITY.indexOf('H');
     if (mi < 0 || mi > hi) return null;
+    if (B.f === 'HNO3') return null;   /* حمض نيتريك: بيدّى أكاسيد نيتروجين مش هيدروجين */
     var an = B.sp.an;
-    var cat = { sym: A.f, ch: A.charge, ar: CAT_BY_SYM[A.f][0].ar, en: CAT_BY_SYM[A.f][0].en };
-    var c1 = CAT_BY_SYM[A.f].filter(function (x) { return x.ch === A.charge; })[0] || cat;
+    var c1 = catFor(A.f, true) || { sym: A.f, ch: A.charge, ar: A.f, en: A.f };
     var n = lcm2(c1.ch, an.ch) / c1.ch, m = lcm2(c1.ch, an.ch) / an.ch;
     var salt = ionicFormula(c1, n, an, m);
     return mk([A.f, B.f], [salt, 'H2'], 'إحلال بسيط',
@@ -492,10 +506,12 @@
   rule('metal', 'salt', function (A, B) {
     var catSym = B.sp.cat.sym;
     if (!METALS[catSym] || catSym === A.f) return null;
+    if (B.sp.an.sym === 'O' || B.sp.an.sym === 'S') return null;   /* أكسيد/كبريتيد مش محلول ملح */
+    if (!soluble(B.f)) return null;
     var mi = ACTIVITY.indexOf(A.f), ci = ACTIVITY.indexOf(catSym);
     if (mi < 0 || ci < 0 || mi > ci) return null;
     var an = B.sp.an;
-    var mc = CAT_BY_SYM[A.f].filter(function (x) { return x.ch === (COMMON_CHARGE[A.f] || 1); })[0];
+    var mc = catFor(A.f, true);
     if (!mc) return null;
     var L = lcm2(mc.ch, an.ch);
     var salt = ionicFormula(mc, L / mc.ch, an, L / an.ch);
@@ -519,7 +535,11 @@
       return mk([A.f, 'H2'], [ionicFormula(mc0, Lh / mc0.ch, hyd, Lh / hyd.ch)], 'اتحاد',
         'فلز نشط + هيدروجين بالحرارة: اتحاد مباشر بيدّى هيدريد فلزى.');
     }
-    var mc = CAT_BY_SYM[A.f].filter(function (q) { return q.ch === (COMMON_CHARGE[A.f] || 1); })[0];
+    var HIGH = { 'Sn': 4, 'Fe': 3 };
+    var prefer = (x === 'S') ? catFor(A.f, true)
+      : (HIGH[A.f] ? (CAT_BY_SYM[A.f].filter(function (q) { return q.ch === HIGH[A.f]; })[0] || catFor(A.f, false))
+        : CAT_BY_SYM[A.f].filter(function (q) { return q.ch === (COMMON_CHARGE[A.f] || 1); })[0]);
+    var mc = prefer;
     if (!mc) return null;
     var an = ANS.filter(function (q) { return q.sym === x; })[0];
     if (!an) return null;
@@ -609,6 +629,7 @@
   /* حمض + كبريتيد → ملح + كبريتيد هيدروجين */
   rule('acid', 'salt', function (A, B) {
     if (B.an.sym !== 'S') return null;
+    if (A.f === 'H2O2') return null;
     var cat = B.sp.cat, an = A.sp.an;
     var L = lcm2(cat.ch, an.ch);
     var salt = ionicFormula(cat, L / cat.ch, an, L / an.ch);
@@ -632,6 +653,7 @@
     if (cat.sym === 'H') return null;
     if (anA.sym === 'O2') return null;   /* فوق أكسيد مش بيدخل إحلال مزدوج */
     if (anB.sym === 'CO3' || anB.sym === 'HCO3' || anB.sym === 'SO3' || anB.sym === 'S') return null;
+    if (anB.sym === 'HPO4' || anB.sym === 'H2PO4' || anB.sym === 'HSO4' || anB.sym === 'HS') return null;
     var L1 = lcm2(cat.ch, anA.ch);
     var salt1 = ionicFormula(cat, L1 / cat.ch, anA, L1 / anA.ch);
     var H = CATS.filter(function (q) { return q.sym === 'H'; })[0];
@@ -689,6 +711,7 @@
     var L2 = lcm2(catA.ch, anB.ch);
     var salt2 = ionicFormula(catA, L2 / catA.ch, anB, L2 / anB.ch);
     if (soluble(salt1) && soluble(salt2)) return null;
+    if (salt1 === A.f || salt2 === B.f || salt1 === B.f || salt2 === A.f) return null;
     return mk([A.f, B.f], [salt1, salt2], 'إحلال مزدوج',
       'قاعدة + ملح: أيونات بتتبادل، وهيدروكسيد الفلز اللى مش بيذوب بيترسّب (↓).');
   });
@@ -715,6 +738,10 @@
     if (!HALIDE_AN[anSym] || anSym === halo) return null;
     if (HALOGEN_ACT.indexOf(halo) > HALOGEN_ACT.indexOf(anSym)) return null;
     var cat = B.sp.cat;
+    if (cat.sym === 'Fe' && cat.ch === 2) {
+      var fe3 = CAT_BY_SYM['Fe'].filter(function (q) { return q.ch === 3; })[0];
+      if (fe3) cat = fe3;   /* الهالوجين بيأكسد الحديد الثنائى لثلاثى */
+    }
     var anNew = ANS.filter(function (q) { return q.sym === halo; })[0];
     var L = lcm2(cat.ch, anNew.ch);
     var salt = ionicFormula(cat, L / cat.ch, anNew, L / anNew.ch);
@@ -879,6 +906,6 @@
     ensureSpecies: ensureSpecies,
     nameIonic: nameIonic,
     note: note,
-    version: 4
+    version: 6
   };
 })();
