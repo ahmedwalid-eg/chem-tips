@@ -1050,6 +1050,17 @@
         var res3 = mk(t.r, t.p, t.type, t.why, t.cond);
         if (res3) out.push(res3);
       });
+      /* أى تفاعل ثلاثى متسجّل فى البنك بنفس المتفاعلات يبقى متاح برضه */
+      if (!out.length) {
+        var BANK3 = window.CHEM_BANK || [];
+        for (var bi = 0; bi < BANK3.length && out.length < 6; bi++) {
+          var be = BANK3[bi];
+          if (!be || !be.r || be.r.length !== 3) continue;
+          if (be.r.slice().sort().join('|') !== key3) continue;
+          var res3b = mk(be.r, be.p, be.type, be.why, be.cond);
+          if (res3b) out.push(res3b);
+        }
+      }
       return out;
     }
     if (infos.length === 2) {
