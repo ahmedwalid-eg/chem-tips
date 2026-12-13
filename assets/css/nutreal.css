@@ -55,7 +55,8 @@
 .basket.bad{animation:badShake .5s ease; filter:drop-shadow(0 0 9px rgba(224,74,74,.95))}
 
 /* الرف الخشبى */
-.board{justify-content:flex-start; gap:0}
+.board{justify-content:center; gap:10px}
+.rowBottom{margin-inline:-9px; gap:3px}
 .board .msg{margin-top:auto}
 .shelf{height:30px; border-radius:0; box-shadow:none; background-image:var(--img-shelf);
   background-size:100% 100%; background-repeat:no-repeat}
