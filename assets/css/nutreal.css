@@ -118,8 +118,8 @@
 .board .slot{position:absolute; z-index:2; width:56px; transform:none!important}
 #slotMono {left:290px; top:373.7px}
 #slotDi {left:230px; top:382.4px}
-#slotOligo {left:170px; top:390.7px}
-#slotPoly {left:110px; top:391px}
+#slotOligo{left:170px; top:405.7px}
+#slotPoly {left:110px; top:406px}
 #slotProt {left:50px;  top:386.8px}
 #slotFat {left:-10px; top:368px}
 .standWrap{position:absolute; z-index:3; left:50%; transform:translateX(-50%); top:238px; width:150px; padding-top:0}
