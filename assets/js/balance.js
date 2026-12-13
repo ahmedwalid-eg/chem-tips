@@ -621,7 +621,7 @@
     var sz = sizeFor(shown), one = '';
     var inner = moleculeSVG(f);
     for (var i = 0; i < shown; i++) {
-      one += '<span class="mOne" data-sz="' + sz + '" style="width:' + sz + 'px;height:' + sz + 'px">' + inner + '</span>';
+      one += '<span class="mOne" data-sz="' + sz + '" style="--sz:' + sz + '">' + inner + '</span>';
     }
     if (count > 3) one += '<span class="mTimes" data-sz="' + sz + '">×' + count + '</span>';
     return '<span class="mGrp' + (shown > 2 ? '' : ' one') + '">' + one + '</span>';
@@ -992,7 +992,7 @@
 
   function molBlock(f, cls) {
     var s = sizeFor(1);
-    return '<span class="mBlock' + (cls || '') + '"><span class="mGrp one"><span class="mOne" data-sz="' + s + '" style="width:' + s + 'px;height:' + s + 'px">' +
+    return '<span class="mBlock' + (cls || '') + '"><span class="mGrp one"><span class="mOne" data-sz="' + s + '" style="--sz:' + s + '">' +
       moleculeSVG(f) + '</span></span><span class="mCap"><span class="mCapTop"><span class="fm">' + fmt(f) + '</span></span>' + nm(f) + '</span></span>';
   }
 
@@ -1433,25 +1433,44 @@
     var stage = root.querySelector('.eqStage');
     if (!stage || stage.classList.contains('bare')) return;
     /* السطر كله على صف واحد: نصغّر كل المقاسات (--p) لحد ما يدخل عرض الشاشة */
-    var baseP = parseFloat(getComputedStyle(stage).getPropertyValue('--p')) || 1;
-    stage.classList.remove('xs');
-    stage.style.setProperty('--p', baseP + 'px');
-    void stage.offsetWidth;
-    var k = 1, guard = 0;
-    while (guard++ < 7) {
-      var avail = stage.clientWidth - 2, need = stage.scrollWidth;
-      if (need <= avail + 1) break;
-      k = k * (avail / need) * 0.995;
+    /* المقاس الأساسى من الجذر، مش من السطر نفسه — عشان ميتصغّرش أكتر من اللازم مع كل إعادة ملاءمة */
+    var baseP = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--p')) || 1;
+    function apply(k) {
       stage.style.setProperty('--p', Math.max(0.35, baseP * k).toFixed(4) + 'px');
       void stage.offsetWidth;
     }
-    if (k < 0.62) stage.classList.add('xs');
-    Array.prototype.forEach.call(stage.querySelectorAll('.mOne'), function (el) {
-      var base = parseFloat(el.getAttribute('data-sz'));
-      if (!base) return;
-      el.style.width = (base * k).toFixed(1) + 'px';
-      el.style.height = (base * k).toFixed(1) + 'px';
-    });
+    function fitLoop() {
+      var kk = 1, guard = 0;
+      while (guard++ < 7) {
+        var avail = stage.clientWidth - 2, need = stage.scrollWidth;
+        if (need <= avail + 1) break;
+        kk = kk * (avail / need) * 0.995;
+        apply(kk);
+      }
+      return kk;
+    }
+    function search() {
+      /* أكبر تصغير بيخلّى السطر يدخل كله فى صف واحد (بحث ثنائى) */
+      if (stage.scrollWidth <= stage.clientWidth) return 1;
+      var lo = 0.3, hi = 1, it;
+      for (it = 0; it < 12; it++) {
+        var mid = (lo + hi) / 2;
+        apply(mid);
+        if (stage.scrollWidth <= stage.clientWidth) lo = mid; else hi = mid;
+      }
+      apply(lo);
+      return lo;
+    }
+    stage.classList.remove('xs');
+    apply(1);
+    var k = search();
+    /* لو السطر اتزنق: نخفى الاسم اللاتينى ونعيد الملاءمة عشان المقاسات تكبر */
+    if (k < 0.62) {
+      stage.classList.add('xs');
+      apply(1);
+      k = search();
+    }
+
   }
 
   var fitT = null;
@@ -1465,6 +1484,7 @@
     if (state.hist) { renderHist(); return; }
     if (state.stage === 1) renderStage1(); else renderStage2();
     fitMols();
+    if (window.requestAnimationFrame) requestAnimationFrame(function () { fitMols(); });
   }
 
   /* ---------------- أفعال ---------------- */
