@@ -109,27 +109,29 @@
   white-space:nowrap; font-size:14px; padding:2px 10px; background:rgba(9,40,52,.42); border-radius:999px}
 
 
-/* ===== تربيزة بانحناءة الموزة: الطرفين عاليين والنص واطى ===== */
+
+
+/* ===== شريط خشب منحنى رفيع ٤٦px — طرفين عاليين ونص واطى، فى النص السفلى ===== */
 .board{display:block; position:relative; min-height:633px; padding:0; overflow:visible}
 .tier,.rowTop,.rowBottom{display:contents}
-.board::before{content:""; position:absolute; z-index:0; left:-10px; right:-10px; top:103px; height:445px;
-  border-radius:0; background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 500' preserveAspectRatio='none'><defs><linearGradient id='w' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23f4cfa4'/><stop offset='.45' stop-color='%23d29a62'/><stop offset='1' stop-color='%23936239'/></linearGradient><pattern id='g' width='9' height='9' patternUnits='userSpaceOnUse'><path d='M0 3h9' stroke='%235a3414' stroke-opacity='.15' stroke-width='1.7'/></pattern></defs><path d='M-20 10 Q180 55 380 10 L380 430 Q180 475 -20 430 Z' fill='url(%23w)'/><path d='M-20 10 Q180 55 380 10 L380 430 Q180 475 -20 430 Z' fill='url(%23g)'/></svg>") no-repeat 0 0/100% 100%;
-  filter:drop-shadow(0 20px 26px rgba(0,0,0,.55))}
+.board::before{content:""; position:absolute; z-index:0; left:-10px; right:-10px; top:403px; height:200px;
+  border-radius:0; background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 200' preserveAspectRatio='none'><defs><linearGradient id='w' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23f7d6ae'/><stop offset='.5' stop-color='%23dca76e'/><stop offset='1' stop-color='%23a9713f'/></linearGradient><linearGradient id='d' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23a06a3a'/><stop offset='1' stop-color='%23623a1c'/></linearGradient><pattern id='g' width='9' height='9' patternUnits='userSpaceOnUse'><path d='M0 3h9' stroke='%235a3414' stroke-opacity='.16' stroke-width='1.7'/></pattern></defs><path d='M-20 10 Q180 130 380 10 L380 56 Q180 176 -20 56 Z' fill='url(%23w)'/><path d='M-20 10 Q180 130 380 10 L380 56 Q180 176 -20 56 Z' fill='url(%23g)'/><path d='M-20 34 Q180 154 380 34 L380 56 Q180 176 -20 56 Z' fill='url(%23d)'/></svg>") no-repeat 0 0/100% 100%;
+  filter:drop-shadow(0 14px 20px rgba(0,0,0,.6))}
 .board::after{display:none}
 .board .slot{position:absolute; z-index:2; width:56px; transform:none!important}
-#slotMono {left:284px; top:354px}
-#slotDi   {left:228px; top:387px}
-#slotOligo{left:172px; top:405px}
-#slotPoly {left:116px; top:405px}
-#slotProt {left:60px;  top:387px}
-#slotFat  {left:4px;   top:354px}
-.standWrap{position:absolute; z-index:3; left:50%; transform:translateX(-50%); top:143px; width:150px; padding-top:0}
-.standWrap .hint{position:absolute; top:-136px; left:50%; transform:translateX(-50%) scale(.85); width:150px;
+#slotMono {left:284px; top:357px}
+#slotDi   {left:228px; top:376px}
+#slotOligo{left:172px; top:385px}
+#slotPoly {left:116px; top:386px}
+#slotProt {left:60px;  top:377px}
+#slotFat  {left:4px;   top:358px}
+.standWrap{position:absolute; z-index:3; left:50%; transform:translateX(-50%); top:153px; width:150px; padding-top:0}
+.standWrap .hint{position:absolute; top:-128px; left:50%; transform:translateX(-50%) scale(.85); width:150px;
   color:#fff; text-shadow:0 2px 6px rgba(0,0,0,.9), 0 0 2px rgba(0,0,0,.8); filter:drop-shadow(0 2px 4px rgba(0,0,0,.55))}
 .card{width:150px; max-width:none; margin:0 auto}
-.cardArt{height:190px}
-.cardName{position:absolute; z-index:3; left:50%; transform:translateX(-50%); bottom:auto; top:-34px;
-  white-space:nowrap; font-size:14px; padding:2px 10px; background:rgba(9,40,52,.45); border-radius:999px}
+.cardArt{height:160px}
+.cardName{position:absolute; z-index:4; left:50%; transform:translateX(-50%); top:auto; bottom:-4px;
+  white-space:nowrap; font-size:14px; padding:2px 10px; background:rgba(9,40,52,.5); border-radius:999px}
 .pedestal{display:none}
 .basket{max-width:56px; aspect-ratio:1/1.42; background-size:contain; background-position:center top}
 .basket .plaque{inset-inline:2%; bottom:0; padding:2px 1px 3px; border-radius:8px 8px 6px 6px}
