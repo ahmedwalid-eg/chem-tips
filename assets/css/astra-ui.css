@@ -68,3 +68,39 @@ h1,h2,h3,.banner h1,.brand b{font-family:'Noto Kufi Arabic','Noto Sans Arabic',s
 .expCard:hover{filter:brightness(1.07)}
 .expCard .expTxt{color:#fff}
 .expCard .expTxt small,.expCard .expTxt em{color:#8A9BAD}
+
+/* ---------- كروت التجارب: نفس كروت الرئيسية بس أصغر ---------- */
+.expCards{gap:16px}
+.expCard{
+  position:relative;display:block;width:100%;
+  height:88px;padding:14px 16px 0;
+  border-radius:24px;
+  background:
+    radial-gradient(130% 95% at 50% -18%,
+      rgba(255,255,255,.11) 0%, rgba(255,255,255,.025) 46%, rgba(255,255,255,.045) 100%),
+    linear-gradient(180deg, rgb(27,27,33) 0%, rgb(17,17,21) 100%);
+  border:1px solid rgba(255,255,255,.055);
+  box-shadow:none;overflow:hidden;text-align:right;
+}
+.expCard:hover{filter:brightness(1.07)}
+.expCard .expTxt{
+  display:flex;flex-direction:column;align-items:flex-end;gap:4px;
+  padding-left:80px;text-align:right;
+}
+.expCard .expTxt b{
+  font-family:'Noto Sans Arabic','Noto Sans',sans-serif;
+  font-size:17px;font-weight:600;line-height:1.3;color:#fff;text-shadow:none;
+}
+.expCard .expTxt small{
+  font-family:'Noto Sans Arabic','Noto Sans',sans-serif;
+  font-size:12px;font-weight:400;line-height:1.4;color:#8A9BAD;
+}
+.expCard .expIco{
+  position:absolute;left:-8px;bottom:-12px;
+  width:74px;height:74px;border-radius:0;
+  background:none;border:0;display:flex;align-items:center;justify-content:center;
+  pointer-events:none;
+}
+.expCard .expIco img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 6px 12px rgba(0,0,0,.5))}
+.expCard .expIco svg{display:none}
+.expCard .expGo{display:none}
