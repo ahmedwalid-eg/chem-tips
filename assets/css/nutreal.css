@@ -70,7 +70,7 @@
 
 /* الكارت شفاف: الأكل نفسه معروض على الستاند من غير غلاف أبيض */
 .card{background:none; border:0; box-shadow:none; padding:0; max-width:252px}
-.cardArt{height:128px}
+.cardArt{height:146px}
 .cardArt .ph{filter:drop-shadow(0 10px 12px rgba(0,0,0,.45))}
 .cardName{margin-top:2px; font-size:17px; font-weight:800; color:#fff;
   text-shadow:0 2px 5px rgba(0,0,0,.8), 0 0 2px rgba(0,0,0,.6);
@@ -78,8 +78,8 @@
 .card.sel{box-shadow:none; transform:translateY(-2px) scale(1.02); filter:drop-shadow(0 0 10px #ffd75e)}
 
 /* طربيزة نص دايرة بدل الرفين */
-.board{position:relative; padding-top:2px; overflow:visible; justify-content:flex-start}
-.board::before{content:""; position:absolute; z-index:0; left:0; right:0; top:27%; bottom:12%;
+.board{position:relative; padding-top:2px; overflow:visible; justify-content:space-between}
+.board::before{content:""; position:absolute; z-index:0; left:0; right:0; top:23%; bottom:19%;
   border-radius:12px 12px 50% 50% / 12px 12px 52% 52%;
   background:
     radial-gradient(ellipse at 50% 2%, rgba(255,255,255,.38), rgba(255,255,255,0) 58%),
@@ -92,7 +92,7 @@
     inset 0 -22px 30px rgba(0,0,0,.42),
     inset 0 14px 26px rgba(255,255,255,.26)}
 .board .tier,.board .msg{position:relative; z-index:1}
-.board .msg{margin-top:18px}
+.board .msg{margin-top:0}
 .shelf{display:none}
 .rowTop{grid-template-columns:1fr 1.25fr 1fr; gap:6px; padding-inline:4px}
 .rowTop .slot:first-child{transform:translateY(-4px)}
