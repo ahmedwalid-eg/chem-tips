@@ -490,6 +490,15 @@
     p = p.filter(function (x, i, arr) { return x && arr.indexOf(x) === i; });
     /* لو ناتج هو نفسه متفاعل يبقى مفيش تفاعل حقيقى (تكوين ذاتى) */
     if (p.some(function (x) { return r.indexOf(x) >= 0; })) return null;
+    /* صيغ مش منطقية: فلز مع نفسه فى الأنيون (ZnZnO2 · CrCr2O7) أو عدد ذرات غريب */
+    var bad = p.some(function (f) {
+      var sp = ionicSplit(f);
+      if (sp && sp.cat.sym === sp.an.sym) return true;
+      var d = parseF(f);
+      if (f.indexOf('(') < 0 && !d.C) { for (var e in d) { if (d[e] > 20) return true; } }
+      return false;
+    });
+    if (bad) return null;
     var c = solve(r, p);
     if (!c) return null;
     p.forEach(ensureSpecies);
