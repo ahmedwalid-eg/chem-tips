@@ -1,0 +1,70 @@
+/* =========================================================
+   astra-ui.css — توحيد الهيدر والأسطح بين الرئيسية والصفحات الفرعية
+   (nutrients.html + detect.html)
+   ========================================================= */
+body{
+  font-family:'Noto Sans Arabic','Noto Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color:#E9F0FA;
+}
+h1,h2,h3,.banner h1,.brand b{font-family:'Noto Kufi Arabic','Noto Sans Arabic',sans-serif}
+
+/* ---------- هيدر واحد فى كل الصفحات ---------- */
+.top{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  min-height:34px;padding:2px 0;
+}
+.brand{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:7px 13px 7px 11px;border-radius:999px;
+  background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.09);
+  color:#E9F0FA;text-decoration:none;font-size:13.5px;font-weight:700;letter-spacing:-.1px;
+  transition:filter .2s ease,transform .15s ease;
+}
+.brand:hover{filter:brightness(1.15)}
+.brand:active{transform:scale(.97)}
+.brand svg,.brand .flask{width:18px;height:18px;flex:none;filter:none}
+.brand svg path,.brand .flask path{stroke:#4353F3}
+.brand::before{
+  content:"›";font-size:16px;line-height:1;color:#8A9BAD;transform:scaleX(-1);
+  display:inline-block;margin-inline-end:1px;
+}
+
+/* صندوق النقاط/الإحصائيات بنفس شكل الكبسولة */
+.stats,.scoreBox{
+  border-radius:999px;background:rgba(255,255,255,.055);
+  border:1px solid rgba(255,255,255,.09);color:#E9F0FA;
+}
+.scoreBox{padding:5px 12px;font-size:12px}
+.scoreBox b{color:#fff}
+.stats{padding:5px 12px}
+.stats .st{font-size:11px;color:#B9C4D4;text-shadow:none}
+.stats .st b{color:#fff}
+
+/* ---------- أسطح أسترا ---------- */
+.banner{
+  border-radius:28px;
+  background:
+    radial-gradient(130% 95% at 50% -18%,
+      rgba(255,255,255,.11) 0%, rgba(255,255,255,.025) 46%, rgba(255,255,255,.045) 100%),
+    linear-gradient(180deg, rgb(27,27,33) 0%, rgb(17,17,21) 100%);
+  border:1px solid rgba(255,255,255,.055);
+  box-shadow:none;
+}
+.banner h1{color:#fff;font-weight:700}
+.sub{color:#8A9BAD}
+
+.expCards{gap:24px}
+.expCard{
+  border-radius:38px;
+  background:
+    radial-gradient(130% 95% at 50% -18%,
+      rgba(255,255,255,.11) 0%, rgba(255,255,255,.025) 46%, rgba(255,255,255,.045) 100%),
+    linear-gradient(180deg, rgb(27,27,33) 0%, rgb(17,17,21) 100%);
+  border:1px solid rgba(255,255,255,.055);
+  box-shadow:none;
+  padding:20px 22px;
+  transition:filter .2s ease,transform .15s ease;
+}
+.expCard:hover{filter:brightness(1.07)}
+.expCard .expTxt{color:#fff}
+.expCard .expTxt small,.expCard .expTxt em{color:#8A9BAD}
