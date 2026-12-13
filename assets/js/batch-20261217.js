@@ -70,6 +70,12 @@
     'Fe2(CO3)3': { ar: 'كربونات الحديد الثلاثى', al: [], en: 'iron(III) carbonate' },
     'Al2(CO3)3': { ar: 'كربونات الألومنيوم', al: [], en: 'aluminium carbonate' },
     'Hg(OH)2': { ar: 'هيدروكسيد الزئبق الثنائى', al: [], en: 'mercury(II) hydroxide' },
+    'H2S2O7': { ar: 'حمض البيروكبريتيك (أوليوم)', al: [], en: 'pyrosulfuric acid' },
+    '(C17H35COO)2Ca': { ar: 'ستيرات الكالسيوم', al: [], en: 'calcium stearate' },
+    'CH2ClCOOH': { ar: 'حمض كلورو أسيتيك', al: [], en: 'chloroacetic acid' },
+    'C2H4O': { ar: 'أكسيد الإيثيلين', al: [], en: 'ethylene oxide' },
+    'C2H4(OH)2': { ar: 'إيثيلين جليكول', al: [], en: 'ethylene glycol' },
+    'CaSO4.2H2O': { ar: 'الجبس', al: [], en: 'gypsum' },
   };
   for (var k in SPECIES) { if (!S[k]) S[k] = SPECIES[k]; }
 
@@ -205,6 +211,12 @@
     { type: 'أخرى', r: ["Ca(HCO3)2", "Ca(OH)2"], p: ["CaCO3", "H2O"], cond: '', why: 'إزالة العسر المؤقت للماء بالجير: البيكربونات بتترسب كربونات كالسيوم.' },
     { type: 'أخرى', r: ["CH3COONa", "H2O"], p: ["CH3COOH", "NaOH"], cond: 'تميؤ', why: 'أسيتات الصوديوم ملح قاعدى: أيون الأسيتات بيتفاعل مع الماء وبيدّى محلول قلوى.' },
     { type: 'أكسدة واختزال', r: ["FeSO4", "H2O2", "H2SO4"], p: ["Fe2(SO4)3", "H2O"], cond: 'وسط حمضى', why: 'فوق أكسيد الهيدروجين بيأكسد الحديد الثنائى لثلاثى فى الوسط الحمضى (أكسدة الحديد فى محلوله).' },
+    { type: 'أخرى', r: ["SO3", "H2SO4"], p: ["H2S2O7"], cond: '', why: 'امتصاص ثالث أكسيد الكبريت فى حمض كبريتيك مركز بيدّى الأوليوم (طريقة التلامس).' },
+    { type: 'اتحاد', r: ["H2S2O7", "H2O"], p: ["H2SO4"], cond: '', why: 'إضافة الماء للأوليوم بيدّى حمض كبريتيك مركز.' },
+    { type: 'إحلال مزدوج', r: ["C17H35COONa", "CaCl2"], p: ["(C17H35COO)2Ca", "NaCl"], cond: 'ماء عسر', why: 'الصابون فى الماء العسر بيدّى راسب أبيض ومابيرغّيش.' },
+    { type: 'إحلال بسيط', r: ["CH3COOH", "Cl2"], p: ["CH2ClCOOH", "HCl"], cond: 'ضوء · حفاز', why: 'كلورة حمض الأسيتيك بيدّى حمض كلورو أسيتيك.' },
+    { type: 'اتحاد', r: ["C2H4O", "H2O"], p: ["C2H4(OH)2"], cond: '', why: 'أكسيد الإيثيلين مع الماء بيدّى إيثيلين جليكول.' },
+    { type: 'اتحاد', r: ["CaSO4", "H2O"], p: ["CaSO4.2H2O"], cond: '', why: 'تصلب الجبس بتشرب الماء (شد مائى).' },
   ];
 
   var have = {};
@@ -214,5 +226,20 @@
     if (have[key]) continue;
     have[key] = 1;
     B.push(e);
+  }
+
+  /* أسماء بديلة تلقائية: بدون «ال» التعريف — الطالب بيكتب «كربونات باريوم» مش «كربونات الباريوم» */
+  for (var sk in S) {
+    var sp0 = S[sk];
+    if (!sp0 || !sp0.ar) continue;
+    if (!sp0.al) sp0.al = [];
+    var nm = sp0.ar;
+    var bare = nm.replace(/^ال/, '');
+    var bareAll = nm.replace(/ال/g, '');
+    var cands = [bare, bareAll];
+    for (var ci = 0; ci < cands.length; ci++) {
+      var c1 = cands[ci].replace(/\s+/g, ' ').trim();
+      if (c1 && c1 !== nm && c1.length > 2 && sp0.al.indexOf(c1) < 0) sp0.al.push(c1);
+    }
   }
 })();
