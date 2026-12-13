@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/detect.css?v=20261232c">
+<link rel="stylesheet" href="assets/css/detect.css?v=20261232d">
 </head>
 <body>
 <div class="wrap">
@@ -41,6 +41,17 @@
         <span class="expGo">‹</span>
       </button>
       <div class="expSoon">تجارب تانية جاية قريبًا (كشف النشا والبروتين…)</div>
+    </div>
+    <div class="howto">
+      <b>إزاي تلعب؟</b>
+      <ol>
+        <li>اختار تجربة من فوق.</li>
+        <li>دوس على أنبوبة عشان تختارها.</li>
+        <li>دوس «يود» أو «بندكت» وشوف لون الأنبوبة بيتغير.</li>
+        <li>النتيجة بتتكتب لوحدها فى الدفتر — كرر مع الأنابيب التانية.</li>
+        <li>لما تخلص دوس «خلصت» وحدد كل أنبوبة فيها إيه.</li>
+      </ol>
+      <p class="best" id="bestLine"></p>
     </div>
   </section>
 
@@ -321,6 +332,10 @@
         '<span>الصح: <b class="ok">' + kindName[k] + '</b>' + (ok ? '' : ' · إجابتك: <b class="no">' + state.answers[i] + '</b>') + '</span></div>';
     }).join('');
     $('#scoreVal').textContent = r.s;
+    try {
+      var prev = +(localStorage.getItem('detect.best') || 0);
+      if (r.s > prev) localStorage.setItem('detect.best', String(r.s));
+    } catch (e) { }
     var box = document.getElementById('revealList');
     box.insertAdjacentHTML('afterend',
       '<p style="margin:12px 2px 0;font-size:11px;line-height:1.7;color:#a9d6e6;text-align:right">' +
@@ -355,8 +370,18 @@
   window.addEventListener('orientationchange', fit);
   if (window.visualViewport) window.visualViewport.addEventListener('resize', fit);
 
+  /* أفضل نتيجة */
+  function showBest() {
+    var el = document.getElementById('bestLine');
+    if (!el) return;
+    var b = null;
+    try { b = localStorage.getItem('detect.best'); } catch (e) { }
+    el.textContent = b ? ('أحسن نتيجة ليك: ' + b + ' نقطة') : 'لسه مفيش نتيجة محفوظة — أول جولة ليك!';
+  }
+  showBest();
+
   /* رقم إصدار للتحقق */
-  window.DETECT_VERSION = '20261232c';
+  window.DETECT_VERSION = '20261232d';
 })();
 </script>
 </body>
