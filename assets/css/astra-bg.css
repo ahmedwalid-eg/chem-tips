@@ -19,3 +19,6 @@ body{background:#0d0d0d!important}
     radial-gradient(1.2px 1.2px at 16px 78px,rgba(255,255,255,.26),transparent 60%),
     radial-gradient(1px 1px at 226px 152px,rgba(255,255,255,.2),transparent 60%);
   background-size:288px 160px}
+
+/* توهج صفحة الترحيب: بدل الأخضر القديم، أزرق أسترا #4353F3 */
+.welcome .wGlow{background:radial-gradient(circle,rgba(67,83,243,.34) 0%,rgba(67,83,243,.13) 45%,rgba(67,83,243,0) 70%)}
