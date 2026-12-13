@@ -53,6 +53,7 @@
     C2H6: 'chain', C2H5OH: 'chain', CH3OH: 'chain', CH3COOH: 'chain', HCOOH: 'chain',
     CH3CHO: 'chain', C2H5CHO: 'chain', CH3COCH3: 'chain', C2H5Cl: 'chain', C3H7OH: 'chain',
     C3H8: 'chain', C2H5COOH: 'chain', CH3OCH3: 'chain', CH3CN: 'chain', C2H5CN: 'chain',
+    CH3COOC2H5: 'ester', HCOOC2H5: 'ester', C2H5COOC2H5: 'ester',
     C2H5NH2: 'chain', C6H5OH: 'ring', C6H5NH2: 'ring', C6H5CH3: 'ring', C6H5COOH: 'ring',
     C6H5CHO: 'ring', C6H5NO2: 'ring', C6H5Cl: 'ring', C6H12: 'ring', C6H5ONa: 'ring',
     C6H5NH3Cl: 'ring', C6H5COONa: 'ring', C6H5COOC2H5: 'ring', C6H5CH2Cl: 'ring',
@@ -551,6 +552,71 @@
         var ango = freeAngle(to), baseo = atoms[to];
         var ho = push('H', baseo.x + dh * 0.9 * Math.cos(ango), baseo.y + dh * 0.9 * Math.sin(ango), 0.3);
         bonds.push([to, ho]); hLeft--;
+      }
+    } else if (shape === 'ester') {
+      /* سلسلة + أكسجين كربونيلى وأكسجين جسر (أحماض وإسترات) */
+      var ncE = d.C || 0, noE = d.O || 0, nhE = d.H || 0;
+      var stepE = dist('C', 'C'), dhE = dist('C', 'H');
+      var cE = [];
+      for (i = 0; i < ncE; i++) cE.push(push('C', i * stepE, (i % 2 ? -1 : 1) * stepE * 0.34, 0));
+      var bridges = [];
+      for (i = 0; i < ncE - 1; i++) {
+        var isBridge = (noE >= 2 && ncE >= 3 && i === 1);
+        if (isBridge) {
+          var oa = atoms[cE[i]], ob = atoms[cE[i + 1]];
+          var idxB = push('O', (oa.x + ob.x) / 2, (oa.y + ob.y) / 2 - stepE * 0.55, 0.4);
+          bonds.push([cE[i], idxB]); bonds.push([idxB, cE[i + 1]]);
+          bridges.push(idxB);
+        } else {
+          bonds.push([cE[i], cE[i + 1]]);
+        }
+      }
+      var oPlaced = bridges.length;
+      /* الأكسجين الكربونيلى على الكربون التانى (أو الأول لو مفيش غيره) */
+      for (i = oPlaced; i < noE; i++) {
+        var hostC = (i - oPlaced === 0 && ncE >= 2) ? cE[1] : cE[0];
+        var hc0 = atoms[hostC];
+        var idxO2 = push('O', hc0.x, hc0.y - dist('C', 'O') * 0.95, 0.5);
+        bonds.push([hostC, idxO2]);
+        oPlaced++;
+      }
+      function degE(t) { var q = 0; for (var z = 0; z < bonds.length; z++) if (bonds[z][0] === t || bonds[z][1] === t) q++; return q; }
+      function freeAng(t) {
+        var used = [];
+        for (var z2 = 0; z2 < bonds.length; z2++) {
+          var oth = bonds[z2][0] === t ? bonds[z2][1] : (bonds[z2][1] === t ? bonds[z2][0] : -1);
+          if (oth >= 0) used.push(Math.atan2(atoms[oth].y - atoms[t].y, atoms[oth].x - atoms[t].x));
+        }
+        var bestA = 0, bestG = -1;
+        for (var a2 = 0; a2 < 24; a2++) {
+          var ang3 = a2 * Math.PI / 12, gap = 9;
+          for (var u2 = 0; u2 < used.length; u2++) {
+            var dd2 = Math.abs(Math.atan2(Math.sin(ang3 - used[u2]), Math.cos(ang3 - used[u2])));
+            if (dd2 < gap) gap = dd2;
+          }
+          if (gap > bestG) { bestG = gap; bestA = ang3; }
+        }
+        return bestA;
+      }
+      var hL = nhE, guardE = 0;
+      while (hL > 0 && guardE++ < 200) {
+        var did = false;
+        for (var ce = 0; ce < cE.length && hL > 0; ce++) {
+          var tc = cE[ce];
+          if (degE(tc) >= 4) continue;
+          var ag = freeAng(tc), bc = atoms[tc];
+          bonds.push([tc, push('H', bc.x + dhE * Math.cos(ag), bc.y + dhE * Math.sin(ag), 0.25)]);
+          hL--; did = true;
+        }
+        if (!did) break;
+      }
+      for (var oi = 0; oi < atoms.length && hL > 0; oi++) {
+        if (atoms[oi].el !== 'O') continue;
+        while (degE(oi) < 2 && hL > 0) {
+          var ago = freeAng(oi), bo = atoms[oi];
+          bonds.push([oi, push('H', bo.x + dhE * 0.9 * Math.cos(ago), bo.y + dhE * 0.9 * Math.sin(ago), 0.3)]);
+          hL--;
+        }
       }
     } else if (shape === 'ethene') {
       /* C=C مستوية */
