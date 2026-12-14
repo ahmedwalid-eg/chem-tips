@@ -24,6 +24,13 @@
 @keyframes tubeShake{0%,100%{transform:translateX(0) rotate(0)}20%{transform:translateX(-3px) rotate(-2deg)}40%{transform:translateX(3px) rotate(2deg)}60%{transform:translateX(-2px) rotate(-1deg)}80%{transform:translateX(2px) rotate(1deg)}}
 .tube.shaking{animation:tubeShake .5s ease-in-out 2}
 .hudRow{display:flex;align-items:center;gap:6px;margin:4px 2px 0;font-size:11px;color:#8A9BAD;font-weight:600}
+.howBtn{margin-inline-start:auto;display:inline-flex;align-items:center;gap:4px;
+  font-family:'Cairo',sans-serif;font-size:11px;font-weight:700;color:#9fe7ff;
+  background:rgba(72,232,212,.12);border:1px solid rgba(72,232,212,.35);
+  border-radius:999px;padding:3px 10px;cursor:pointer}
+.howBtn:active{transform:scale(.96)}
+.howBox h2{margin:0 0 8px;font-size:15px;color:#7FE7D6}
+.howBox ol{margin:0 0 8px;padding-inline-start:18px;font-size:12.5px;line-height:1.95;color:#dceaf5}
 .hudRow b{color:#fff;font-weight:700}
 </style>
 </head>
@@ -46,23 +53,15 @@
   </header>
 
   <!-- ===== شاشة اختيار التجربة ===== -->
-  <div class="hudRow">النقاط <b id="scoreVal">0</b></div>
+  <div class="hudRow">النقاط <b id="scoreVal">0</b>
+    <button class="howBtn" type="button" id="howBtn">؟ إزاي تلعب</button>
+  </div>
 
   <section id="scrChooser">
     <div class="banner"><h1>تعالى اكشف!</h1></div>
     <p class="sub">اختار تجربة وابدأ الكشف بنفسك</p>
+    <p class="best" id="bestLine"></p>
     <div class="expCards" id="expCards"></div>
-    <div class="howto">
-      <b>إزاي تلعب؟</b>
-      <ol>
-        <li>اختار تجربة من فوق.</li>
-        <li>امسك زجاجة الكاشف بإصبعك.</li>
-        <li>اسحبها لحد الأنبوبة وسيبها عليها — وشوف لون السائل بيتغير.</li>
-        <li>النتيجة بتتكتب لوحدها فى الدفتر — كرر مع الأنابيب التانية.</li>
-        <li>لما تخلص دوس «خلصت» وحدد كل أنبوبة فيها إيه.</li>
-      </ol>
-      <p class="best" id="bestLine"></p>
-    </div>
   </section>
 
   <!-- ===== شاشة اللعبة ===== -->
@@ -382,6 +381,18 @@
     $('#closeHelp').onclick = function () { $('#overlay').hidden = true; };
   }
 
+  function openHow() {
+    $('#sheet').innerHTML = '<div class="howBox"><h2>إزاي تلعب؟</h2><ol>' +
+      '<li>اختار تجربة من القايمة.</li>' +
+      '<li>امسك زجاجة الكاشف بإصبعك.</li>' +
+      '<li>اسحبها لحد الأنبوبة وسيبها عليها — وشوف لون السائل بيتغير.</li>' +
+      '<li>النتيجة بتتكتب لوحدها فى الدفتر — كرر مع الأنابيب التانية.</li>' +
+      '<li>لما تخلص دوس «خلصت» وحدد كل أنبوبة فيها إيه.</li>' +
+      '</ol><button class="actBtn main close" type="button" id="closeHelp">تمام</button></div>';
+    $('#overlay').hidden = false;
+    $('#closeHelp').onclick = function () { $('#overlay').hidden = true; };
+  }
+
   function toast(msg) {
     $('#sheet').innerHTML = '<h2>' + msg + '</h2><button class="actBtn main close" type="button" id="closeHelp">تمام</button>';
     $('#overlay').hidden = false;
@@ -555,6 +566,7 @@
   }
 
   $('#helpBtn').addEventListener('click', openHelp);
+  var hb = $('#howBtn'); if (hb) hb.addEventListener('click', openHow);
   $('#backBtn').addEventListener('click', function () { show('scrChooser'); });
   $('#doneBtn').addEventListener('click', function () { buildAnswer(); show('scrAnswer'); });
   $('#checkBtn').addEventListener('click', finish);
