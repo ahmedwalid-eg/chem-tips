@@ -35,4 +35,20 @@ body{background:#0d0d0d!important}
 
 
 /* توهج صفحة الترحيب: بدل الأخضر القديم، أزرق أسترا #4353F3 */
-.welcome .wGlow{background:radial-gradient(circle,rgba(67,83,243,.34) 0%,rgba(67,83,243,.13) 45%,rgba(67,83,243,0) 70%)}
+/* توهج صفحة الترحيب: نفس اللون #4353F3 بس بيمتزج فى الأسود — أوسع وأطرى، مفيش حافة ظاهرة */
+.welcome .wGlow{
+  width:calc(620 * var(--p))!important;height:calc(620 * var(--p))!important;
+  top:-34%!important;border-radius:50%;
+  background:radial-gradient(circle,
+    rgba(67,83,243,.30) 0%,
+    rgba(67,83,243,.17) 26%,
+    rgba(67,83,243,.085) 46%,
+    rgba(67,83,243,.035) 64%,
+    rgba(67,83,243,.012) 78%,
+    rgba(67,83,243,0) 92%)!important;
+  filter:blur(calc(22 * var(--p)))!important;
+}
+
+/* مفيش دايرة بحافة ظاهرة حوالين اللوجو — التوهج بس بيمتزج فى الأسود */
+.welcome .wRing{display:none!important}
+.welcome .wLogo{filter:drop-shadow(0 calc(14 * var(--p)) calc(42 * var(--p)) rgba(67,83,243,.22))!important}
