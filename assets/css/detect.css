@@ -2,7 +2,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;height:100%;overflow:hidden;overscroll-behavior:none}
 body{
-  font-family:'Noto Sans Arabic',system-ui,-apple-system,sans-serif;
+  font-family:'Cairo',system-ui,-apple-system,sans-serif;
   background:#0d0d0d;
   color:#eaf4fb;
   display:flex;justify-content:center;align-items:flex-start;
