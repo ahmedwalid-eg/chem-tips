@@ -856,6 +856,59 @@
   /* حفازات بتتكتب فوق السهم ومش بتدخل فى المعادلة */
   var CATALYSTS = { 'MnO2': 1, 'Ni': 1, 'Pt': 1, 'V2O5': 1, 'Pd': 1 };
 
+  /* ---------------- اختزال أكسيد الفلز · فلز مذبذب + قلوى · احتراق الفوسفور ---------------- */
+  /* مختزلات شائعة: الهيدروجين بيدى ماء، الكربون بيدى أول أكسيد كربون */
+  var OXIDE_REDUCERS = { 'H2': 'H2O', 'C': 'CO' };
+
+  /* أكسيد فلز + هيدروجين/كربون → فلز + ماء/CO (اختزال حرارى) */
+  rule('basicOxide', 'nonmetal', function (A, B) {
+    var ox = OXIDE_REDUCERS[B.f];
+    if (!ox) return null;
+    var m = A.sp.cat.sym;
+    if (!METALS[m] || !S[m] || m === 'Al') return null;
+    return mk([A.f, B.f], [m, ox], 'أكسدة واختزال',
+      'اختزال أكسيد الفلز بـ' + ar(B.f) + ' بالتسخين بيدى الفلز النقى و' + ar(ox) + '.', 'تسخين');
+  });
+
+  /* أكسيد فلز + أول أكسيد الكربون → فلز + ثانى أكسيد الكربون (الفرن العالى) */
+  rule('basicOxide', 'acidicOxide', function (A, B) {
+    if (B.f !== 'CO') return null;
+    var m = A.sp.cat.sym;
+    if (!METALS[m] || !S[m] || m === 'Al') return null;
+    return mk([A.f, B.f], [m, 'CO2'], 'أكسدة واختزال',
+      'اختزال أكسيد الفلز بأول أكسيد الكربون فى الفرن العالى بيدى الفلز وثانى أكسيد الكربون.', 'تسخين');
+  });
+
+  /* فلز مذبذب (ألومنيوم/زنك) + قلوى قوى → ألومينات/زنكات + هيدروجين */
+  var AMPHOTERIC = { 'Al': 'AlO2', 'Zn': 'ZnO2' };
+  rule('metal', 'base', function (A, B) {
+    var an = AMPHOTERIC[A.f];
+    if (!an) return null;
+    var cat = B.sp.cat.sym;
+    if (cat !== 'Na' && cat !== 'K' && cat !== 'Li') return null;
+    var salt = cat + an;
+    if (!S[salt]) return null;
+    return mk([A.f, B.f], [salt, 'H2'], 'أكسدة واختزال',
+      'فلز مذبذب (أمفوتيرى) + قلوى قوى: بيدى ' + ar(salt) + ' وغاز هيدروجين.', 'محلول مركز');
+  });
+
+  /* الألومنيوم بيختزل أكسيد فلز (تفاعل ثرمايت) */
+  rule('metal', 'basicOxide', function (A, B) {
+    if (A.f !== 'Al') return null;
+    var m = B.sp.cat.sym;
+    if (!METALS[m] || m === 'Al' || !S[m]) return null;
+    return mk([A.f, B.f], [m, 'Al2O3'], 'أكسدة واختزال',
+      'تفاعل ثرمايت: الألومنيوم النشط بيختزل أكسيد الفلز لفلز حر وأكسيد ألومنيوم.', 'اشتعال');
+  });
+
+  /* احتراق الفوسفور: P4 + O2 → P4O10 (بأكسجين زايد) */
+  rule('nonmetal', 'nonmetal', function (A, B) {
+    var pair = [A.f, B.f].sort().join('+');
+    if (pair !== 'O2+P4' && pair !== 'O2+P') return null;
+    return mk([A.f, B.f], ['P4O10'], 'اتحاد',
+      'احتراق الفوسفور فى أكسجين زايد بيدى خامس أكسيد الفوسفور (أبخرة بيضا).', 'اشتعال');
+  });
+
   /* ---------------- تفاعلات ثلاثية (وسط + مؤكسد + مختزل) ---------------- */
   var THREE = [
     { r: ['SO2', 'O2', 'H2O'], p: ['H2SO4'], type: 'أكسدة واختزال', cond: 'هواء رطب',
