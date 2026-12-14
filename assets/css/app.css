@@ -30,7 +30,7 @@ html{font-size:clamp(13.4px, calc(100vw * 16 / 440), 18px);}
 html,body{height:100%}
 body{
   margin:0;
-  font-family:'Noto Sans Arabic','Noto Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  font-family:'Cairo','Noto Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
   color:var(--txt);
   background:#070B14 radial-gradient(120% 55% at 50% 0%, #17263F 0%, #0B1220 46%, #070B14 100%) fixed;
   overflow:hidden;
@@ -123,7 +123,7 @@ img{display:block;max-width:100%}
   -webkit-background-clip:text;background-clip:text;color:transparent;
 }
 .wSub{
-  font-family:'Cairo','Noto Sans Arabic','Noto Sans',system-ui,sans-serif;
+  font-family:'Cairo','Cairo','Noto Sans',system-ui,sans-serif;
   font-size:calc(13.5 * var(--p));font-weight:600;color:#9FB2C9;
   margin:calc(11 * var(--p)) 0 0;line-height:1.75;letter-spacing:0;
 }
@@ -132,7 +132,7 @@ img{display:block;max-width:100%}
   border-radius:calc(16 * var(--p));padding:0 calc(26 * var(--p));
   display:inline-flex;align-items:center;justify-content:center;
   background:linear-gradient(135deg,#5B8DEF,#2DD4BF);
-  color:#06121F;font-family:'Cairo','Noto Sans Arabic','Noto Sans',system-ui,sans-serif;
+  color:#06121F;font-family:'Cairo','Cairo','Noto Sans',system-ui,sans-serif;
   font-weight:700;font-size:calc(15 * var(--p));line-height:1;letter-spacing:0;
   box-shadow:0 calc(12 * var(--p)) calc(28 * var(--p)) rgba(45,212,191,.26), 0 1px 0 rgba(255,255,255,.35) inset;
   transition:transform .16s ease, box-shadow .2s ease;
@@ -144,7 +144,7 @@ img{display:block;max-width:100%}
 .titleRow{display:flex;align-items:center;justify-content:space-between;gap:calc(10 * var(--p))}
 .brand{display:flex;align-items:center;gap:calc(9 * var(--p));min-width:0}
 .brandTxt{min-width:0}
-.appName{font-family:'Noto Kufi Arabic','Noto Sans Arabic',sans-serif;font-size:calc(15 * var(--p));
+.appName{font-family:'Cairo','Cairo',sans-serif;font-size:calc(15 * var(--p));
   font-weight:700;letter-spacing:-.2px;line-height:1.25}
 .appName.latin{font-family:'Outfit','Noto Sans',system-ui,sans-serif;direction:ltr;unicode-bidi:isolate;
   font-size:calc(16.5 * var(--p));letter-spacing:-.4px}
@@ -273,7 +273,7 @@ a.card{text-decoration:none;color:inherit}
 .el{
   position:relative;border-radius:calc(3.2 * var(--p));border:1px solid transparent;
   display:flex;align-items:center;justify-content:center;
-  font-family:'Noto Sans','Noto Sans Arabic',sans-serif;color:#F2F7FF;direction:rtl;
+  font-family:'Noto Sans','Cairo',sans-serif;color:#F2F7FF;direction:rtl;
   transition:opacity .22s ease, box-shadow .22s ease, transform .16s ease, background .22s ease;
   touch-action:manipulation;overflow:hidden;
 }
@@ -419,7 +419,7 @@ a.card{text-decoration:none;color:inherit}
 .askInput{
   flex:1;min-width:0;height:calc(42 * var(--p));border-radius:calc(13 * var(--p));
   background:rgba(255,255,255,.055);border:1px solid var(--line);color:var(--txt);
-  font-family:'Noto Sans Arabic','Noto Sans',sans-serif;font-size:calc(11 * var(--p));
+  font-family:'Cairo','Noto Sans',sans-serif;font-size:calc(11 * var(--p));
   padding:0 calc(12 * var(--p));outline:none;transition:border-color .2s ease,background .2s ease;
 }
 .askInput:focus{border-color:rgba(45,212,191,.45);background:rgba(255,255,255,.08)}
@@ -427,7 +427,7 @@ a.card{text-decoration:none;color:inherit}
 .askGo{
   flex:none;height:calc(42 * var(--p));padding:0 calc(15 * var(--p));border-radius:calc(13 * var(--p));
   background:linear-gradient(135deg,#5B8DEF,#2DD4BF);color:#06121F;
-  font-family:'Cairo','Noto Sans Arabic','Noto Sans',sans-serif;font-weight:700;font-size:calc(11.5 * var(--p));
+  font-family:'Cairo','Cairo','Noto Sans',sans-serif;font-weight:700;font-size:calc(11.5 * var(--p));
   box-shadow:0 calc(8 * var(--p)) calc(20 * var(--p)) rgba(45,212,191,.22);
   transition:transform .15s ease;
 }
@@ -436,7 +436,7 @@ a.card{text-decoration:none;color:inherit}
 .suggBtn{
   padding:calc(6 * var(--p)) calc(11 * var(--p));border-radius:999px;
   background:rgba(255,255,255,.05);border:1px solid var(--line2);color:#B4C4D9;
-  font-family:'Cairo','Noto Sans Arabic','Noto Sans',sans-serif;font-size:calc(9.4 * var(--p));font-weight:600;
+  font-family:'Cairo','Cairo','Noto Sans',sans-serif;font-size:calc(9.4 * var(--p));font-weight:600;
   transition:background .18s ease,color .18s ease,transform .14s ease;
 }
 .suggBtn:active{transform:scale(.96);background:rgba(45,212,191,.14);color:#9BF2E4}
@@ -461,7 +461,7 @@ a.card{text-decoration:none;color:inherit}
   flex:1;display:flex;align-items:center;justify-content:center;gap:calc(6 * var(--p));
   padding:calc(7 * var(--p)) calc(8 * var(--p));border-radius:calc(12 * var(--p));
   background:rgba(255,255,255,.045);border:1px solid var(--line2);color:#8DA0BA;
-  font-family:'Cairo','Noto Sans Arabic','Noto Sans',sans-serif;font-size:calc(10.4 * var(--p));font-weight:700;
+  font-family:'Cairo','Cairo','Noto Sans',sans-serif;font-size:calc(10.4 * var(--p));font-weight:700;
   transition:background .2s ease,color .2s ease,border-color .2s ease,transform .15s ease;
 }
 .step b{
@@ -533,7 +533,7 @@ a.card{text-decoration:none;color:inherit}
 .mCap .fm{font-size:calc(12 * var(--p));font-weight:600;color:#C6D6E8}
 .mCap .fm sub{font-size:.66em;line-height:0}
 .an{
-  font-family:'Cairo','Noto Sans Arabic','Noto Sans',sans-serif;font-size:calc(7.8 * var(--p));font-weight:600;
+  font-family:'Cairo','Cairo','Noto Sans',sans-serif;font-size:calc(7.8 * var(--p));font-weight:600;
   color:#7E92AB;line-height:1.35;text-align:center;max-width:calc(62 * var(--p));
 }
 .mOp{color:#7E92AB;display:flex;align-items:center;justify-content:center;padding:0 calc(0.5 * var(--p)) calc(15 * var(--p))}
@@ -584,7 +584,7 @@ a.card{text-decoration:none;color:inherit}
 .bbtn{
   flex:1;height:calc(42 * var(--p));border-radius:calc(14 * var(--p));
   display:flex;align-items:center;justify-content:center;gap:calc(6 * var(--p));
-  font-family:'Cairo','Noto Sans Arabic','Noto Sans',sans-serif;font-size:calc(12 * var(--p));font-weight:700;
+  font-family:'Cairo','Cairo','Noto Sans',sans-serif;font-size:calc(12 * var(--p));font-weight:700;
   background:rgba(255,255,255,.06);border:1px solid var(--line);color:#C6D6E8;
   transition:transform .15s ease,background .2s ease,opacity .2s ease;
 }
@@ -647,7 +647,7 @@ a.card{text-decoration:none;color:inherit}
 .eqStage.xs .mCap .an{font-size:calc(8.6 * var(--p))}
 .mCond{
   max-width:calc(112 * var(--p));white-space:normal;text-align:center;
-  font-family:'Cairo','Noto Sans Arabic',system-ui,sans-serif;
+  font-family:'Cairo','Cairo',system-ui,sans-serif;
   font-size:calc(11.2 * var(--p));font-weight:600;line-height:1.45;letter-spacing:0;color:#0E2B33;direction:rtl;
   background:linear-gradient(180deg,#7FF0DC,#3FD3BE);border:1px solid rgba(127,240,220,.75);
   border-radius:calc(10 * var(--p));padding:calc(3.5 * var(--p)) calc(9 * var(--p));
