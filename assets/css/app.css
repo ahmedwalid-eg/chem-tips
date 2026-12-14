@@ -789,3 +789,7 @@ a.card{text-decoration:none;color:inherit}
 /* ---------- مجسم الذرة المتحرك جوه كارت العنصر ---------- */
 .cardAtom{width:calc(96 * var(--p));height:calc(96 * var(--p));flex:0 0 auto;display:block}
 .cardAtom .ring3d{stroke:rgba(255,255,255,.16)}
+
+/* مفيش أى خلفية أو برواز ورا أيقونة — الأيقونات PNG شفاف وبتقعد على الكارت مباشرة */
+.thumb{background:none!important;border:0!important;box-shadow:none!important}
+.thumb img{background:transparent!important;border:0!important;border-radius:0!important}
