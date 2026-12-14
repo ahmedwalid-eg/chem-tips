@@ -166,7 +166,8 @@
   var STAGES = [
     { id: 'primary', label: 'ابتدائى' },
     { id: 'prep', label: 'إعدادى' },
-    { id: 'secondary', label: 'ثانوى' }
+    { id: 'secondary', label: 'ثانوى' },
+    { id: 'general', label: 'عام' }
   ];
   var EXPS = {};
   EXPS["cabbage-indicator"] = {"stage": "primary", "cat": "acids-bases", "title": "الحموضة والقواعد", "sub": "٣ أنابيب مجهولة · كاشف الكرنب الأحمر", "kinds": [{"id": "acid", "label": "خل"}, {"id": "neutral", "label": "ماء"}, {"id": "base", "label": "بيكربونات"}], "reagents": [{"id": "cabbage", "name": "كرنب", "start": "#7b5ea7", "heat": false, "shake": false, "results": {"acid": {"color": "#d64550", "text": "بقى أحمر — فيه حمض"}, "neutral": {"color": "#7b5ea7", "text": "فضل بنفسجى — متعادل"}, "base": {"color": "#2e8b57", "text": "بقى أخضر — قلوى"}}}], "explain": "الكرنب الأحمر فيه صبغة بتغيّر لونها حسب حموضة السائل: أحمر فى الحمض، بنفسجى فى المتعادل، أخضر فى القلوى.", "eq": "مفيش معادلة — الصبغة بتغيّر شكلها مع الـpH"};
@@ -181,6 +182,9 @@
   EXPS["fescn-iron"] = {"stage": "secondary", "cat": "ions", "title": "الكشف عن الحديد الثلاثى", "sub": "٣ أنابيب · ثيوسيانات البوتاسيوم", "kinds": [{"id": "high", "label": "حديد كتير"}, {"id": "low", "label": "حديد قليل"}, {"id": "none", "label": "مفيش حديد"}], "reagents": [{"id": "kscn", "name": "ثيوسيانات", "start": "#eef3f7", "heat": false, "shake": false, "results": {"high": {"color": "#8b1a1a", "text": "أحمر دم غامق — حديد كتير"}, "low": {"color": "#c98a8a", "text": "أحمر فاتح — حديد قليل"}, "none": {"color": "#eef3f7", "text": "فضل فاتح (مفيش تغيير)"}}}], "explain": "الحديد الثلاثى بيمسك بأيون الثيوسيانات ويكوّن معقد لونه أحمر دم — من أسرع وأوضح الكواشف.", "eq": "Fe3+ + SCN- <=> FeSCN2+ (أحمر)"};
   EXPS["dcpip-vitc"] = {"stage": "secondary", "cat": "vitamins", "title": "الكشف عن فيتامين C", "sub": "٣ أنابيب · DCPIP", "kinds": [{"id": "high", "label": "فيتامين C كتير"}, {"id": "low", "label": "فيتامين C قليل"}, {"id": "none", "label": "مفيش فيتامين C"}], "reagents": [{"id": "dcpip", "name": "DCPIP", "start": "#1f6fb2", "heat": false, "shake": false, "results": {"high": {"color": "#eef6f9", "text": "اللون اختفى — فيتامين C كتير"}, "low": {"color": "#8fc0e0", "text": "أزرق فاتح — فيتامين C قليل"}, "none": {"color": "#1f6fb2", "text": "فضل أزرق (مفيش تغيير)"}}}], "explain": "فيتامين C مادة مختزلة قوية بترجّع الصبغة الزرقا لصورتها العديمة اللون، والغلى بيكسره فبيدى نتيجة سلبية.", "eq": "أسكوربيك + DCPIP (أزرق) -> DCPIP مختزل (عديم اللون)"};
   EXPS['carbs'] = {"stage": "prep", "cat": "السكريات", "title": "الكشف عن الكربوهيدرات", "sub": "٣ أنابيب مجهولة · يود وبندكت", "kinds": [{"id": "starch", "label": "نشا"}, {"id": "glucose", "label": "جلوكوز"}, {"id": "water", "label": "ماء"}], "reagents": [{"id": "iodine", "name": "يود", "start": "#d9b25a", "heat": false, "shake": false, "results": {"starch": {"color": "#0b1b60", "text": "أزرق غامق"}, "glucose": {"color": "#d9b25a", "text": "فضل بنى مصفر (مفيش تغيير)"}, "water": {"color": "#d9b25a", "text": "فضل بنى مصفر (مفيش تغيير)"}}}, {"id": "benedict", "name": "بندكت", "start": "#2f6fd0", "heat": true, "shake": false, "conc": true, "results": {"glucose": {"color": "#c0392b", "text": "أحمر طوبى (جلوكوز)"}, "starch": {"color": "#2f6fd0", "text": "فضل أزرق (مفيش تغيير)"}, "water": {"color": "#2f6fd0", "text": "فضل أزرق (مفيش تغيير)"}}}], "explain": "اليود بيدى لون أزرق غامق مع النشا على البارد، وبندكت بيلوّن المحلول أخضر/برتقالى/أحمر مع الجلوكوز بالحرارة، والماء مبيتفاعلش مع أى منهم.", "eq": "مفيش معادلة — تغيّر لون"};
+
+  EXPS["agno3-halides"] = {"stage": "general", "cat": "ions", "title": "الكشف عن الهاليدات", "sub": "٣ أنابيب · نترات الفضة", "kinds": [{"id": "chloride", "label": "كلوريد"}, {"id": "bromide", "label": "بروميد"}, {"id": "iodide", "label": "يوديد"}], "reagents": [{"id": "agno3", "name": "نترات فضة", "start": "#eef3f7", "heat": false, "shake": false, "results": {"chloride": {"color": "#fafafa", "text": "راسب أبيض — كلوريد"}, "bromide": {"color": "#efe4c8", "text": "راسب كريمى — بروميد"}, "iodide": {"color": "#efd873", "text": "راسب أصفر — يوديد"}}}], "explain": "نترات الفضة بترسّب الهاليدات بألوان مختلفة: أبيض للكلوريد، كريمى للبروميد، أصفر لليوديد — والراسب الأصفر هو اللى بيذوب بصعوبة فى الأمونيا.", "eq": "Ag+ + Cl- -> AgCl↓ (أبيض) · Ag+ + Br- -> AgBr↓ (كريمى) · Ag+ + I- -> AgI↓ (أصفر)"};
+  EXPS["naoh-cations"] = {"stage": "general", "cat": "ions", "title": "الكشف عن الكاتيونات", "sub": "٣ أنابيب · هيدروكسيد الصوديوم", "kinds": [{"id": "cu", "label": "نحاس"}, {"id": "fe", "label": "حديد ثلاثى"}, {"id": "zn", "label": "زنك"}], "reagents": [{"id": "naoh", "name": "هيدروكسيد صوديوم", "start": "#eef6f9", "heat": false, "shake": false, "results": {"cu": {"color": "#3f9be0", "text": "راسب أزرق — نحاس"}, "fe": {"color": "#8a5a2b", "text": "راسب بنى محمر — حديد"}, "zn": {"color": "#f4f7f9", "text": "راسب أبيض بيذوب فى زيادة القلوى — زنك"}}}], "explain": "القلوى بيرسّب كل كاتيون بلونه: أزرق للنحاس، بنى محمر للحديد الثلاثى، أبيض للزنك — والزنك أمفوتيرى فبيذوب فى زيادة القلوى.", "eq": "Cu2+ + 2OH- -> Cu(OH)2↓ · Fe3+ + 3OH- -> Fe(OH)3↓ · Zn2+ + 2OH- -> Zn(OH)2↓"};
 
   var state = null;
 
@@ -211,7 +215,9 @@
     'bacl2-sulfate': 'test-tube.png',
     'fescn-iron': 'volumetric-flask.png',
     'dcpip-vitc': 'mortar-pestle.png',
-    'carbs': 'test-tube-rack.png'
+    'carbs': 'test-tube-rack.png',
+    'agno3-halides': 'pipette.png',
+    'naoh-cations': 'round-bottom-flask.png'
   };
   function renderChooser() {
     var box = $('#expCards');
