@@ -130,7 +130,8 @@ body{
 .tube.boil .bub:nth-of-type(3){left:46px;animation-delay:.5s}
 @keyframes bubUp{0%{opacity:.95;transform:translateY(0)}100%{opacity:0;transform:translateY(-96px)}}
 .tubeLabel{font-size:13px;font-weight:800;color:#dff3ff;text-shadow:0 1px 3px rgba(0,0,0,.7);position:relative;z-index:2}
-.tubeTag{font-size:9px;line-height:1.25;color:#9fc4d6;min-height:24px;text-align:center;max-width:84px;position:relative;z-index:2;transition:opacity .2s}
+.tubeTag{font-size:9px;line-height:1.25;color:#9fc4d6;min-height:24px;text-align:center;max-width:74px;position:relative;z-index:2;transition:opacity .2s;overflow-wrap:break-word}
+.tubes.four .tubeTag{font-size:8.5px;max-width:72px}
 
 /* حمام مائى */
 .bath{position:absolute;left:6px;right:6px;bottom:-6px;height:26px;border-radius:0 0 16px 16px;z-index:0;
