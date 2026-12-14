@@ -127,17 +127,18 @@ img{display:block;max-width:100%}
   font-size:calc(13.5 * var(--p));font-weight:600;color:#9FB2C9;
   margin:calc(11 * var(--p)) 0 0;line-height:1.75;letter-spacing:0;
 }
+/* زر «يلا نبدأ» — مطابق للمرجع اللى بعته أحمد: تدرّج أزرق أفقى، شكل كبسولة، نص أبيض عريض */
 .cta{
-  margin-top:calc(34 * var(--p));height:calc(48 * var(--p));min-width:calc(190 * var(--p));
-  border-radius:calc(16 * var(--p));padding:0 calc(26 * var(--p));
+  margin-top:calc(34 * var(--p));height:calc(46 * var(--p));min-width:calc(276 * var(--p));
+  border:0;border-radius:999px;padding:0 calc(28 * var(--p));
   display:inline-flex;align-items:center;justify-content:center;
-  background:linear-gradient(135deg,#5B8DEF,#2DD4BF);
-  color:#06121F;font-family:'Cairo','Cairo','Noto Sans',system-ui,sans-serif;
-  font-weight:700;font-size:calc(15 * var(--p));line-height:1;letter-spacing:0;
-  box-shadow:0 calc(12 * var(--p)) calc(28 * var(--p)) rgba(45,212,191,.26), 0 1px 0 rgba(255,255,255,.35) inset;
+  background:linear-gradient(90deg,#2A6AFF 0%,#4F58FF 52%,#6B79FC 100%);
+  color:#FFFFFF;font-family:'Cairo','Cairo','Noto Sans',system-ui,sans-serif;
+  font-weight:800;font-size:calc(15.5 * var(--p));line-height:1;letter-spacing:0;
+  box-shadow:0 calc(10 * var(--p)) calc(24 * var(--p)) rgba(67,83,243,.32);
   transition:transform .16s ease, box-shadow .2s ease;
 }
-.cta:active{transform:scale(.965);box-shadow:0 calc(6 * var(--p)) calc(16 * var(--p)) rgba(45,212,191,.22)}
+.cta:active{transform:scale(.97);box-shadow:0 calc(5 * var(--p)) calc(14 * var(--p)) rgba(67,83,243,.28)}
 
 /* ---------- home ---------- */
 .hdr{padding:calc(14 * var(--p)) calc(14 * var(--p)) 0}
