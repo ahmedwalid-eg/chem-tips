@@ -32,6 +32,16 @@
 @keyframes bubblesUp{0%{opacity:.9;background-position:0 100%,5px 100%}
   100%{opacity:0;background-position:0 -100%,5px -100%}}
 .tube.blowing{animation:tubeShake .35s ease-in-out 2}
+/* الشظية: لهب فوق فوهة الأنبوبة */
+.tube.flame::before{content:"";position:absolute;left:50%;top:-6px;width:22px;height:34px;
+  transform:translateX(-50%);border-radius:50% 50% 45% 45%/60% 60% 40% 40%;
+  background:radial-gradient(circle at 50% 70%,#fff8d0 0 22%,#ffd54a 38%,#ff8a1f 62%,rgba(255,90,0,0) 78%);
+  filter:blur(.4px) drop-shadow(0 0 10px rgba(255,170,40,.85));
+  animation:flicker .45s ease-in-out infinite alternate;z-index:3;pointer-events:none}
+@keyframes flicker{0%{transform:translateX(-50%) scaleY(.92) scaleX(1)}100%{transform:translateX(-50%) scaleY(1.08) scaleX(.94)}}
+.tube.pop{animation:popShake .45s ease-in-out 2}
+@keyframes popShake{0%,100%{transform:translate(0,0)}25%{transform:translate(-3px,-4px) scale(1.03)}
+  50%{transform:translate(3px,2px)}75%{transform:translate(-2px,1px)}}
 .hudRow{display:flex;align-items:center;gap:6px;margin:4px 2px 0;font-size:11px;color:#8A9BAD;font-weight:600}
 .howRow{display:flex;justify-content:flex-start;margin:2px 0 0;flex:0 0 auto}
 .howBtn{display:inline-flex;align-items:center;gap:4px;
@@ -197,6 +207,8 @@
 
   EXPS["limewater-co2"] = {"stage": "general", "cat": "gases", "title": "الكشف عن ثانى أكسيد الكربون", "sub": "٣ أنابيب · ماء جير + نفخ", "kinds": [{"id": "co2", "label": "غاز CO2"}, {"id": "exhale", "label": "هواء زفير"}, {"id": "air", "label": "هواء عادى"}], "reagents": [{"id": "breath", "name": "نفخ", "start": "#eaf6fb", "heat": false, "shake": false, "blow": true, "results": {"co2": {"color": "#f4f8fa", "text": "الماء بقى حليبى — تعكير قوى (CO2)"}, "exhale": {"color": "#e4eef4", "text": "تعكير خفيف — الزفير فيه CO2"}, "air": {"color": "#eaf6fb", "text": "فضل صافى — مفيش CO2"}}}], "explain": "ماء الجير (هيدروكسيد الكالسيوم) صافى، ولما يمر عليه CO2 بيتكوّن كربونات كالسيوم مش قابلة للذوبان فالماء بيتعكّر ويبقى حليبى — وده اختبار CO2 القياسى.", "eq": "Ca(OH)2 + CO2 -> CaCO3↓ + H2O"};
 
+  EXPS["splint-gases"] = {"stage": "general", "cat": "gases", "title": "الشظية المتوهجة", "sub": "٣ أنابيب غازات · شظية متوهجة", "kinds": [{"id": "oxygen", "label": "أكسجين"}, {"id": "hydrogen", "label": "هيدروجين"}, {"id": "co2", "label": "ثانى أكسيد كربون"}], "reagents": [{"id": "splint", "name": "شظية", "start": "#d9c7a0", "heat": false, "shake": false, "splint": true, "results": {"oxygen": {"color": "#e9f2f7", "text": "الشظية اتوهّجت تانى — أكسجين", "flame": true}, "hydrogen": {"color": "#eef3f6", "text": "فرقعة! — هيدروجين", "pop": true}, "co2": {"color": "#e3e9ee", "text": "الشظية انطفت — مش أكسجين"}}}], "explain": "الشظية المتوهجة بتشتعل تانى فى الأكسجين (لأنه بيدعم الاحتراق)، وبتعمل فرقعة مع الهيدروجين، وبتنطفى فى ثانى أكسيد الكربون — كده بنفرّق بين الغازات التلاتة.", "eq": "2H2 + O2 -> 2H2O (فرقعة) · C + O2 -> CO2 (احتراق)"};
+
   var state = null;
 
   function $(s) { return document.querySelector(s); }
@@ -229,7 +241,8 @@
     'carbs': 'test-tube-rack.png',
     'agno3-halides': 'pipette.png',
     'naoh-cations': 'round-bottom-flask.png',
-    'limewater-co2': 'conical-flask.png'
+    'limewater-co2': 'conical-flask.png',
+    'splint-gases': 'hot-plate.png'
   };
   function renderChooser() {
     var box = $('#expCards');
@@ -364,6 +377,17 @@
       state.notes.push({ tube: i, reagent: rg.name, text: res.text, color: res.color });
       state.seen[i][reagentId] = true;
       state.tests++;
+      /* الشظية: لهب بيتوهّج فوق الأنبوبة، أو فرقعة مع الهيدروجين */
+      if (rg.splint) {
+        var tb = tubeEl(i);
+        if (res.flame) {
+          tb.classList.add('flame');
+          setTimeout(function () { tb.classList.remove('flame'); }, 2200);
+        } else if (res.pop) {
+          tb.classList.add('pop');
+          setTimeout(function () { tb.classList.remove('pop'); }, 900);
+        }
+      }
       var tag = document.querySelector('[data-tag="' + i + '"]');
       tag.textContent = rg.name + ': ' + res.text;
       renderNotes();
