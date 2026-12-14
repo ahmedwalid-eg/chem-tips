@@ -834,7 +834,7 @@
   /* هيدروجين + لافلز → هيدريد/حمض */
   rule('nonmetal', 'nonmetal', function (A, B) {
     var pair = [A.f, B.f].sort().join('+');
-    var map = { 'Cl2+H2': 'HCl', 'Br2+H2': 'HBr', 'H2+I2': 'HI', 'F2+H2': 'HF', 'H2+N2': 'NH3' };
+    var map = { 'Cl2+H2': 'HCl', 'Br2+H2': 'HBr', 'H2+I2': 'HI', 'F2+H2': 'HF', 'H2+N2': 'NH3', 'H2+S': 'H2S' };
     var p = map[pair];
     if (!p) return null;
     return mk([A.f, B.f], [p], 'اتحاد', 'اتحاد مباشر بين الهيدروجين واللافلز بيدّى مركّب هيدروجينى.');
@@ -1150,6 +1150,52 @@
     if (!rc) return null;
     return mk([A.f, B.f], [oxideOf(rc), cat.sym], 'أكسدة واختزال',
       'فلز نشط بيختزل أكسيد فلز أقل نشاطًا: بياخد الأكسجين منه ويسيب الفلز حر (تفاعل حرارى).', 'اشتعال · حرارة عالية');
+  });
+
+  /* ثرمايت مع MnO2 (بيتصنّف ملح لأن الأنيون O2) */
+  rule('metal', 'salt', function (A, B) {
+    if (!THERMITE_REDUCERS[A.f] || B.f !== 'MnO2') return null;
+    var rc = catFor(A.f, false);
+    if (!rc) return null;
+    return mk([A.f, 'MnO2'], [oxideOf(rc), 'Mn'], 'أكسدة واختزال',
+      'تفاعل حرارى: الفلز النشط بيختزل ثانى أكسيد المنجنيز لفلز منجنيز وأكسيد الفلز النشط.', 'اشتعال · حرارة عالية');
+  });
+
+  /* ثانى أكسيد المنجنيز بيعمل كلور مع حمض هيدروكلوريك مركز (تحضير الكلور) */
+  rule('salt', 'acid', function (A, B) {
+    if (A.f !== 'MnO2') return null;
+    if (B.f !== 'HCl') return null;
+    return mk(['MnO2', 'HCl'], ['MnCl2', 'Cl2', 'H2O'], 'أكسدة واختزال',
+      'ثانى أكسيد المنجنيز مع حمض هيدروكلوريك مركز: كلوريد منجنيز وكلور حر وماء.', 'تسخين');
+  });
+
+  /* الألدهيد بيتأكسد بأكسيد الفضة (كاشف تولنز) → حمض + فضة */
+  rule('organic', 'basicOxide', function (A, B) {
+    if (B.f !== 'Ag2O') return null;
+    var map = { 'HCHO': 'HCOOH', 'CH3CHO': 'CH3COOH', 'C2H5CHO': 'C2H5COOH' };
+    var acid = map[A.f];
+    if (!acid || !S[acid]) return null;
+    return mk([A.f, 'Ag2O'], [acid, 'Ag'], 'أكسدة واختزال',
+      'الألدهيد بيتأكسد بأكسيد الفضة ويسيب فضة معدنية (كاشف تولنز) — دليل على مجموعة الألدهيد.', 'حمّام مائى دافئ');
+  });
+
+  /* تحلل السكروز المائى → جلوكوز + فركتوز (سكر أحادى) */
+  rule('organic', 'water', function (A, B) {
+    if (A.f !== 'C12H22O11') return null;
+    return mk(['C12H22O11', 'H2O'], ['C6H12O6'], 'حلمأة',
+      'السكروز بيتحلل مائيًا بوجود حمض لسكرين أحاديين (جلوكوز وفركتوز) — نفس الصيغة الجزيئية.', 'حفاز حمضى · تسخين');
+  });
+
+  /* ثرمايت مع أكاسيد مختلطة (Fe3O4 · Pb3O4) */
+  rule('metal', 'other', function (A, B) {
+    if (!THERMITE_REDUCERS[A.f]) return null;
+    var map = { 'Fe3O4': 'Fe', 'Pb3O4': 'Pb' };
+    var m = map[B.f];
+    if (!m || !S[m]) return null;
+    var rc = catFor(A.f, false);
+    if (!rc) return null;
+    return mk([A.f, B.f], [oxideOf(rc), m], 'أكسدة واختزال',
+      'تفاعل حرارى (ثرمايت): الفلز النشط بياخد الأكسجين من أكسيد الفلز الأقل نشاطًا.', 'اشتعال · حرارة عالية');
   });
 
   /* أكاسيد بتتأكسد بالأكسجين (CO · SO2 · NO) */
@@ -1696,6 +1742,6 @@
     ensureSpecies: ensureSpecies,
     nameIonic: nameIonic,
     note: note,
-    version: 8
+    version: 9
   };
 })();
