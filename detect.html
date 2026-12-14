@@ -35,7 +35,7 @@
 /* الشظية: لهب فوق فوهة الأنبوبة */
 .tube.flame::before{content:"";position:absolute;left:50%;top:-6px;width:22px;height:34px;
   transform:translateX(-50%);border-radius:50% 50% 45% 45%/60% 60% 40% 40%;
-  background:radial-gradient(circle at 50% 70%,#fff8d0 0 22%,#ffd54a 38%,#ff8a1f 62%,rgba(255,90,0,0) 78%);
+  background:radial-gradient(circle at 50% 70%,#ffffff 0 18%,var(--flame,#ffd54a) 44%,rgba(0,0,0,0) 78%);
   filter:blur(.4px) drop-shadow(0 0 10px rgba(255,170,40,.85));
   animation:flicker .45s ease-in-out infinite alternate;z-index:3;pointer-events:none}
 @keyframes flicker{0%{transform:translateX(-50%) scaleY(.92) scaleX(1)}100%{transform:translateX(-50%) scaleY(1.08) scaleX(.94)}}
@@ -209,6 +209,8 @@
 
   EXPS["splint-gases"] = {"stage": "general", "cat": "gases", "title": "الشظية المتوهجة", "sub": "٣ أنابيب غازات · شظية متوهجة", "kinds": [{"id": "oxygen", "label": "أكسجين"}, {"id": "hydrogen", "label": "هيدروجين"}, {"id": "co2", "label": "ثانى أكسيد كربون"}], "reagents": [{"id": "splint", "name": "شظية", "start": "#d9c7a0", "heat": false, "shake": false, "splint": true, "results": {"oxygen": {"color": "#e9f2f7", "text": "الشظية اتوهّجت تانى — أكسجين", "flame": true}, "hydrogen": {"color": "#eef3f6", "text": "فرقعة! — هيدروجين", "pop": true}, "co2": {"color": "#e3e9ee", "text": "الشظية انطفت — مش أكسجين"}}}], "explain": "الشظية المتوهجة بتشتعل تانى فى الأكسجين (لأنه بيدعم الاحتراق)، وبتعمل فرقعة مع الهيدروجين، وبتنطفى فى ثانى أكسيد الكربون — كده بنفرّق بين الغازات التلاتة.", "eq": "2H2 + O2 -> 2H2O (فرقعة) · C + O2 -> CO2 (احتراق)"};
 
+  EXPS["flame-test"] = {"stage": "general", "cat": "ions", "title": "اختبار اللهب", "sub": "٤ عينات · سلك فى لهب", "kinds": [{"id": "li", "label": "ليثيوم"}, {"id": "na", "label": "صوديوم"}, {"id": "k", "label": "بوتاسيوم"}, {"id": "ca", "label": "كالسيوم"}], "reagents": [{"id": "flame", "name": "لهب", "start": "#e9f2f7", "heat": false, "shake": false, "splint": true, "results": {"li": {"color": "#f3e9e9", "text": "لهب أحمر قرمزى — ليثيوم", "flame": true, "flameColor": "#e0322f"}, "na": {"color": "#f5f0df", "text": "لهب أصفر ذهبى — صوديوم", "flame": true, "flameColor": "#ffcf3a"}, "k": {"color": "#eeeaf6", "text": "لهب بنفسجى — بوتاسيوم", "flame": true, "flameColor": "#9b6bff"}, "ca": {"color": "#f5ece6", "text": "لهب أحمر طوبى — كالسيوم", "flame": true, "flameColor": "#e2703a"}}}], "explain": "كل فلز قلوى أو قلوى أرضى بيدى لون لهب مميز لما يتسخّن: الليثيوم أحمر قرمزى، الصوديوم أصفر ذهبى، البوتاسيوم بنفسجى، والكالسيوم أحمر طوبى — اختبار سريع لتحديد الفلز.", "eq": "مفيش معادلة — إثارة الإلكترونات و رجوعها لمستواها بتطلع ضوء بلون مميز"};
+
   var state = null;
 
   function $(s) { return document.querySelector(s); }
@@ -242,7 +244,8 @@
     'agno3-halides': 'pipette.png',
     'naoh-cations': 'round-bottom-flask.png',
     'limewater-co2': 'conical-flask.png',
-    'splint-gases': 'hot-plate.png'
+    'splint-gases': 'hot-plate.png',
+    'flame-test': 'thermometer.png'
   };
   function renderChooser() {
     var box = $('#expCards');
@@ -381,6 +384,7 @@
       if (rg.splint) {
         var tb = tubeEl(i);
         if (res.flame) {
+          if (res.flameColor) tb.style.setProperty('--flame', res.flameColor);
           tb.classList.add('flame');
           setTimeout(function () { tb.classList.remove('flame'); }, 2200);
         } else if (res.pop) {
