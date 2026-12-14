@@ -19,7 +19,9 @@
 
 /* ---- كروت التجارب: أيقونة 74×74، شمال -8، تحت -12 (قص ١٢px) ---- */
 .expCard .expIco{
-  position:absolute;left:-8px;bottom:-12px;
+  /* أحمد ١٤/١٢: الأيقونة بقت جوه الكارت بالكامل (كانت -8/-12 فكانت بتطلع بره الكارت
+     والمساحة اللى حوالينها كانت بتقرأ كخلفية سودا). المقاس 74×74 زى ما هو مقفول. */
+  position:absolute;left:0;bottom:0;
   width:74px;height:74px;border-radius:0;
   background:none;border:0;display:flex;align-items:center;justify-content:center;
   pointer-events:none;
