@@ -45,10 +45,17 @@
 
 /* الأيقونة 3D فى الركن الشمال السفلى، جزء منها بره حدود الكارت */
 .thumb{
-  position:absolute;left:-10px;bottom:-24px;
+  position:absolute;left:-10px;bottom:-8px;
   width:88px;height:88px;border-radius:0;
   background:none;border:0;overflow:visible;pointer-events:none;
 }
+/* كل أيقونة متظبطة على المقاس البصرى للكارت ٣: نفس ارتفاع المحتوى، ونفس الحد
+   الشمال، ونفس مقدار القص من تحت (هوامش الشفافية فى ملفات الأيقونات مختلفة) */
+.thumb.t1{width:97.2px;height:97.2px;left:-13.5px;bottom:-27.7px}
+.thumb.t2{width:88.2px;height:88.2px;left:-32.3px;bottom:-23.2px}
+.thumb.t3{width:90.8px;height:90.8px;left:-23.6px;bottom:-24.4px}
+.thumb.t4{width:96.7px;height:96.7px;left:-12.7px;bottom:-27.4px}
+.thumb.t5{width:88.0px;height:88.0px;left:-15.6px;bottom:-23.0px}
 .thumb img{
   width:100%;height:100%;object-fit:contain;
   filter:drop-shadow(0 8px 16px rgba(0,0,0,.5));
