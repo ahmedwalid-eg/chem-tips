@@ -26,12 +26,30 @@
 .hudRow{display:flex;align-items:center;gap:6px;margin:4px 2px 0;font-size:11px;color:#8A9BAD;font-weight:600}
 .howRow{display:flex;justify-content:flex-start;margin:2px 0 0;flex:0 0 auto}
 .howBtn{display:inline-flex;align-items:center;gap:4px;
-  font-family:'Cairo',sans-serif;font-size:11px;font-weight:700;color:#9fe7ff;
-  background:rgba(72,232,212,.12);border:1px solid rgba(72,232,212,.35);
+  font-family:'Cairo',sans-serif;font-size:11px;font-weight:700;color:#A9B4FF;
+  background:rgba(67,83,243,.16);border:1px solid rgba(67,83,243,.5);
   border-radius:999px;padding:3px 10px;cursor:pointer}
 .howBtn:active{transform:scale(.96)}
-.howBox h2{margin:0 0 8px;font-size:15px;color:#7FE7D6}
-.howBox ol{margin:0 0 8px;padding-inline-start:18px;font-size:12.5px;line-height:1.95;color:#dceaf5}
+.howBox h2{margin:0 0 8px;font-size:15px;color:#A9B4FF;font-weight:800}
+.howBox ol{margin:0 0 8px;padding-inline-start:18px;font-size:12.5px;line-height:1.95;color:#C9D2E0}
+/* الشيت بهوية الموقع: أسود + جلو وحدود زرقاء #4353F3 + خط Cairo */
+.sheet{
+  font-family:'Cairo',sans-serif;
+  background:linear-gradient(180deg,rgba(20,26,46,.98),rgba(9,12,22,.98))!important;
+  border:1px solid rgba(67,83,243,.45)!important;
+  border-top-color:rgba(122,136,255,.7)!important;
+  border-radius:18px!important;
+  box-shadow:0 24px 60px rgba(0,0,0,.7), inset 0 0 0 1px rgba(67,83,243,.16), 0 0 34px rgba(67,83,243,.32)!important;
+}
+.sheet h2{color:#FFFFFF;font-weight:800}
+.sheet p,.sheet li{color:#C9D2E0}
+.sheet b{color:#A9B4FF}
+.sheet .actBtn.main{
+  background:linear-gradient(180deg,#6B78FF,#4353F3 55%,#2B37C4)!important;
+  color:#FFFFFF!important;border-color:rgba(140,152,255,.55)!important;
+  box-shadow:0 6px 0 -1px rgba(12,16,40,.85), 0 14px 22px rgba(0,0,0,.45),
+    inset 0 2px 0 rgba(255,255,255,.35), 0 0 18px rgba(67,83,243,.45)!important;
+}
 /* مقاسات أحمد على شاشة التجربة: ١ سم = ٣٧.٨px (تحويل CSS القياسى 96dpi)
    الدفتر أقصر ١.٥ سم (٥٧px) · الأنابيب تنزل ١.٥ سم (٥٧px) · الكاشف ينزل ٠.٥ سم (١٩px) */
 #scrGame .tray{margin-top:23px}                 /* 4 + 19 */
