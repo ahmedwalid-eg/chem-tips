@@ -69,3 +69,11 @@
   display:flex;align-items:center;justify-content:center;
   color:#8DA0BA;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);
 }
+
+/* ضبط دقيق: أول حرف ظاهر يبقى ١٦px من حد الكارت فى كل كارت (١٢ + ١ + ٣)
+   الفروق الصغيرة بسبب شكل الحروف نفسها (اللّام أعلى من التاء) */
+.cards .card:nth-child(1) .cardTxt{top:12.2px}
+.cards .card:nth-child(2) .cardTxt{top:13.7px}
+.cards .card:nth-child(3) .cardTxt{top:13.7px}
+.cards .card:nth-child(4) .cardTxt{top:12.2px}
+.cards .card:nth-child(5) .cardTxt{top:12.2px}
