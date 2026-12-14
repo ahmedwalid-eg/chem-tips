@@ -362,14 +362,14 @@
     if (/^(Na|K|Li|NH4|Rb|Cs)$/.test(cat)) return true;
     if (an === 'NO3' || an === 'CH3COO' || an === 'ClO3' || an === 'ClO4' || an === 'HCO3' || an === 'HSO4' || an === 'NO2') return true;
     if (an === 'Cl' || an === 'Br' || an === 'I') return !(cat === 'Ag' || cat === 'Pb' || cat === 'Hg' || (cat === 'Cu' && sp.cat.ch === 1));
-    if (an === 'SO4') return !(cat === 'Ba' || cat === 'Pb' || cat === 'Sr' || cat === 'Ag');
+    if (an === 'SO4') return !(cat === 'Ba' || cat === 'Pb' || cat === 'Sr' || cat === 'Ag' || cat === 'Ca');
     if (an === 'OH') return /^(Ba|Sr)$/.test(cat);
     if (an === 'O' || an === 'S') return false;
     return false;
   }
 
   /* كربونات/كبريتيت/بيكربونات الألومنيوم والحديد والفضة والنحاس مش موجودة كأملاح ثابتة فى المحلول */
-  var NO_CARB_CAT = { Al: 1, Fe: 1, Ag: 1, Cu: 1, Cr: 1 };
+  var NO_CARB_CAT = { Al: 1, Fe: 1, Cu: 1, Cr: 1 };
   function unstableSalt(f) {
     var sp = ionicSplit(f);
     if (!sp) return false;
@@ -478,6 +478,8 @@
 
   /* ---------------- قواعد التفاعل ---------------- */
   var RULES = [];
+  /* شروط اختيارية للتفاعل (مركز/تسخين/بخار) — بتتفعّل من predict(reactants, opts) */
+  var PRED_OPTS = {};
   /* حالة التأكسد الافتراضية للفلز فى المحلول المائى (حمض مخفف · ملح) */
   var AQUEOUS_STATE = { 'Fe': 2, 'Sn': 2, 'Mn': 2, 'Cr': 2, 'Co': 2, 'Ni': 2, 'Pb': 2, 'Cu': 2, 'Hg': 2, 'Au': 3 };
 
@@ -618,6 +620,8 @@
         'إحلال بسيط', 'فلز نشط جدًا + ماء بارد: بيدّى هيدروكسيد الفلز وغاز هيدروجين (↑).', 'ماء بارد');
     }
     if (STEAM_OXIDE[A.f]) {
+      /* الفلزات المتوسطة (Mg · Al · Zn · Fe) مابتفاعلش مع الماء البارد — بخار ساخن بس */
+      if (!PRED_OPTS.steam) return null;
       return mk([A.f, 'H2O'], [STEAM_OXIDE[A.f], 'H2'],
         'إحلال بسيط', 'فلز متوسط النشاط + بخار ماء ساخن: بيدّى أكسيد الفلز وهيدروجين.', 'بخار ماء ساخن');
     }
@@ -1365,6 +1369,8 @@
   /* فلز تحت الهيدروجين + حمض كبريتيك مركز ساخن → كبريتات + SO2 + ماء */
   rule('metal', 'acid', function (A, B) {
     if (B.f !== 'H2SO4' || !isBelowH(A.f)) return null;
+    /* لازم حمض مركز ساخن — الحمض المخفف البارد مابيتفاعلش مع الفلزات اللى تحت الهيدروجين */
+    if (!(PRED_OPTS.conc && PRED_OPTS.heat)) return null;
     var cat = catFor(A.f, true);
     if (!cat) return null;
     var salt = saltOf(cat, 'SO4');
@@ -1376,6 +1382,7 @@
   /* كربون + حمض كبريتيك مركز → CO2 + SO2 + ماء */
   rule('nonmetal', 'acid', function (A, B) {
     if (A.f !== 'C' || B.f !== 'H2SO4') return null;
+    if (!(PRED_OPTS.conc && PRED_OPTS.heat)) return null;
     return mk([A.f, 'H2SO4'], ['CO2', 'SO2', 'H2O'], 'أكسدة واختزال',
       'حمض الكبريتيك المركز الساخن بيأكسد الكربون لثانى أكسيد الكربون، وهو نفسه بيترجع لثانى أكسيد الكبريت.', 'مركز · تسخين');
   });
@@ -1598,7 +1605,8 @@
     return null;
   }
 
-  function predict(reactants) {
+  function predict(reactants, opts) {
+    PRED_OPTS = opts || {};
     var out = [];
     if (!reactants || !reactants.length) return out;
     var infos = reactants.map(classify);
@@ -1631,7 +1639,7 @@
         reactants.forEach(function (x, i) { if (CATALYSTS[x]) kci = i; });
         if (kci >= 0) {
           var kr = reactants.filter(function (x, i) { return i !== kci; });
-          if (kr.length >= 2) predict(kr).forEach(function (r0) {
+          if (kr.length >= 2) predict(kr, opts).forEach(function (r0) {
             var rk = mk(r0.r, r0.p, r0.type, r0.why, (r0.cond ? r0.cond + ' · ' : '') + 'حفاز ' + reactants[kci]);
             if (rk) out.push(rk);
           });
@@ -1641,7 +1649,7 @@
       if (!out.length && reactants.indexOf('H2O') >= 0) {
         var rest3 = reactants.filter(function (x) { return x !== 'H2O'; });
         if (rest3.length === 2) {
-          predict(rest3).forEach(function (r0) {
+          predict(rest3, opts).forEach(function (r0) {
             var r1 = mk(r0.r, r0.p, r0.type, r0.why, (r0.cond ? r0.cond + ' · ' : '') + 'فى محلول مائى');
             if (r1) out.push(r1);
           });
@@ -1668,7 +1676,7 @@
         reactants.forEach(function (x, i) { if (CATALYSTS[x]) kc = i; });
         if (kc >= 0) {
           var kr2 = reactants.filter(function (x, i) { return i !== kc; });
-          if (kr2.length) predict(kr2).forEach(function (r0) {
+          if (kr2.length) predict(kr2, opts).forEach(function (r0) {
             var rk2 = mk(r0.r, r0.p, r0.type, r0.why, (r0.cond ? r0.cond + ' · ' : '') + 'حفاز ' + reactants[kc]);
             if (rk2) out.push(rk2);
           });
