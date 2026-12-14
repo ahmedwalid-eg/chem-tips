@@ -1,0 +1,34 @@
+/* =========================================================
+   hdr.css — الهيدر الموحّد لكل صفحات الموقع
+   الشكل «١ — بسيط» اللى أحمد اختاره: لوجو + الاسم يمين، سهم رجوع شمال،
+   من غير كبسولات ولا إطارات. نفس الترتيب فى كل الصفحات.
+   ========================================================= */
+.hdrBar{
+  display:flex;align-items:center;gap:10px;
+  min-height:44px;width:100%;
+}
+.hdrBrand{
+  display:flex;align-items:center;gap:9px;
+  margin-inline-end:auto;min-width:0;
+}
+.hdrLogo{width:34px;height:34px;flex:none;display:flex;align-items:center;justify-content:center}
+.hdrLogo img{width:30px;height:30px;object-fit:contain}
+.hdrTxt{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+.hdrName{font-family:'Cairo',sans-serif;font-size:15px;font-weight:700;color:#fff;letter-spacing:0;white-space:nowrap}
+.hdrName.latin{font-family:'Outfit','Cairo',sans-serif;direction:ltr;unicode-bidi:isolate;letter-spacing:.2px}
+.hdrSub{font-size:9.5px;font-weight:400;color:#8A9BAD;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hdrBack{
+  flex:none;width:30px;height:30px;display:flex;align-items:center;justify-content:center;
+  background:none;border:0;padding:0;color:#cfd9e8;cursor:pointer;text-decoration:none;
+}
+.hdrBack:active{transform:scale(.94)}
+.hdrBack svg{width:18px;height:18px}
+/* النقاط/الـHUD: نص عادى من غير كبسولة ولا برواز */
+.hdrBar .scoreBox,.hdrBar .stats{
+  background:none!important;border:0!important;box-shadow:none!important;
+  padding:0!important;display:flex;align-items:center;gap:8px;
+  font-size:10.5px;color:#8A9BAD;font-weight:600;
+}
+.hdrBar .stats .st{display:inline-flex;align-items:center;gap:3px}
+.hdrBar .stats b,.hdrBar .scoreBox b{color:#fff;font-weight:700}
+.hdrBar .stats .sep{opacity:.5}
