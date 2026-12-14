@@ -40,6 +40,11 @@
   filter:blur(.3px) drop-shadow(0 0 9px var(--flame,#ffd54a));
   animation:flicker .45s ease-in-out infinite alternate;z-index:3;pointer-events:none}
 @keyframes flicker{0%{transform:translateX(-50%) scaleY(.92) scaleX(1)}100%{transform:translateX(-50%) scaleY(1.08) scaleX(.94)}}
+/* بقعة الدهون على ورق الترشيح: بقعة غامقة شبه شفافة بتفضل بعد ما الورق ينشف */
+.spotMark{position:absolute;left:50%;top:38%;width:40px;height:30px;margin-left:-20px;border-radius:50%;
+  background:radial-gradient(circle at 50% 45%,rgba(96,86,62,.5),rgba(96,86,62,.26) 58%,rgba(96,86,62,0) 78%);
+  opacity:0;z-index:2;pointer-events:none;transition:opacity .35s;filter:blur(.8px)}
+.tube.spot .spotMark{opacity:1}
 .tube.pop{animation:popShake .45s ease-in-out 2}
 @keyframes popShake{0%,100%{transform:translate(0,0)}25%{transform:translate(-3px,-4px) scale(1.03)}
   50%{transform:translate(3px,2px)}75%{transform:translate(-2px,1px)}}
@@ -210,6 +215,8 @@
 
   EXPS["splint-gases"] = {"stage": "general", "cat": "gases", "title": "الشظية المتوهجة", "sub": "٣ أنابيب غازات · شظية متوهجة", "kinds": [{"id": "oxygen", "label": "أكسجين"}, {"id": "hydrogen", "label": "هيدروجين"}, {"id": "co2", "label": "ثانى أكسيد كربون"}], "reagents": [{"id": "splint", "name": "شظية", "start": "#d9c7a0", "heat": false, "shake": false, "splint": true, "results": {"oxygen": {"color": "#e9f2f7", "text": "الشظية اتوهّجت تانى — أكسجين", "flame": true}, "hydrogen": {"color": "#eef3f6", "text": "فرقعة! — هيدروجين", "pop": true}, "co2": {"color": "#e3e9ee", "text": "الشظية انطفت — مش أكسجين"}}}], "explain": "الشظية المتوهجة بتشتعل تانى فى الأكسجين (لأنه بيدعم الاحتراق)، وبتعمل فرقعة مع الهيدروجين، وبتنطفى فى ثانى أكسيد الكربون — كده بنفرّق بين الغازات التلاتة.", "eq": "2H2 + O2 -> 2H2O (فرقعة) · C + O2 -> CO2 (احتراق)"};
 
+  EXPS["oil-spot"] = {"stage": "primary", "cat": "fats", "title": "الدهون فى الأكل", "sub": "٣ عينات · بقعة على ورق", "kinds": [{"id": "oil", "label": "زيت"}, {"id": "butter", "label": "زبدة"}, {"id": "water", "label": "ماء"}], "reagents": [{"id": "paper", "name": "ورق", "start": "#fbfbf8", "heat": false, "shake": false, "results": {"oil": {"color": "#f3efe0", "text": "بقعة شفافة ثابتة — دهون", "spot": true}, "butter": {"color": "#f6f1dd", "text": "بقعة شفافة ثابتة — دهون", "spot": true}, "water": {"color": "#f7fafc", "text": "البقعة نشفت واختفت — مفيش دهون"}}}], "explain": "الدهون لما تحطها على ورق ترشيح بتعمل بقعة شفافة بتبان ضوء، ومش بتختفى لما الورق ينشف، لأن الزيوت مش بتتبخر زى الماء. الماء بيعمل بقعة مؤقتة بتختفى بعد شوية — وده الفرق بينهم.", "eq": "مفيش معادلة — اختبار فيزيائى (الدهون مش بتتبخر)"};
+  EXPS["starch-food"] = {"stage": "primary", "cat": "starch", "title": "النشا فى الأكل", "sub": "٣ عينات · محلول يود", "kinds": [{"id": "bread", "label": "عيش"}, {"id": "potato", "label": "بطاطس"}, {"id": "apple", "label": "تفاح"}], "reagents": [{"id": "iodine", "name": "يود", "start": "#a8641b", "heat": false, "shake": false, "results": {"bread": {"color": "#0b1b60", "text": "أزرق مسودّ — فيه نشا"}, "potato": {"color": "#122a63", "text": "أزرق مسودّ — فيه نشا"}, "apple": {"color": "#b9791f", "text": "فضل بنّى — مفيش نشا"}}}], "explain": "اليود بيلوّن النشا بلون أزرق مسودّ مميز (مركّب اليود مع النشا)، فلو اللون فضل بنّى يبقى مفيش نشا. العيش والبطاطس فيهم نشا كتير، والتفاح سكرياته مش نشا.", "eq": "مفيش معادلة — تفاعل اليود مع سلاسل النشا بيدى لون أزرق"};
   EXPS["flame-test"] = {"stage": "general", "cat": "ions", "title": "اختبار اللهب", "sub": "٤ عينات · سلك فى لهب", "kinds": [{"id": "li", "label": "ليثيوم"}, {"id": "na", "label": "صوديوم"}, {"id": "k", "label": "بوتاسيوم"}, {"id": "ca", "label": "كالسيوم"}], "reagents": [{"id": "flame", "name": "لهب", "start": "#e9f2f7", "heat": false, "shake": false, "splint": true, "results": {"li": {"color": "#f3e9e9", "text": "أحمر قرمزى — ليثيوم", "flame": true, "flameColor": "#e0322f"}, "na": {"color": "#f5f0df", "text": "أصفر ذهبى — صوديوم", "flame": true, "flameColor": "#ffcf3a"}, "k": {"color": "#eeeaf6", "text": "بنفسجى — بوتاسيوم", "flame": true, "flameColor": "#9b6bff"}, "ca": {"color": "#f5ece6", "text": "أحمر طوبى — كالسيوم", "flame": true, "flameColor": "#e2703a"}}}], "explain": "كل فلز قلوى أو قلوى أرضى بيدى لون لهب مميز لما يتسخّن: الليثيوم أحمر قرمزى، الصوديوم أصفر ذهبى، البوتاسيوم بنفسجى، والكالسيوم أحمر طوبى — اختبار سريع لتحديد الفلز.", "eq": "مفيش معادلة — إثارة الإلكترونات و رجوعها لمستواها بتطلع ضوء بلون مميز"};
 
   var state = null;
@@ -246,7 +253,9 @@
     'naoh-cations': 'round-bottom-flask.png',
     'limewater-co2': 'conical-flask.png',
     'splint-gases': 'hot-plate.png',
-    'flame-test': 'thermometer.png'
+    'flame-test': 'thermometer.png',
+    'oil-spot': 'leaf.png',
+    'starch-food': 'test-tubes.png'
   };
   function renderChooser() {
     var box = $('#expCards');
@@ -324,6 +333,7 @@
         '<div class="liquid" style="background-color:' + TUBE_START + '"></div>' +
         '<div class="glass"></div>' +
         '<div class="shine"></div>' +
+        '<span class="spotMark"></span>' +
         '<span class="bub" style="left:12px"></span><span class="bub"></span><span class="bub"></span>' +
         '</div>' +
         '<div class="tubeLabel">' + LETTERS[i] + '</div>' +
@@ -398,6 +408,8 @@
           setTimeout(function () { tb.classList.remove('pop'); }, 900);
         }
       }
+      /* بقعة الدهون على الورق: علامة شفافة ثابتة */
+      if (res.spot) { tubeEl(i).classList.add('spot'); }
       var tag = document.querySelector('[data-tag="' + i + '"]');
       tag.textContent = rg.name + ': ' + res.text;
       renderNotes();
