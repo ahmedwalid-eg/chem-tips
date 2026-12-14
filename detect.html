@@ -148,7 +148,7 @@
   EXPS["cuso4-water"] = {"stage": "primary", "cat": "water", "title": "وجود الماء", "sub": "٣ أنابيب · كبريتات نحاس بيضا", "kinds": [{"id": "water", "label": "ماء"}, {"id": "damp", "label": "ماء قليل"}, {"id": "dry", "label": "زيت"}], "reagents": [{"id": "cuso4", "name": "كبريتات نحاس", "start": "#f2f0e6", "heat": false, "shake": false, "results": {"water": {"color": "#1f7fe0", "text": "بقى أزرق غامق — ماء كتير"}, "damp": {"color": "#7fb6ea", "text": "بقى أزرق فاتح — ماء قليل"}, "dry": {"color": "#f2f0e6", "text": "فضل أبيض — مفيش ماء"}}}], "explain": "البودرة البيضا بتمتص الماية وبتبقى زرقا. لو مفيش ماء، مفيش تغيير.", "eq": "CuSO4 (أبيض) + 5H2O -> CuSO4.5H2O (أزرق)"};
   EXPS["biuret-protein"] = {"stage": "prep", "cat": "protein", "title": "الكشف عن البروتين", "sub": "٣ أنابيب مجهولة · بيوريت", "kinds": [{"id": "high", "label": "بروتين كتير"}, {"id": "low", "label": "بروتين قليل"}, {"id": "none", "label": "مفيش بروتين"}], "reagents": [{"id": "biuret", "name": "بيوريت", "start": "#3f7fd0", "heat": false, "shake": true, "results": {"high": {"color": "#5b2d91", "text": "بنفسجى غامق — بروتين كتير"}, "low": {"color": "#9b7fc4", "text": "بنفسجى فاتح — بروتين قليل"}, "none": {"color": "#3f7fd0", "text": "فضل أزرق فاتح (مفيش تغيير)"}}}], "explain": "البروتين أحماض أمينية مربوطة بروابط ببتيدية، والنحاس فى وسط قاعدى بيمسك فيها ويكوّن معقد بنفسجى.", "eq": "مفيش معادلة بسيطة — Cu2+ + روابط ببتيدية -> معقد بنفسجى"};
   EXPS["fehling-sugars"] = {"stage": "prep", "cat": "sugars", "title": "الكشف عن السكريات", "sub": "٣ أنابيب · محلول فهلنج", "kinds": [{"id": "high", "label": "سكر كتير"}, {"id": "low", "label": "سكر قليل"}, {"id": "none", "label": "مفيش سكر"}], "reagents": [{"id": "fehling", "name": "فهلنج", "start": "#2f6fd0", "heat": true, "shake": false, "results": {"high": {"color": "#c0392b", "text": "راسب أحمر طوبى — سكر مختزل كتير"}, "low": {"color": "#f39c12", "text": "برتقالى — سكر مختزل قليل"}, "none": {"color": "#2f6fd0", "text": "فضل أزرق (مفيش تغيير)"}}}], "explain": "السكر المختزل بيختزل أيونات النحاس الزرقا لراسب أحمر من أكسيد النحاسوز — وده الفرق الظاهرى بين السكريات المختزلة وغير المختزلة.", "eq": "Cu2+ (أزرق) + سكر مختزل -> Cu2O↓ (أحمر طوبى)"};
-  EXPS["indicators"] = {"stage": "prep", "cat": "acids-bases", "title": "الحموضة والقواعد", "sub": "٣ أنابيب · كاشف عام وفينولفثالين", "kinds": [{"id": "acid", "label": "خل"}, {"id": "neutral", "label": "ماء"}, {"id": "base", "label": "بيكربونات"}], "reagents": [{"id": "universal", "name": "كاشف عام", "start": "#7bbf6a", "heat": false, "shake": false, "results": {"acid": {"color": "#d94f4f", "text": "بقى أحمر — حمض قوى"}, "neutral": {"color": "#7bbf6a", "text": "فضل أخضر — متعادل"}, "base": {"color": "#5b6fd0", "text": "بقى أزرق — قلوى"}}}, {"id": "phenolphthalein", "name": "فينولفثالين", "start": "#f0f4f7", "heat": false, "shake": false, "results": {"acid": {"color": "#f0f4f7", "text": "فضل عديم اللون — مش قلوى"}, "neutral": {"color": "#f0f4f7", "text": "فضل عديم اللون — مش قلوى"}, "base": {"color": "#e871a8", "text": "بقى وردى — قلوى"}}}], "explain": "الكاشف العام بيدى لون لكل درجة حموضة، والفينولفثالين بيكشف القلويات بس — كل كاشف ليه حدود.", "eq": "مفيش — تغيّر صبغة"};
+  EXPS["indicators"] = {"stage": "prep", "cat": "acids-bases", "title": "الكواشف والمؤشرات", "sub": "٣ أنابيب · كاشف عام وفينولفثالين", "kinds": [{"id": "acid", "label": "خل"}, {"id": "neutral", "label": "ماء"}, {"id": "base", "label": "بيكربونات"}], "reagents": [{"id": "universal", "name": "كاشف عام", "start": "#7bbf6a", "heat": false, "shake": false, "results": {"acid": {"color": "#d94f4f", "text": "بقى أحمر — حمض قوى"}, "neutral": {"color": "#7bbf6a", "text": "فضل أخضر — متعادل"}, "base": {"color": "#5b6fd0", "text": "بقى أزرق — قلوى"}}}, {"id": "phenolphthalein", "name": "فينولفثالين", "start": "#f0f4f7", "heat": false, "shake": false, "results": {"acid": {"color": "#f0f4f7", "text": "فضل عديم اللون — مش قلوى"}, "neutral": {"color": "#f0f4f7", "text": "فضل عديم اللون — مش قلوى"}, "base": {"color": "#e871a8", "text": "بقى وردى — قلوى"}}}], "explain": "الكاشف العام بيدى لون لكل درجة حموضة، والفينولفثالين بيكشف القلويات بس — كل كاشف ليه حدود.", "eq": "مفيش — تغيّر صبغة"};
   EXPS["cobalt-water"] = {"stage": "prep", "cat": "water", "title": "وجود الماء بالورق", "sub": "٣ أنابيب · ورق كلوريد الكوبالت", "kinds": [{"id": "water", "label": "ماء"}, {"id": "damp", "label": "بخار خفيف"}, {"id": "dry", "label": "زيت"}], "reagents": [{"id": "cocl2", "name": "ورق كوبالت", "start": "#4a90d9", "heat": false, "shake": false, "results": {"water": {"color": "#e88ba8", "text": "بقى وردى — فيه ماء"}, "damp": {"color": "#f0b6c8", "text": "وردى فاتح — ماء قليل"}, "dry": {"color": "#4a90d9", "text": "فضل أزرق — مفيش ماء"}}}], "explain": "كلوريد الكوبالت اللامائى أزرق، ولما يلمس ماء بيرجع وردى — عكس كبريتات النحاس بالظبط، وده اللى بيخلّى الطلبة تخلط بينهم.", "eq": "CoCl2 (أزرق) + 6H2O -> CoCl2.6H2O (وردى)"};
   EXPS["ammonia-litmus"] = {"stage": "prep", "cat": "gases", "title": "الكشف عن النشادر", "sub": "٣ أنابيب · ورق عبّاد شمس أحمر", "kinds": [{"id": "strong", "label": "نشادر قوى"}, {"id": "weak", "label": "نشادر مخفف"}, {"id": "acid", "label": "خل"}], "reagents": [{"id": "redlitmus", "name": "عبّاد أحمر", "start": "#d94f4f", "heat": false, "shake": false, "results": {"strong": {"color": "#2f6fb2", "text": "بقى أزرق غامق — نشادر قوى"}, "weak": {"color": "#6a9bd8", "text": "بقى أزرق فاتح — نشادر مخفف"}, "acid": {"color": "#d94f4f", "text": "فضل أحمر — مفيش نشادر"}}}], "explain": "النشادر غاز قلوى بيحوّل عبّاد الشمس الأحمر لأزرق، وقوة الزرقة بتديك فكرة عن التركيز.", "eq": "NH3 + H2O <=> NH4+ + OH- (وسط قلوى)"};
   EXPS["bacl2-sulfate"] = {"stage": "secondary", "cat": "ions", "title": "الكشف عن الكبريتات", "sub": "٣ أنابيب · كلوريد الباريوم", "kinds": [{"id": "sulfate", "label": "كبريتات"}, {"id": "phosphate", "label": "فوسفات"}, {"id": "none", "label": "ماء مقطر"}], "reagents": [{"id": "bacl2", "name": "كلوريد باريوم", "start": "#e6f3f8", "heat": false, "shake": false, "results": {"sulfate": {"color": "#f7f7f7", "text": "راسب أبيض مش بيذوب فى الحمض — كبريتات"}, "phosphate": {"color": "#eef2f4", "text": "راسب أبيض بيذوب فى الحمض — فوسفات"}, "none": {"color": "#e6f3f8", "text": "فضل صافى"}}}], "explain": "أيون الباريوم بيكوّن كبريتات باريوم مش قابلة للذوبان، والفوسفات بيدى راسب أبيض كمان لكن بيذوب فى الحمض — وده الفرق.", "eq": "Ba2+ + SO4 2- -> BaSO4↓"};
@@ -172,17 +172,20 @@
   }
 
   /* ---------- شاشة اختيار التجربة ---------- */
-  var ICONS = {
-    'acids-bases': 'chemistry/test-tube-rack.png',
-    'starch': 'chemistry/test-tube-rack.png',
-    'sugars': 'chemistry/reaction.png',
-    'protein': 'chemistry/test-tube-rack.png',
-    'fats': 'chemistry/reaction.png',
-    'water': 'chemistry/test-tube-rack.png',
-    'gases': 'chemistry/reaction.png',
-    'ions': 'chemistry/periodic-table.png',
-    'vitamins': 'biology/leaf.png',
-    'organic': 'chemistry/reaction.png'
+  /* أيقونة مختلفة لكل تجربة — مفيش أيقونة متكررة على أى كارت فى الموقع */
+  var EXP_ICON = {
+    'cabbage-indicator': 'chemistry/dropper.png',
+    'litmus-paper': 'chemistry/ph-meter.png',
+    'cuso4-water': 'chemistry/crystal.png',
+    'biuret-protein': 'chemistry/beaker.png',
+    'fehling-sugars': 'chemistry/bunsen-burner.png',
+    'indicators': 'chemistry/reagent-bottle.png',
+    'cobalt-water': 'chemistry/wash-bottle.png',
+    'ammonia-litmus': 'chemistry/gas-jar.png',
+    'bacl2-sulfate': 'chemistry/test-tube.png',
+    'fescn-iron': 'chemistry/volumetric-flask.png',
+    'dcpip-vitc': 'chemistry/mortar-pestle.png',
+    'carbs': 'chemistry/test-tube-rack.png'
   };
   function renderChooser() {
     var box = $('#expCards');
@@ -193,7 +196,7 @@
       html += '<div class="expStage"><span>' + st.label + '</span></div>';
       ids.forEach(function (id) {
         var e = EXPS[id];
-        var icon = ICONS[e.cat] || 'chemistry/test-tube-rack.png';
+        var icon = EXP_ICON[id] || 'chemistry/funnel.png';
         html += '<button class="expCard" type="button" data-exp="' + id + '">' +
           '<span class="expIco"><img src="https://ahmedwalid-eg.github.io/icons-library/icons/' + icon + '" alt=""></span>' +
           '<span class="expTxt"><b>' + e.title + '</b><small>' + e.sub + '</small></span>' +
