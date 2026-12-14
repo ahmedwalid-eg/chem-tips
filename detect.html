@@ -12,7 +12,16 @@
 <link rel="stylesheet" href="assets/css/astra-bg.css?v=20261233g">
 <link rel="stylesheet" href="assets/css/astra-ui.css?v=20261235j">
 <link rel="stylesheet" href="assets/css/icons-lock.css?v=20261237a">
-<link rel="stylesheet" href="assets/css/hdr.css?v=20261247a">
+<link rel="stylesheet" href="assets/css/hdr.css?v=20261248b">
+<style>
+.expStage{display:flex;align-items:center;gap:8px;margin:14px 2px 6px;color:#8DA0BA;font-size:11px;font-weight:700}
+.expStage:before{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(255,255,255,.14),rgba(255,255,255,0))}
+.expStage span{order:-1;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:2px 9px}
+@keyframes tubeShake{0%,100%{transform:translateX(0) rotate(0)}20%{transform:translateX(-3px) rotate(-2deg)}40%{transform:translateX(3px) rotate(2deg)}60%{transform:translateX(-2px) rotate(-1deg)}80%{transform:translateX(2px) rotate(1deg)}}
+.tube.shaking{animation:tubeShake .5s ease-in-out 2}
+.hudRow{display:flex;align-items:center;gap:6px;margin:4px 2px 0;font-size:11px;color:#8A9BAD;font-weight:600}
+.hudRow b{color:#fff;font-weight:700}
+</style>
 </head>
 <body>
 <div class="astraGlow"></div>
@@ -25,34 +34,25 @@
         <span class="hdrLogo"><img src="assets/icons/logo-mark-tight.png" alt=""></span>
         <div class="hdrTxt">
           <div class="hdrName latin" dir="ltr">Chem Tips</div>
-          <div class="hdrSub">الكشف عن المواد المجهولة</div>
+          <div class="hdrSub">تعالى اكشف · تجارب الكشف</div>
         </div>
       </div>
-      <div class="scoreBox" id="scoreBox">النقاط <b id="scoreVal">0</b></div>
       <a class="hdrBack" href="index.html" aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></a>
     </div>
   </header>
 
   <!-- ===== شاشة اختيار التجربة ===== -->
+  <div class="hudRow">النقاط <b id="scoreVal">0</b></div>
+
   <section id="scrChooser">
     <div class="banner"><h1>تعالى اكشف!</h1></div>
     <p class="sub">اختار تجربة وابدأ الكشف بنفسك</p>
-    <div class="expCards" id="expCards">
-      <button class="expCard" type="button" data-exp="carbs">
-        <span class="expIco"><img src="https://ahmedwalid-eg.github.io/icons-library/icons/chemistry/test-tube-rack.png" alt=""></span>
-        <span class="expTxt">
-          <b>الكشف عن الكربوهيدرات</b>
-          <small>٣ أنابيب مجهولة · يود وبندكت</small>
-        </span>
-        <span class="expGo">‹</span>
-      </button>
-      <div class="expSoon">تجارب تانية جاية قريبًا (كشف النشا والبروتين…)</div>
-    </div>
+    <div class="expCards" id="expCards"></div>
     <div class="howto">
       <b>إزاي تلعب؟</b>
       <ol>
         <li>اختار تجربة من فوق.</li>
-        <li>امسك زجاجة «يود» أو «بندكت» بإصبعك.</li>
+        <li>امسك زجاجة الكاشف بإصبعك.</li>
         <li>اسحبها لحد الأنبوبة وسيبها عليها — وشوف لون السائل بيتغير.</li>
         <li>النتيجة بتتكتب لوحدها فى الدفتر — كرر مع الأنابيب التانية.</li>
         <li>لما تخلص دوس «خلصت» وحدد كل أنبوبة فيها إيه.</li>
@@ -65,22 +65,13 @@
   <section id="scrGame" hidden>
     <div class="gameHead">
       <button class="miniBtn" type="button" id="backBtn">رجوع</button>
-      <h2>الكشف عن الكربوهيدرات</h2>
+      <h2 id="gameTitle">الكشف عن الكربوهيدرات</h2>
       <button class="miniBtn help" type="button" id="helpBtn">مساعدة</button>
     </div>
 
     <div class="tray" id="tray">
       <p class="trayHint" id="trayHint">اسحب زجاجة الكاشف وحطها على الأنبوبة</p>
-      <div class="bottles">
-        <button class="bottle" type="button" data-reagent="iodine" aria-label="زجاجة يود">
-          <span class="bBody"><span class="bCap"></span><span class="bFill"></span><span class="bShine"></span><span class="bLabel">يود</span></span>
-          <span class="bName">يود</span>
-        </button>
-        <button class="bottle" type="button" data-reagent="benedict" aria-label="زجاجة بندكت">
-          <span class="bBody"><span class="bCap"></span><span class="bFill"></span><span class="bShine"></span><span class="bLabel">بندكت</span></span>
-          <span class="bName">بندكت</span>
-        </button>
-      </div>
+      <div class="bottles" id="bottles"></div>
     </div>
 
     <div class="tubes" id="tubes">
@@ -104,7 +95,7 @@
   <!-- ===== شاشة الإجابة ===== -->
   <section id="scrAnswer" hidden>
     <div class="banner"><h1>إيه اللى فى كل أنبوبة؟</h1></div>
-    <p class="sub">اختار لكل أنبوبة: نشا / جلوكوز / ماء</p>
+    <p class="sub" id="answerSub">اختار لكل أنبوبة</p>
     <div class="note" style="height:auto;max-height:104px;margin-top:8px">
       <h3><span>من دفترك</span><span id="recapCount"></span></h3>
       <ul id="recap"><li class="empty">—</li></ul>
@@ -133,17 +124,33 @@
 <div class="overlay" id="overlay" hidden><div class="sheet" id="sheet"></div></div>
 
 <script>
-/* ================= تعالى اكشف — كشف الكربوهيدرات ================= */
+/* ================= تعالى اكشف — تجارب الكشف ================= */
 (function () {
   'use strict';
 
-  var LETTERS = ['أ', 'ب', 'ج'];
-
-  /* نتايج الكواشف */
-  var IODINE_COLOR = { starch: '#0b1b60', other: '#d9b25a' };
-  var BENEDICT_COLOR = { none: '#2f6fd0', low: '#4caf50', mid: '#f39c12', high: '#c0392b' };
-
+  var LETTERS = ['أ', 'ب', 'ج', 'د'];
   var TUBE_START = '#b9c6cf';
+  var BEST_KEY = 'detect.best';
+
+  /* ===== بيانات التجارب ===== */
+  var STAGES = [
+    { id: 'primary', label: 'ابتدائى' },
+    { id: 'prep', label: 'إعدادى' },
+    { id: 'secondary', label: 'ثانوى' }
+  ];
+  var EXPS = {};
+  EXPS["cabbage-indicator"] = {"stage": "primary", "cat": "acids-bases", "title": "الحموضة والقواعد", "sub": "٣ أنابيب مجهولة · كاشف الكرنب الأحمر", "kinds": [{"id": "acid", "label": "خل"}, {"id": "neutral", "label": "ماء"}, {"id": "base", "label": "بيكربونات"}], "reagents": [{"id": "cabbage", "name": "كرنب", "start": "#7b5ea7", "heat": false, "shake": false, "results": {"acid": {"color": "#d64550", "text": "بقى أحمر — فيه حمض"}, "neutral": {"color": "#7b5ea7", "text": "فضل بنفسجى — متعادل"}, "base": {"color": "#2e8b57", "text": "بقى أخضر — قلوى"}}}], "explain": "الكرنب الأحمر فيه صبغة بتغيّر لونها حسب حموضة السائل: أحمر فى الحمض، بنفسجى فى المتعادل، أخضر فى القلوى.", "eq": "مفيش معادلة — الصبغة بتغيّر شكلها مع الـpH"};
+  EXPS["litmus-paper"] = {"stage": "primary", "cat": "acids-bases", "title": "ورق عبّاد الشمس", "sub": "٣ أنابيب · ورق عبّاد شمس بنفسجى", "kinds": [{"id": "acid", "label": "ليمون"}, {"id": "neutral", "label": "ماء"}, {"id": "base", "label": "صابون"}], "reagents": [{"id": "litmus", "name": "عبّاد شمس", "start": "#8b6fae", "heat": false, "shake": false, "results": {"acid": {"color": "#cf3a3a", "text": "بقى أحمر — حمض"}, "neutral": {"color": "#8b6fae", "text": "فضل بنفسجى — متعادل"}, "base": {"color": "#2f6fb2", "text": "بقى أزرق — قلوى"}}}], "explain": "عبّاد الشمس بيقول حمض ولا قلوى بس — مش بيقول الحموضة قد إيه، وده الفرق بينه وبين الكاشف العام.", "eq": "مفيش — تغيّر صبغة"};
+  EXPS["cuso4-water"] = {"stage": "primary", "cat": "water", "title": "وجود الماء", "sub": "٣ أنابيب · كبريتات نحاس بيضا", "kinds": [{"id": "water", "label": "ماء"}, {"id": "damp", "label": "ماء قليل"}, {"id": "dry", "label": "زيت"}], "reagents": [{"id": "cuso4", "name": "كبريتات نحاس", "start": "#f2f0e6", "heat": false, "shake": false, "results": {"water": {"color": "#1f7fe0", "text": "بقى أزرق غامق — ماء كتير"}, "damp": {"color": "#7fb6ea", "text": "بقى أزرق فاتح — ماء قليل"}, "dry": {"color": "#f2f0e6", "text": "فضل أبيض — مفيش ماء"}}}], "explain": "البودرة البيضا بتمتص الماية وبتبقى زرقا. لو مفيش ماء، مفيش تغيير.", "eq": "CuSO4 (أبيض) + 5H2O -> CuSO4.5H2O (أزرق)"};
+  EXPS["biuret-protein"] = {"stage": "prep", "cat": "protein", "title": "الكشف عن البروتين", "sub": "٣ أنابيب مجهولة · بيوريت", "kinds": [{"id": "high", "label": "بروتين كتير"}, {"id": "low", "label": "بروتين قليل"}, {"id": "none", "label": "مفيش بروتين"}], "reagents": [{"id": "biuret", "name": "بيوريت", "start": "#3f7fd0", "heat": false, "shake": true, "results": {"high": {"color": "#5b2d91", "text": "بنفسجى غامق — بروتين كتير"}, "low": {"color": "#9b7fc4", "text": "بنفسجى فاتح — بروتين قليل"}, "none": {"color": "#3f7fd0", "text": "فضل أزرق فاتح (مفيش تغيير)"}}}], "explain": "البروتين أحماض أمينية مربوطة بروابط ببتيدية، والنحاس فى وسط قاعدى بيمسك فيها ويكوّن معقد بنفسجى.", "eq": "مفيش معادلة بسيطة — Cu2+ + روابط ببتيدية -> معقد بنفسجى"};
+  EXPS["fehling-sugars"] = {"stage": "prep", "cat": "sugars", "title": "الكشف عن السكريات", "sub": "٣ أنابيب · محلول فهلنج", "kinds": [{"id": "high", "label": "سكر كتير"}, {"id": "low", "label": "سكر قليل"}, {"id": "none", "label": "مفيش سكر"}], "reagents": [{"id": "fehling", "name": "فهلنج", "start": "#2f6fd0", "heat": true, "shake": false, "results": {"high": {"color": "#c0392b", "text": "راسب أحمر طوبى — سكر مختزل كتير"}, "low": {"color": "#f39c12", "text": "برتقالى — سكر مختزل قليل"}, "none": {"color": "#2f6fd0", "text": "فضل أزرق (مفيش تغيير)"}}}], "explain": "السكر المختزل بيختزل أيونات النحاس الزرقا لراسب أحمر من أكسيد النحاسوز — وده الفرق الظاهرى بين السكريات المختزلة وغير المختزلة.", "eq": "Cu2+ (أزرق) + سكر مختزل -> Cu2O↓ (أحمر طوبى)"};
+  EXPS["indicators"] = {"stage": "prep", "cat": "acids-bases", "title": "الحموضة والقواعد", "sub": "٣ أنابيب · كاشف عام وفينولفثالين", "kinds": [{"id": "acid", "label": "خل"}, {"id": "neutral", "label": "ماء"}, {"id": "base", "label": "بيكربونات"}], "reagents": [{"id": "universal", "name": "كاشف عام", "start": "#7bbf6a", "heat": false, "shake": false, "results": {"acid": {"color": "#d94f4f", "text": "بقى أحمر — حمض قوى"}, "neutral": {"color": "#7bbf6a", "text": "فضل أخضر — متعادل"}, "base": {"color": "#5b6fd0", "text": "بقى أزرق — قلوى"}}}, {"id": "phenolphthalein", "name": "فينولفثالين", "start": "#f0f4f7", "heat": false, "shake": false, "results": {"acid": {"color": "#f0f4f7", "text": "فضل عديم اللون — مش قلوى"}, "neutral": {"color": "#f0f4f7", "text": "فضل عديم اللون — مش قلوى"}, "base": {"color": "#e871a8", "text": "بقى وردى — قلوى"}}}], "explain": "الكاشف العام بيدى لون لكل درجة حموضة، والفينولفثالين بيكشف القلويات بس — كل كاشف ليه حدود.", "eq": "مفيش — تغيّر صبغة"};
+  EXPS["cobalt-water"] = {"stage": "prep", "cat": "water", "title": "وجود الماء بالورق", "sub": "٣ أنابيب · ورق كلوريد الكوبالت", "kinds": [{"id": "water", "label": "ماء"}, {"id": "damp", "label": "بخار خفيف"}, {"id": "dry", "label": "زيت"}], "reagents": [{"id": "cocl2", "name": "ورق كوبالت", "start": "#4a90d9", "heat": false, "shake": false, "results": {"water": {"color": "#e88ba8", "text": "بقى وردى — فيه ماء"}, "damp": {"color": "#f0b6c8", "text": "وردى فاتح — ماء قليل"}, "dry": {"color": "#4a90d9", "text": "فضل أزرق — مفيش ماء"}}}], "explain": "كلوريد الكوبالت اللامائى أزرق، ولما يلمس ماء بيرجع وردى — عكس كبريتات النحاس بالظبط، وده اللى بيخلّى الطلبة تخلط بينهم.", "eq": "CoCl2 (أزرق) + 6H2O -> CoCl2.6H2O (وردى)"};
+  EXPS["ammonia-litmus"] = {"stage": "prep", "cat": "gases", "title": "الكشف عن النشادر", "sub": "٣ أنابيب · ورق عبّاد شمس أحمر", "kinds": [{"id": "strong", "label": "نشادر قوى"}, {"id": "weak", "label": "نشادر مخفف"}, {"id": "acid", "label": "خل"}], "reagents": [{"id": "redlitmus", "name": "عبّاد أحمر", "start": "#d94f4f", "heat": false, "shake": false, "results": {"strong": {"color": "#2f6fb2", "text": "بقى أزرق غامق — نشادر قوى"}, "weak": {"color": "#6a9bd8", "text": "بقى أزرق فاتح — نشادر مخفف"}, "acid": {"color": "#d94f4f", "text": "فضل أحمر — مفيش نشادر"}}}], "explain": "النشادر غاز قلوى بيحوّل عبّاد الشمس الأحمر لأزرق، وقوة الزرقة بتديك فكرة عن التركيز.", "eq": "NH3 + H2O <=> NH4+ + OH- (وسط قلوى)"};
+  EXPS["bacl2-sulfate"] = {"stage": "secondary", "cat": "ions", "title": "الكشف عن الكبريتات", "sub": "٣ أنابيب · كلوريد الباريوم", "kinds": [{"id": "sulfate", "label": "كبريتات"}, {"id": "phosphate", "label": "فوسفات"}, {"id": "none", "label": "ماء مقطر"}], "reagents": [{"id": "bacl2", "name": "كلوريد باريوم", "start": "#e6f3f8", "heat": false, "shake": false, "results": {"sulfate": {"color": "#f7f7f7", "text": "راسب أبيض مش بيذوب فى الحمض — كبريتات"}, "phosphate": {"color": "#eef2f4", "text": "راسب أبيض بيذوب فى الحمض — فوسفات"}, "none": {"color": "#e6f3f8", "text": "فضل صافى"}}}], "explain": "أيون الباريوم بيكوّن كبريتات باريوم مش قابلة للذوبان، والفوسفات بيدى راسب أبيض كمان لكن بيذوب فى الحمض — وده الفرق.", "eq": "Ba2+ + SO4 2- -> BaSO4↓"};
+  EXPS["fescn-iron"] = {"stage": "secondary", "cat": "ions", "title": "الكشف عن الحديد الثلاثى", "sub": "٣ أنابيب · ثيوسيانات البوتاسيوم", "kinds": [{"id": "high", "label": "حديد كتير"}, {"id": "low", "label": "حديد قليل"}, {"id": "none", "label": "مفيش حديد"}], "reagents": [{"id": "kscn", "name": "ثيوسيانات", "start": "#eef3f7", "heat": false, "shake": false, "results": {"high": {"color": "#8b1a1a", "text": "أحمر دم غامق — حديد كتير"}, "low": {"color": "#c98a8a", "text": "أحمر فاتح — حديد قليل"}, "none": {"color": "#eef3f7", "text": "فضل فاتح (مفيش تغيير)"}}}], "explain": "الحديد الثلاثى بيمسك بأيون الثيوسيانات ويكوّن معقد لونه أحمر دم — من أسرع وأوضح الكواشف.", "eq": "Fe3+ + SCN- <=> FeSCN2+ (أحمر)"};
+  EXPS["dcpip-vitc"] = {"stage": "secondary", "cat": "vitamins", "title": "الكشف عن فيتامين C", "sub": "٣ أنابيب · DCPIP", "kinds": [{"id": "high", "label": "فيتامين C كتير"}, {"id": "low", "label": "فيتامين C قليل"}, {"id": "none", "label": "مفيش فيتامين C"}], "reagents": [{"id": "dcpip", "name": "DCPIP", "start": "#1f6fb2", "heat": false, "shake": false, "results": {"high": {"color": "#eef6f9", "text": "اللون اختفى — فيتامين C كتير"}, "low": {"color": "#8fc0e0", "text": "أزرق فاتح — فيتامين C قليل"}, "none": {"color": "#1f6fb2", "text": "فضل أزرق (مفيش تغيير)"}}}], "explain": "فيتامين C مادة مختزلة قوية بترجّع الصبغة الزرقا لصورتها العديمة اللون، والغلى بيكسره فبيدى نتيجة سلبية.", "eq": "أسكوربيك + DCPIP (أزرق) -> DCPIP مختزل (عديم اللون)"};
+  EXPS['carbs'] = {"stage": "prep", "cat": "السكريات", "title": "الكشف عن الكربوهيدرات", "sub": "٣ أنابيب مجهولة · يود وبندكت", "kinds": [{"id": "starch", "label": "نشا"}, {"id": "glucose", "label": "جلوكوز"}, {"id": "water", "label": "ماء"}], "reagents": [{"id": "iodine", "name": "يود", "start": "#d9b25a", "heat": false, "shake": false, "results": {"starch": {"color": "#0b1b60", "text": "أزرق غامق"}, "glucose": {"color": "#d9b25a", "text": "فضل بنى مصفر (مفيش تغيير)"}, "water": {"color": "#d9b25a", "text": "فضل بنى مصفر (مفيش تغيير)"}}}, {"id": "benedict", "name": "بندكت", "start": "#2f6fd0", "heat": true, "shake": false, "conc": true, "results": {"glucose": {"color": "#c0392b", "text": "أحمر طوبى (جلوكوز)"}, "starch": {"color": "#2f6fd0", "text": "فضل أزرق (مفيش تغيير)"}, "water": {"color": "#2f6fd0", "text": "فضل أزرق (مفيش تغيير)"}}}], "explain": "اليود بيدى لون أزرق غامق مع النشا على البارد، وبندكت بيلوّن المحلول أخضر/برتقالى/أحمر مع الجلوكوز بالحرارة، والماء مبيتفاعلش مع أى منهم.", "eq": "مفيش معادلة — تغيّر لون"};
 
   var state = null;
 
@@ -154,35 +161,93 @@
     });
   }
   function rnd(n) { return Math.floor(Math.random() * n); }
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = rnd(i + 1); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function kindLabel(exp, id) {
+    for (var i = 0; i < exp.kinds.length; i++) if (exp.kinds[i].id === id) return exp.kinds[i].label;
+    return id;
+  }
+
+  /* ---------- شاشة اختيار التجربة ---------- */
+  var ICONS = {
+    'acids-bases': 'chemistry/test-tube-rack.png',
+    'starch': 'chemistry/test-tube-rack.png',
+    'sugars': 'chemistry/reaction.png',
+    'protein': 'chemistry/test-tube-rack.png',
+    'fats': 'chemistry/reaction.png',
+    'water': 'chemistry/test-tube-rack.png',
+    'gases': 'chemistry/reaction.png',
+    'ions': 'chemistry/periodic-table.png',
+    'vitamins': 'biology/leaf.png',
+    'organic': 'chemistry/reaction.png'
+  };
+  function renderChooser() {
+    var box = $('#expCards');
+    var html = '';
+    STAGES.forEach(function (st) {
+      var ids = Object.keys(EXPS).filter(function (k) { return EXPS[k].stage === st.id; });
+      if (!ids.length) return;
+      html += '<div class="expStage"><span>' + st.label + '</span></div>';
+      ids.forEach(function (id) {
+        var e = EXPS[id];
+        var icon = ICONS[e.cat] || 'chemistry/test-tube-rack.png';
+        html += '<button class="expCard" type="button" data-exp="' + id + '">' +
+          '<span class="expIco"><img src="https://ahmedwalid-eg.github.io/icons-library/icons/' + icon + '" alt=""></span>' +
+          '<span class="expTxt"><b>' + e.title + '</b><small>' + e.sub + '</small></span>' +
+          '<span class="expGo">‹</span></button>';
+      });
+    });
+    box.innerHTML = html;
+    box.querySelectorAll('.expCard').forEach(function (c) {
+      c.addEventListener('click', function () { startGame(c.dataset.exp); });
+    });
+  }
 
   /* ---------- بدء تجربة ---------- */
-  function startGame() {
-    var kinds = ['starch', 'glucose', 'water'];
-    /* ترتيب عشوائى للمواد فى الأنابيب */
-    for (var i = kinds.length - 1; i > 0; i--) { var j = rnd(i + 1); var t = kinds[i]; kinds[i] = kinds[j]; kinds[j] = t; }
+  function startGame(expId) {
+    var id = (typeof expId === 'string' && EXPS[expId]) ? expId : 'carbs';
+    var exp = EXPS[id];
+    var kinds = shuffle(exp.kinds.map(function (k) { return k.id; }));
     var conc = ['low', 'mid', 'high'][rnd(3)];
     state = {
-      kinds: kinds,          /* مادة كل أنبوبة */
-      conc: conc,            /* تركيز الجلوكوز */
+      id: id, exp: exp,
+      kinds: kinds,
+      conc: conc,
       sel: -1,
       held: null,
       tests: 0,
       helps: 0,
-      notes: [],             /* {tube, reagent, text, color} */
-      seen: [{}, {}, {}],    /* اللى اتكشف لكل أنبوبة */
+      notes: [],
+      seen: kinds.map(function () { return {}; }),
+      answers: kinds.map(function () { return null; }),
       busy: false
     };
+    $('#gameTitle').textContent = exp.title;
+    renderBottles();
     buildTubes();
     renderNotes();
     $('#doneBtn').disabled = true;
     show('scrGame');
   }
 
+  function renderBottles() {
+    var box = $('#bottles');
+    box.innerHTML = state.exp.reagents.map(function (r) {
+      return '<button class="bottle" type="button" data-reagent="' + r.id + '" aria-label="زجاجة ' + r.name + '">' +
+        '<span class="bBody"><span class="bCap"></span><span class="bFill" style="background:' + r.start + '"></span>' +
+        '<span class="bShine"></span><span class="bLabel">' + r.name + '</span></span>' +
+        '<span class="bName">' + r.name + '</span></button>';
+    }).join('');
+    box.querySelectorAll('.bottle').forEach(function (b) {
+      b.addEventListener('pointerdown', startDrag);
+      b.addEventListener('click', function (ev) { ev.preventDefault(); });
+    });
+  }
+
   function buildTubes() {
     var box = $('#tubes');
     box.classList.remove('bathing');
     box.innerHTML = '<div class="bath"></div><div class="bathMsg">الأنبوبة فى حمام مائى دافئ…</div>';
-    for (var i = 0; i < 3; i++) {
+    for (var i = 0; i < state.kinds.length; i++) {
       var col = document.createElement('div');
       col.className = 'tubeCol';
       col.innerHTML =
@@ -209,41 +274,53 @@
   function tubeEl(i) { return document.querySelector('.tube[data-i="' + i + '"]'); }
 
   /* ---------- الكشف ---------- */
-  function test(reagent, idx) {
+  function reagentById(id) {
+    var rs = state.exp.reagents;
+    for (var i = 0; i < rs.length; i++) if (rs[i].id === id) return rs[i];
+    return null;
+  }
+
+  function resultFor(rg, kind) {
+    var r = rg.results[kind];
+    if (!r) {
+      /* لو النوع مش متسجل، خد أى نتيجة "مفيش تغيير" */
+      for (var k in rg.results) if (/مفيش|فضل/.test(rg.results[k].text)) return rg.results[k];
+      return { color: rg.start || TUBE_START, text: 'مفيش تغيير' };
+    }
+    if (rg.conc && kind === 'glucose') {
+      var c = { low: { color: '#4caf50', text: 'أخضر (جلوكوز قليل)' },
+                mid: { color: '#f39c12', text: 'برتقالى (جلوكوز متوسط)' },
+                high: { color: '#c0392b', text: 'أحمر طوبى (جلوكوز كتير)' } }[state.conc];
+      if (c) return c;
+    }
+    return r;
+  }
+
+  function test(reagentId, idx) {
     if (state.busy) return;
     var i = (typeof idx === 'number' && idx >= 0) ? idx : state.sel;
     if (i < 0) { toast('حطّ الزجاجة على أنبوبة الأول'); return; }
+    var rg = reagentById(reagentId);
+    if (!rg) return;
     state.sel = i; syncSel();
     var kind = state.kinds[i];
     state.busy = true;
 
     function apply() {
       var liq = tubeEl(i).querySelector('.liquid');
-      var color, text;
-      if (reagent === 'iodine') {
-        if (kind === 'starch') { color = IODINE_COLOR.starch; text = 'أزرق غامق'; }
-        else { color = IODINE_COLOR.other; text = 'فضل بنى مصفر (مفيش تغيير)'; }
-      } else {
-        if (kind === 'glucose') {
-          if (state.conc === 'low') { color = BENEDICT_COLOR.low; text = 'أخضر (جلوكوز قليل)'; }
-          else if (state.conc === 'mid') { color = BENEDICT_COLOR.mid; text = 'برتقالى (جلوكوز متوسط)'; }
-          else { color = BENEDICT_COLOR.high; text = 'أحمر طوبى (جلوكوز كتير)'; }
-        } else { color = BENEDICT_COLOR.none; text = 'فضل أزرق (مفيش تغيير)'; }
-      }
-      liq.style.backgroundColor = color;
-      state.notes.push({ tube: i, reagent: reagent, text: text, color: color });
-      state.seen[i][reagent] = true;
+      var res = resultFor(rg, kind);
+      liq.style.backgroundColor = res.color;
+      state.notes.push({ tube: i, reagent: rg.name, text: res.text, color: res.color });
+      state.seen[i][reagentId] = true;
       state.tests++;
       var tag = document.querySelector('[data-tag="' + i + '"]');
-      tag.textContent = (reagent === 'iodine' ? 'يود' : 'بندكت') + ': ' + text;
+      tag.textContent = rg.name + ': ' + res.text;
       renderNotes();
-      $('#doneBtn').disabled = !(state.seen[0].iodine || state.seen[0].benedict) &&
-        !(state.seen[1].iodine || state.seen[1].benedict) && !(state.seen[2].iodine || state.seen[2].benedict);
+      $('#doneBtn').disabled = !state.seen.some(function (s) { for (var k in s) if (s[k]) return true; return false; });
       state.busy = false;
     }
 
-    if (reagent === 'benedict') {
-      /* خطوة الحمام المائى */
+    if (rg.heat) {
       var box = $('#tubes');
       box.classList.add('bathing');
       tubeEl(i).classList.add('boil');
@@ -252,6 +329,9 @@
         box.classList.remove('bathing');
         apply();
       }, 1600);
+    } else if (rg.shake) {
+      tubeEl(i).classList.add('shaking');
+      setTimeout(function () { tubeEl(i).classList.remove('shaking'); apply(); }, 1100);
     } else {
       setTimeout(apply, 350);
     }
@@ -267,7 +347,7 @@
     }
     ul.innerHTML = state.notes.map(function (n) {
       return '<li><i style="background:' + n.color + '"></i>' +
-        LETTERS[n.tube] + ' · ' + (n.reagent === 'iodine' ? 'يود' : 'بندكت') + ' ← ' + n.text + '</li>';
+        LETTERS[n.tube] + ' · ' + n.reagent + ' ← ' + n.text + '</li>';
     }).join('');
     $('#noteCount').textContent = state.tests + ' اختبار';
   }
@@ -275,12 +355,20 @@
   /* ---------- المساعدة ---------- */
   function openHelp() {
     state.helps++;
+    var exp = state.exp;
+    var body = exp.reagents.map(function (r) {
+      var rows = exp.kinds.map(function (k) {
+        var res = resultFor(r, k.id);
+        return '<li style="margin:2px 0"><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:' + res.color + ';margin-inline-end:6px"></i>' + k.label + ' ← ' + res.text + '</li>';
+      }).join('');
+      return '<p><b>' + r.name + ':</b></p><ul style="margin:0 0 8px;padding-inline-start:16px;list-style:none">' + rows + '</ul>';
+    }).join('');
     $('#sheet').innerHTML =
-      '<h2>الكواشف بتكشف إيه؟</h2>' +
-      '<p><b>اليود:</b> بنى مصفر. لو الأنبوبة فيها <b>نشا</b> بيبقى لونها <b>أزرق غامق</b>. بيتعمل على البارد.</p>' +
-      '<p><b>بندكت:</b> أزرق. بيكشف <b>الجلوكوز</b> (سكر بسيط) لما يتسخّن فى حمام مائى: أخضر = قليل، برتقالى = متوسط، أحمر = كتير. لو مفيش جلوكوز يفضل أزرق.</p>' +
-      '<p><b>تلميح:</b> اللى لونه بقى أزرق غامق مع اليود فيه نشا. واللى بندكت غيّر لونه (أخضر/برتقالى/أحمر) فيه جلوكوز. واللى مفيش فيه تغيير فى الاتنين يبقى ماء.</p>' +
-      '<p><b>الطريقة:</b> امسك زجاجة الكاشف بإصبعك واسحبها لحد الأنبوبة، ولما الأنبوبة تنوّر سيبه. لو مش عارف تسحب، دوس على الزجاجة مرة ودوس على الأنبوبة.</p>' +
+      '<h2>' + exp.title + '</h2>' +
+      body +
+      '<p>' + exp.explain + '</p>' +
+      (exp.eq ? '<p style="color:#9fd6ff">' + exp.eq + '</p>' : '') +
+      '<p><b>الطريقة:</b> امسك زجاجة الكاشف واسحبها لحد الأنبوبة. لو مش عارف تسحب، دوس على الزجاجة مرة ودوس على الأنبوبة.</p>' +
       '<p style="color:#ffb4a2">المساعدة بتنقص ١٥ نقطة.</p>' +
       '<button class="actBtn main close" type="button" id="closeHelp">تمام</button>';
     $('#overlay').hidden = false;
@@ -294,25 +382,24 @@
   }
 
   /* ---------- شاشة الإجابة ---------- */
-  var ANSWERS = ['نشا', 'جلوكوز', 'ماء'];
   function buildAnswer() {
-    /* ملخص الدفتر عشان يقارن */
+    var exp = state.exp;
     var rc = $('#recap');
     if (state.notes.length) {
       rc.innerHTML = state.notes.map(function (n) {
-        return '<li><i style="background:' + n.color + '"></i>' + LETTERS[n.tube] + ' · ' +
-          (n.reagent === 'iodine' ? 'يود' : 'بندكت') + ' ← ' + n.text + '</li>';
+        return '<li><i style="background:' + n.color + '"></i>' + LETTERS[n.tube] + ' · ' + n.reagent + ' ← ' + n.text + '</li>';
       }).join('');
       $('#recapCount').textContent = state.tests + ' اختبار';
     } else { rc.innerHTML = '<li class="empty">مفيش نتايج — رجعت من غير ما تكشف حاجة.</li>'; }
+    $('#answerSub').textContent = 'اختار لكل أنبوبة: ' + exp.kinds.map(function (k) { return k.label; }).join(' / ');
     var list = $('#ansList');
     list.innerHTML = '';
-    state.answers = [null, null, null];
-    for (var i = 0; i < 3; i++) {
+    state.answers = state.kinds.map(function () { return null; });
+    for (var i = 0; i < state.kinds.length; i++) {
       var row = document.createElement('div');
       row.className = 'ansRow';
       row.innerHTML = '<div class="who">الأنبوبة ' + LETTERS[i] + '</div><div class="chips">' +
-        ANSWERS.map(function (a) { return '<button class="chip" type="button" data-i="' + i + '" data-a="' + a + '">' + a + '</button>'; }).join('') +
+        exp.kinds.map(function (k) { return '<button class="chip" type="button" data-i="' + i + '" data-a="' + k.label + '">' + k.label + '</button>'; }).join('') +
         '</div>';
       list.appendChild(row);
     }
@@ -330,11 +417,12 @@
   /* ---------- النتيجة ---------- */
   function scoreNow() {
     var right = 0;
-    var kindName = { starch: 'نشا', glucose: 'جلوكوز', water: 'ماء' };
-    state.answers.forEach(function (a, i) { if (a === kindName[state.kinds[i]]) right++; });
-    var s = right * 20;                       /* ٦٠ */
-    if (state.tests <= 4) s += 40;            /* بونص أقل عدد اختبارات */
-    else s -= (state.tests - 4) * 10;
+    state.answers.forEach(function (a, i) { if (a === kindLabel(state.exp, state.kinds[i])) right++; });
+    var n = state.kinds.length;
+    var s = Math.round(right * (60 / n));
+    var ideal = n;                     /* اختبار واحد لكل أنبوبة */
+    if (state.tests <= ideal + 1) s += 40;
+    else s -= (state.tests - (ideal + 1)) * 10;
     s -= state.helps * 15;
     if (s < 0) s = 0;
     if (s > 100) s = 100;
@@ -343,33 +431,32 @@
 
   function finish() {
     var r = scoreNow();
-    var kindName = { starch: 'نشا', glucose: 'جلوكوز', water: 'ماء' };
+    var n = state.kinds.length;
     $('#finalScore').textContent = r.s;
-    $('#finalMsg').textContent = r.right === 3
+    $('#finalMsg').textContent = r.right === n
       ? 'كشف صح لكل الأنابيب بـ' + state.tests + ' اختبار!'
-      : 'عرفت ' + r.right + ' من ٣ — جرّب تانى بمحاولة أذكى.';
+      : 'عرفت ' + r.right + ' من ' + n + ' — جرّب تانى بمحاولة أذكى.';
     $('#revealList').innerHTML = state.kinds.map(function (k, i) {
-      var ok = state.answers[i] === kindName[k];
+      var label = kindLabel(state.exp, k);
+      var ok = state.answers[i] === label;
       return '<div class="revealRow"><span>الأنبوبة ' + LETTERS[i] + '</span>' +
-        '<span>الصح: <b class="ok">' + kindName[k] + '</b>' + (ok ? '' : ' · إجابتك: <b class="no">' + state.answers[i] + '</b>') + '</span></div>';
+        '<span>الصح: <b class="ok">' + label + '</b>' + (ok ? '' : ' · إجابتك: <b class="no">' + state.answers[i] + '</b>') + '</span></div>';
     }).join('');
     $('#scoreVal').textContent = r.s;
     try {
-      var prev = +(localStorage.getItem('detect.best') || 0);
-      if (r.s > prev) localStorage.setItem('detect.best', String(r.s));
+      var prev = +(localStorage.getItem(BEST_KEY) || 0);
+      if (r.s > prev) localStorage.setItem(BEST_KEY, String(r.s));
     } catch (e) { }
     var box = document.getElementById('revealList');
+    var old = document.getElementById('whyBox');
+    if (old) old.parentNode.removeChild(old);
     box.insertAdjacentHTML('afterend',
-      '<p style="margin:12px 2px 0;font-size:11px;line-height:1.7;color:#a9d6e6;text-align:right">' +
-      'السبب: اليود بيدى لون أزرق غامق مع النشا على البارد، وبندكت بيلوّن المحلول أخضر/برتقالى/أحمر مع الجلوكوز بالحرارة، ' +
-      'والماء مبيتفاعلش مع أى منهم فبيفضل لونه زى ما هو.</p>');
+      '<p id="whyBox" style="margin:12px 2px 0;font-size:11px;line-height:1.7;color:#a9d6e6;text-align:right">' +
+      'السبب: ' + state.exp.explain + (state.exp.eq ? ' — ' + state.exp.eq : '') + '</p>');
     show('scrResult');
   }
 
   /* ---------- ربط الأحداث ---------- */
-  document.querySelectorAll('.expCard').forEach(function (c) {
-    c.addEventListener('click', startGame);
-  });
   /* ---------- سحب زجاجة الكاشف بالإصبع ---------- */
   var drag = null;
 
@@ -413,7 +500,7 @@
     setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 230);
   }
   function startDrag(e) {
-    if (state.busy) return;
+    if (!state || state.busy) return;
     if (state.held) clearHeld();
     e.preventDefault();
     var b = e.currentTarget;
@@ -459,15 +546,12 @@
     dropGhost(d.ghost, sr.left + sr.width / 2, sr.top + 30, .8);
     toast('قرّب الزجاجة من الأنبوبة وسيبها عليها');
   }
-  document.querySelectorAll('.bottle').forEach(function (b) {
-    b.addEventListener('pointerdown', startDrag);
-    b.addEventListener('click', function (ev) { ev.preventDefault(); });
-  });
+
   $('#helpBtn').addEventListener('click', openHelp);
   $('#backBtn').addEventListener('click', function () { show('scrChooser'); });
   $('#doneBtn').addEventListener('click', function () { buildAnswer(); show('scrAnswer'); });
   $('#checkBtn').addEventListener('click', finish);
-  $('#againBtn').addEventListener('click', startGame);
+  $('#againBtn').addEventListener('click', function () { startGame(state ? state.id : 'carbs'); });
 
   /* ---------- تثبيت على شاشة واحدة ---------- */
   var W = 360, H = 844, wrap = document.querySelector('.wrap');
@@ -487,13 +571,13 @@
     var el = document.getElementById('bestLine');
     if (!el) return;
     var b = null;
-    try { b = localStorage.getItem('detect.best'); } catch (e) { }
+    try { b = localStorage.getItem(BEST_KEY); } catch (e) { }
     el.textContent = b ? ('أحسن نتيجة ليك: ' + b + ' نقطة') : 'لسه مفيش نتيجة محفوظة — أول جولة ليك!';
   }
   showBest();
+  renderChooser();
 
-  /* رقم إصدار للتحقق */
-  window.DETECT_VERSION = '20261233e';
+  window.DETECT_VERSION = '20261248a';
 })();
 </script>
 </body>
