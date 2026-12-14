@@ -3,7 +3,7 @@
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
 html,body{margin:0; padding:0}
 body{
-  font-family:"Segoe UI","Noto Kufi Arabic",Tahoma,Arial,sans-serif;
+  font-family:"Cairo","Segoe UI",Tahoma,Arial,sans-serif;
   color:#fff; min-height:100vh; overflow-x:hidden;
   background:
     radial-gradient(60% 40% at 18% 10%, rgba(255,255,255,.09), transparent 60%),
