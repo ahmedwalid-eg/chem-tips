@@ -195,18 +195,18 @@
   /* ---------- شاشة اختيار التجربة ---------- */
   /* أيقونة مختلفة لكل تجربة — مفيش أيقونة متكررة على أى كارت فى الموقع */
   var EXP_ICON = {
-    'cabbage-indicator': 'chemistry/dropper.png',
-    'litmus-paper': 'chemistry/ph-meter.png',
-    'cuso4-water': 'chemistry/crystal.png',
-    'biuret-protein': 'chemistry/beaker.png',
-    'fehling-sugars': 'chemistry/bunsen-burner.png',
-    'indicators': 'chemistry/reagent-bottle.png',
-    'cobalt-water': 'chemistry/wash-bottle.png',
-    'ammonia-litmus': 'chemistry/gas-jar.png',
-    'bacl2-sulfate': 'chemistry/test-tube.png',
-    'fescn-iron': 'chemistry/volumetric-flask.png',
-    'dcpip-vitc': 'chemistry/mortar-pestle.png',
-    'carbs': 'chemistry/test-tube-rack.png'
+    'cabbage-indicator': 'dropper.png',
+    'litmus-paper': 'ph-meter.png',
+    'cuso4-water': 'crystal.png',
+    'biuret-protein': 'beaker.png',
+    'fehling-sugars': 'bunsen-burner.png',
+    'indicators': 'reagent-bottle.png',
+    'cobalt-water': 'wash-bottle.png',
+    'ammonia-litmus': 'gas-jar.png',
+    'bacl2-sulfate': 'test-tube.png',
+    'fescn-iron': 'volumetric-flask.png',
+    'dcpip-vitc': 'mortar-pestle.png',
+    'carbs': 'test-tube-rack.png'
   };
   function renderChooser() {
     var box = $('#expCards');
@@ -217,9 +217,9 @@
       html += '<div class="expStage"><span>' + st.label + '</span></div>';
       ids.forEach(function (id) {
         var e = EXPS[id];
-        var icon = EXP_ICON[id] || 'chemistry/funnel.png';
+        var icon = EXP_ICON[id] || 'funnel.png';
         html += '<button class="expCard" type="button" data-exp="' + id + '">' +
-          '<span class="expIco"><img src="https://ahmedwalid-eg.github.io/icons-library/icons/' + icon + '" alt=""></span>' +
+          '<span class="expIco"><img src="assets/icons/' + icon + '" alt="" width="192" height="192"></span>' +
           '<span class="expTxt"><b>' + e.title + '</b><small>' + e.sub + '</small></span>' +
           '<span class="expGo">‹</span></button>';
       });
