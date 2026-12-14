@@ -32,3 +32,13 @@
 .hdrBar .stats .st{display:inline-flex;align-items:center;gap:3px}
 .hdrBar .stats b,.hdrBar .scoreBox b{color:#fff;font-weight:700}
 .hdrBar .stats .sep{opacity:.5}
+
+/* شريط الإحصاءات تحت الهيدر (بره الهيدر عشان الهيدر يبقى متطابق فى كل صفحة) */
+.hudRow{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  margin:4px 2px 0;font-size:11px;color:#8A9BAD;font-weight:600;
+}
+.hudRow b{color:#fff;font-weight:700}
+.hudRow.stats{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;flex-direction:row!important;align-items:center!important;gap:12px!important}
+.hudRow.stats .st{display:inline-flex!important;align-items:center;gap:3px;background:none!important;border:0!important;padding:0!important;width:auto!important;white-space:nowrap}
+.hudRow .si{width:12px;height:12px}
