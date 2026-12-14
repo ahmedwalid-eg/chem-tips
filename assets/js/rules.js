@@ -879,6 +879,18 @@
       'اختزال أكسيد الفلز بأول أكسيد الكربون فى الفرن العالى بيدى الفلز وثانى أكسيد الكربون.', 'تسخين');
   });
 
+  /* بناء صيغة ملح من الشحنة: Na + AlO2(1) = NaAlO2 · K + ZnO2(2) = K2ZnO2 · Na + SiO3(2) = Na2SiO3 */
+  function gcdn(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var t = a % b; a = b; b = t; } return a || 1; }
+  function saltFormula(catSym, catCh, anSym, anCh) {
+    var g = gcdn(catCh || 1, anCh || 1);
+    var nCat = (anCh || 1) / g, nAn = (catCh || 1) / g;
+    return (nCat > 1 ? catSym + nCat : catSym) + (nAn > 1 ? anSym + nAn : anSym);
+  }
+  function anChOf(sym) {
+    for (var i = 0; i < ANS.length; i++) if (ANS[i].sym === sym) return ANS[i].ch;
+    return 1;
+  }
+
   /* فلز مذبذب (ألومنيوم/زنك) + قلوى قوى → ألومينات/زنكات + هيدروجين */
   var AMPHOTERIC = { 'Al': 'AlO2', 'Zn': 'ZnO2' };
   rule('metal', 'base', function (A, B) {
@@ -886,10 +898,23 @@
     if (!an) return null;
     var cat = B.sp.cat.sym;
     if (cat !== 'Na' && cat !== 'K' && cat !== 'Li') return null;
-    var salt = cat + an;
-    if (!S[salt]) return null;
-    return mk([A.f, B.f], [salt, 'H2'], 'أكسدة واختزال',
+    var salt = saltFormula(cat, B.sp.cat.ch, an, anChOf(an));
+    /* الألومنيوم محتاج ماء فى المتفاعلات عشان يتوازن: 2Al + 2NaOH + 2H2O → 2NaAlO2 + 3H2 */
+    var e = mk([A.f, B.f], [salt, 'H2'], 'أكسدة واختزال',
       'فلز مذبذب (أمفوتيرى) + قلوى قوى: بيدى ' + ar(salt) + ' وغاز هيدروجين.', 'محلول مركز');
+    if (!e) e = mk([A.f, B.f, 'H2O'], [salt, 'H2'], 'أكسدة واختزال',
+      'فلز مذبذب (أمفوتيرى) + قلوى قوى وماء: بيدى ' + ar(salt) + ' وغاز هيدروجين.', 'محلول مركز');
+    return e;
+  });
+
+  /* السيليكون + قلوى قوى وماء → سيليكات + هيدروجين */
+  rule('nonmetal', 'base', function (A, B) {
+    if (A.f !== 'Si') return null;
+    var cat = B.sp.cat.sym;
+    if (cat !== 'Na' && cat !== 'K') return null;
+    var salt = saltFormula(cat, B.sp.cat.ch, 'SiO3', 2);
+    return mk([A.f, B.f, 'H2O'], [salt, 'H2'], 'أكسدة واختزال',
+      'سيليكون + قلوى قوى وماء: بيدى ' + ar(salt) + ' وغاز هيدروجين.', 'محلول قلوى ساخن');
   });
 
   /* الألومنيوم بيختزل أكسيد فلز (تفاعل ثرمايت) */
@@ -1671,6 +1696,6 @@
     ensureSpecies: ensureSpecies,
     nameIonic: nameIonic,
     note: note,
-    version: 7
+    version: 8
   };
 })();
