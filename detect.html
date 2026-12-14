@@ -24,7 +24,8 @@
 @keyframes tubeShake{0%,100%{transform:translateX(0) rotate(0)}20%{transform:translateX(-3px) rotate(-2deg)}40%{transform:translateX(3px) rotate(2deg)}60%{transform:translateX(-2px) rotate(-1deg)}80%{transform:translateX(2px) rotate(1deg)}}
 .tube.shaking{animation:tubeShake .5s ease-in-out 2}
 .hudRow{display:flex;align-items:center;gap:6px;margin:4px 2px 0;font-size:11px;color:#8A9BAD;font-weight:600}
-.howBtn{margin-inline-start:auto;display:inline-flex;align-items:center;gap:4px;
+.howRow{display:flex;justify-content:flex-start;margin:2px 0 0;flex:0 0 auto}
+.howBtn{display:inline-flex;align-items:center;gap:4px;
   font-family:'Cairo',sans-serif;font-size:11px;font-weight:700;color:#9fe7ff;
   background:rgba(72,232,212,.12);border:1px solid rgba(72,232,212,.35);
   border-radius:999px;padding:3px 10px;cursor:pointer}
@@ -57,11 +58,10 @@
   </header>
 
   <!-- ===== شاشة اختيار التجربة ===== -->
-  <div class="hudRow">النقاط <b id="scoreVal">0</b>
-    <button class="howBtn" type="button" id="howBtn">؟ إزاي تلعب</button>
-  </div>
+  <div class="hudRow">النقاط <b id="scoreVal">0</b></div>
 
   <section id="scrChooser">
+    <div class="howRow"><button class="howBtn" type="button" id="howBtn">؟ إزاي تلعب</button></div>
     <div class="banner"><h1>تعالى اكشف!</h1></div>
     <p class="sub">اختار تجربة وابدأ الكشف بنفسك</p>
     <p class="best" id="bestLine"></p>
