@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="assets/css/astra-bg.css?v=20261233g">
 <link rel="stylesheet" href="assets/css/astra-cards.css?v=20261234r">
 <link rel="stylesheet" href="assets/css/icons-lock.css?v=20261237a">
+<link rel="stylesheet" href="assets/css/hdr.css?v=20261247a">
 <link rel="icon" href="assets/icons/atom.png">
 </head>
 <body>
@@ -41,11 +42,13 @@
   <!-- ============ 2. home ============ -->
   <section class="screen home" id="s-home">
     <header class="hdr">
-      <div class="brand">
-        <span class="brandMark"><img src="assets/icons/logo-mark-tight.png" alt="" width="423" height="497"></span>
-        <div class="brandTxt">
-          <div class="appName latin" dir="ltr">Chem Tips</div>
-          <div class="appSub">اختار حاجة تبدأ بيها</div>
+      <div class="hdrBar">
+        <div class="hdrBrand">
+          <span class="hdrLogo"><img src="assets/icons/logo-mark-tight.png" alt="" width="423" height="497"></span>
+          <div class="hdrTxt">
+            <div class="hdrName latin" dir="ltr">Chem Tips</div>
+            <div class="hdrSub">اختار حاجة تبدأ بيها</div>
+          </div>
         </div>
       </div>
     </header>
@@ -98,17 +101,15 @@
   <!-- ============ 3. periodic table ============ -->
   <section class="screen table" id="s-table">
     <header class="hdr">
-      <div class="titleRow">
-        <div class="brand">
-          <span class="brandMark flat"><img src="assets/icons/periodic-table.png" alt="" width="512" height="512"></span>
-          <div class="brandTxt">
-            <div class="appName">الجدول الدورى</div>
-            <div class="appSub">118 عنصر · تفاعلى</div>
+      <div class="hdrBar">
+        <div class="hdrBrand">
+          <span class="hdrLogo"><img src="assets/icons/periodic-table.png" alt="" width="512" height="512"></span>
+          <div class="hdrTxt">
+            <div class="hdrName">الجدول الدورى</div>
+            <div class="hdrSub">118 عنصر · تفاعلى</div>
           </div>
         </div>
-        <button class="iconBtn back" id="backHome" type="button" aria-label="رجوع">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
-        </button>
+        <button class="hdrBack" id="backHome" type="button" aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
       </div>
 
       <div class="search">
@@ -136,17 +137,15 @@
   <!-- ============ 4. لعبة وزن المعادلات ============ -->
   <section class="screen bal" id="s-balance">
     <header class="hdr">
-      <div class="titleRow">
-        <div class="brand">
-          <span class="brandMark flat"><img src="assets/icons/reaction.png" alt="" width="512" height="512"></span>
-          <div class="brandTxt">
-            <div class="appName">لعبة وزن المعادلات</div>
-            <div class="appSub">كوّن المعادلة، وبعدين وازنها</div>
+      <div class="hdrBar">
+        <div class="hdrBrand">
+          <span class="hdrLogo"><img src="assets/icons/reaction.png" alt="" width="512" height="512"></span>
+          <div class="hdrTxt">
+            <div class="hdrName">لعبة وزن المعادلات</div>
+            <div class="hdrSub">كوّن المعادلة، وبعدين وازنها</div>
           </div>
         </div>
-        <button class="iconBtn back" id="balBack" type="button" aria-label="رجوع">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
-        </button>
+        <button class="hdrBack" id="balBack" type="button" aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
       </div>
       <div class="steps" id="balSteps">
         <button class="step on" type="button" data-step="1"><b>١</b> كوّن</button>
