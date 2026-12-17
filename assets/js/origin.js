@@ -15,13 +15,13 @@
       name: 'أبو الهول',
       kicker: 'المرحلة ١ · الشكل اللى بنشوفه',
       text: 'أبو الهول اللى واقف فى الجيزة، منحوت من كتلة حجر واحدة من آلاف السنين. أى حاجة بنشوفها — التمثال ده، الكوباية اللى فى إيدك، حتى الهوا — متكوّنة من حاجات أصغر منها بكتير. تعال ننزل مع بعض درجة درجة لحد أصغر حاجة فيها.',
-      badge: '', formula: '', legend: [], build: 'sphinx', amp: 1.5, period: 30, spin: 0
+      badge: '', formula: '', legend: [], build: 'sphinx', img: 'assets/img/sphinx.webp', par: { amp: 26, period: 34, back: 0.34 }, amp: 1.5, period: 30, spin: 0
     },
     {
       name: 'صخر الحجر الجيرى',
       kicker: 'المرحلة ٢ · المادة الخام',
       text: 'التمثال محفور من <b>صخر الحجر الجيرى</b>. الصخر ده هو المادة الخام اللى بنى منها النحات التمثال، ولو كسّرت منه حتة هتلاقيها صخر عادى — بس مكوّن من حاجة أساسية واحدة.',
-      badge: '', formula: '', legend: [], build: 'rock', amp: 1.4, period: 28, spin: 0
+      badge: '', formula: '', legend: [], build: 'rock', img: 'assets/img/limestone.webp', par: { amp: 22, period: 30, back: 0.32 }, amp: 1.4, period: 28, spin: 0
     },
     {
       name: 'مادة كربونات الكالسيوم',
@@ -213,9 +213,63 @@
 
   var STILL = /[?&]still=1/.test(location.search);
 
+  /* ---------- مراحل الصور: بارالاكس بطبقات ---------- */
+  var parEl = document.getElementById('par');
+  var parMain = document.getElementById('parMain');
+  var parBack = document.getElementById('parBack');
+  var parGlow = document.getElementById('parGlow');
+  var parShadow = document.getElementById('parShadow');
+  var parRaf = 0, parCfg = null, parT0 = 0;
+  var imgFail = {};
+
+  function stopThree() {
+    live = false;
+    if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    canvas.style.display = 'none';
+  }
+
+  function stopPar() {
+    if (parRaf) { cancelAnimationFrame(parRaf); parRaf = 0; }
+    parEl.hidden = true;
+    parMain.removeAttribute('src');
+    parBack.removeAttribute('src');
+  }
+
+  function parLoop() {
+    parRaf = requestAnimationFrame(parLoop);
+    var el = (performance.now() - parT0) / 1000;
+    var p = (el / parCfg.period) % 1;
+    var x = STILL ? 0 : parCfg.amp * (1 - 2 * p);
+    var bob = Math.sin(el * 0.7) * 2.2;
+    parMain.style.transform = 'translate3d(' + x.toFixed(2) + 'px,' + bob.toFixed(2) + 'px,0) scale(' + (1 + 0.012 * Math.sin(el * 0.5)).toFixed(4) + ')';
+    parBack.style.transform = 'translate3d(' + (x * parCfg.back).toFixed(2) + 'px,' + (bob * 0.45).toFixed(2) + 'px,0) scale(1.06)';
+    parGlow.style.transform = 'translate(-50%,-50%) translate3d(' + (x * 0.16).toFixed(2) + 'px,0,0)';
+    parShadow.style.transform = 'translateX(calc(-50% + ' + (x * 0.78).toFixed(2) + 'px))';
+  }
+
+  function startPar(s) {
+    stopThree();
+    parEl.hidden = false;
+    parCfg = s.par || { amp: 22, period: 32, back: 0.34 };
+    if (parMain.getAttribute('src') !== s.img) {
+      parMain.src = s.img;
+      parBack.src = s.img;
+    }
+    parMain.onerror = function () {
+      imgFail[s.build] = true;
+      stopPar();
+      buildStage(s);
+    };
+    parT0 = performance.now();
+    if (!parRaf) parLoop();
+  }
+
   function buildStage(s) {
+    if (s.img && !imgFail[s.build]) { startPar(s); return; }
     if (!ok) return;
     if (!renderer && !initThree()) return;
+    stopPar();
+    canvas.style.display = 'block';
     clearScene();
     var built = BUILD[s.build]();
     drift = new T.Group();
@@ -226,6 +280,7 @@
     drift.add(built);
     scene.add(drift);
     t0 = clock.getElapsedTime();
+    resize();
     if (!live) { live = true; frame(); }
   }
 
@@ -241,6 +296,7 @@
     vList.classList.add('on');
     live = false;
     if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    if (parRaf) { cancelAnimationFrame(parRaf); parRaf = 0; }
     window.scrollTo(0, 0);
   }
 
