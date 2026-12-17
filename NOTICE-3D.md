@@ -1,0 +1,17 @@
+# ملكية الموديلات ثلاثية الأبعاد — صفحة «أصل الأشياء»
+
+كل الموديلات المستخدمة مرخّصة للاستخدام التجارى مع ذكر المصدر.
+
+## المرحلة ١ — أبو الهول
+- الاسم: The Great Sphinx of Giza - Egypt
+- المصدر: https://sketchfab.com/3d-models/the-great-sphinx-of-giza-egypt-f169dbe7974648babe327179091e0ee3
+- المؤلف: Chenzoss — https://sketchfab.com/Chenzoss
+- الرخصة: CC-BY-4.0 — https://creativecommons.org/licenses/by/4.0/
+- التعديل: ضغط تكستشرات الموديل (2048px → 1024/512px JPEG) لتخفيف حجم الصفحة. الشكل والجيو كما هما.
+
+## المرحلة ٢ — صخر الحجر الجيرى
+- الاسم: Boulder 01
+- المصدر: https://polyhaven.com/a/boulder_01
+- الرخصة: CC0 (ملك عام) — https://creativecommons.org/publicdomain/zero/1.0/
+
+النص العلمى للرحلة مطابق لنشاط (١) فى درس «الذرة وحدة بناء المادة» (كربونات الكالسيوم CaCO₃، وذرات Ca + C + 3O).
