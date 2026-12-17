@@ -25,13 +25,13 @@ import { GLTFLoader } from './loaders/GLTFLoader.r160.js';
       name: 'أبو الهول',
       kicker: 'المرحلة ١ · الشكل اللى بنشوفه',
       text: 'أبو الهول اللى واقف فى الجيزة، منحوت من كتلة حجر واحدة من آلاف السنين. أى حاجة بنشوفها — التمثال ده، الكوباية اللى فى إيدك، حتى الهوا — متكوّنة من حاجات أصغر منها بكتير. تعال ننزل مع بعض درجة درجة لحد أصغر حاجة فيها.',
-      badge: '', formula: '', legend: [], build: 'sphinxModel', amp: 0.5, period: 46, spin: 0.45
+      badge: '', formula: '', legend: [], build: 'sphinxModel', amp: 0, period: 46, spin: 0.6
     },
     {
       name: 'صخر الحجر الجيرى',
       kicker: 'المرحلة ٢ · المادة الخام',
       text: 'التمثال محفور من <b>صخر الحجر الجيرى</b>. الصخر ده هو المادة الخام اللى بنى منها النحات التمثال، ولو كسّرت منه حتة هتلاقيها صخر عادى — بس مكوّن من حاجة أساسية واحدة.',
-      badge: '', formula: '', legend: [], build: 'rockModel', amp: 0.6, period: 34, spin: 0.45
+      badge: '', formula: '', legend: [], build: 'rockModel', amp: 0, period: 34, spin: 0.6
     },
     {
       name: 'مادة كربونات الكالسيوم',
