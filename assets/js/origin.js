@@ -1,7 +1,12 @@
-/* أصل الأشياء — مصادر الصور الحقيقية (للمراجعة القانونية، مش ظاهرة على الصفحة):
- *   المرحلة ١ (أبو الهول): Wikimedia Commons — "Great Sphinx of Giza 9049.jpg" by Alchemist-hp، رخصة Free Art License (FAL).
- *   المرحلة ٢ (صخر الحجر الجيرى): Wikimedia Commons — "Dolomitic limestone (GeoDIL number - 491).jpg"، رخصة CC0 (ملك عام).
- *   الصور مقصوصة ومدمجة على خلفية الموقع الداكنة (تدرّج ألفا + إضاءة)، ومش أى تعديل تانى فى محتواها.
+import * as THREE from './three.module.r160.js';
+import { GLTFLoader } from './loaders/GLTFLoader.r160.js';
+/* أصل الأشياء — ملكية الموديلات والصور (للمراجعة القانونية، مش ظاهرة على الصفحة):
+ *   المرحلة ١ (أبو الهول): موديل 3D "The Great Sphinx of Giza - Egypt"
+ *     https://sketchfab.com/3d-models/the-great-sphinx-of-giza-egypt-f169dbe7974648babe327179091e0ee3
+ *     by Chenzoss (https://sketchfab.com/Chenzoss) — رخصة CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+ *     المصدر: Sketchfab. اتضغطت تكستشراته (2048 → 1024/512 JPEG) بس، والجيو نفسه زى ما هو.
+ *   المرحلة ٢ (صخر الحجر الجيرى): Poly Haven "boulder_01" — CC0 (ملك عام) https://polyhaven.com/a/boulder_01
+ *   تفاصيل الموديلين فى NOTICE-3D.md فى جذر المشروع.
  */
 /* =========================================================
    أصل الأشياء — من الشئ اللى بنشوفه لحد الذرات
@@ -20,13 +25,13 @@
       name: 'أبو الهول',
       kicker: 'المرحلة ١ · الشكل اللى بنشوفه',
       text: 'أبو الهول اللى واقف فى الجيزة، منحوت من كتلة حجر واحدة من آلاف السنين. أى حاجة بنشوفها — التمثال ده، الكوباية اللى فى إيدك، حتى الهوا — متكوّنة من حاجات أصغر منها بكتير. تعال ننزل مع بعض درجة درجة لحد أصغر حاجة فيها.',
-      badge: '', formula: '', legend: [], build: 'sphinx', img: 'assets/img/sphinx.webp', par: { amp: 26, period: 34, back: 0.34 }, amp: 1.5, period: 30, spin: 0
+      badge: '', formula: '', legend: [], build: 'sphinxModel', amp: 1.15, period: 46, spin: 0
     },
     {
       name: 'صخر الحجر الجيرى',
       kicker: 'المرحلة ٢ · المادة الخام',
       text: 'التمثال محفور من <b>صخر الحجر الجيرى</b>. الصخر ده هو المادة الخام اللى بنى منها النحات التمثال، ولو كسّرت منه حتة هتلاقيها صخر عادى — بس مكوّن من حاجة أساسية واحدة.',
-      badge: '', formula: '', legend: [], build: 'rock', img: 'assets/img/limestone.webp', par: { amp: 22, period: 30, back: 0.32 }, amp: 1.4, period: 28, spin: 0
+      badge: '', formula: '', legend: [], build: 'rockModel', amp: 1.6, period: 34, spin: 0.12
     },
     {
       name: 'مادة كربونات الكالسيوم',
@@ -70,7 +75,7 @@
   var started = false;
 
   /* ---------- Three.js ---------- */
-  var T = window.THREE;
+  var T = THREE;
   var ok = !!(T && window.WebGLRenderingContext);
   var renderer = null, scene = null, camera = null, clock = null;
   var drift = null, inner = null, t0 = 0, raf = 0, live = false;
@@ -482,6 +487,61 @@
     geo.computeVertexNormals();
     return geo;
   }
+
+
+  /* ---------- موديلات 3D حقيقية (GLB/glTF) ---------- */
+  var SPHINX_FIT = 6.4, SPHINX_YAW = Math.PI * 1.5;
+  var MODEL_CACHE = {}, gltfLoader = null;
+  function loadGLTF(url, cb, fit) {
+    fit = fit || 5.4;
+    if (MODEL_CACHE[url]) { cb(MODEL_CACHE[url].clone(true)); return; }
+    if (!gltfLoader) gltfLoader = new GLTFLoader();
+    gltfLoader.load(url, function (g) {
+      var o = g.scene;
+      var box = new T.Box3().setFromObject(o);
+      var c = box.getCenter(new T.Vector3());
+      var sz = box.getSize(new T.Vector3());
+      o.position.sub(c);
+      var md = Math.max(sz.x, sz.y, sz.z) || 1;
+      var wrap = new T.Group();
+      wrap.add(o);
+      wrap.scale.setScalar(fit / md);
+      o.traverse(function (n) {
+        if (n.isMesh) {
+          n.castShadow = true; n.receiveShadow = true;
+          if (n.material) {
+            if (n.material.map) n.material.map.anisotropy = 4;
+            n.material.side = T.FrontSide;
+          }
+        }
+      });
+      MODEL_CACHE[url] = wrap;
+      cb(wrap.clone(true));
+    }, undefined, function () { cb(null); });
+  }
+
+  BUILD.sphinxModel = function () {
+    var g = new T.Group();
+    g.add(shadowFloor(-2.45, 0.4));
+    var qs = new URLSearchParams(location.search);
+    var yaw = qs.get('yaw');
+    g.userData.baseY = yaw !== null && yaw !== '' ? (+yaw) * Math.PI / 180 : SPHINX_YAW;
+    loadGLTF(qs.get('sphinx') || 'assets/models/sphinx/scene.gltf', function (m) {
+      if (m) { g.add(m); }
+      else { g.add(BUILD.sphinx()); }
+    }, +(qs.get('fit') || SPHINX_FIT));
+    return g;
+  };
+
+  BUILD.rockModel = function () {
+    var g = new T.Group();
+    g.add(shadowFloor(-2.0, 0.38));
+    loadGLTF((new URLSearchParams(location.search)).get('model') || 'assets/models/boulder_01/rock_mesh.gltf', function (m) {
+      if (m) { g.add(m); }
+      else { g.add(BUILD.rock()); }
+    });
+    return g;
+  };
 
   BUILD.rock = function () {
     var g = new T.Group();
