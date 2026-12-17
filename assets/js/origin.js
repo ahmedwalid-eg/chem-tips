@@ -1,0 +1,559 @@
+/* =========================================================
+   أصل الأشياء — من الشئ اللى بنشوفه لحد الذرات
+   كل مرحلة 3D بـ Three.js، وبتتحرك حركة بطيئة ناحية الشمال
+   ========================================================= */
+(function () {
+  'use strict';
+
+  var AR = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+  function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
+
+  var C = { ca: 0xC3C9D1, c: 0x3B3C46, o: 0xE2453F };
+
+  var STAGES = [
+    {
+      name: 'أبو الهول',
+      kicker: 'المرحلة ١ · الشكل اللى بنشوفه',
+      text: 'أبو الهول اللى واقف فى الجيزة، منحوت من كتلة حجر واحدة من آلاف السنين. أى حاجة بنشوفها — التمثال ده، الكوباية اللى فى إيدك، حتى الهوا — متكوّنة من حاجات أصغر منها بكتير. تعال ننزل مع بعض درجة درجة لحد أصغر حاجة فيها.',
+      badge: '', formula: '', legend: [], build: 'sphinx', amp: 1.5, period: 30, spin: 0
+    },
+    {
+      name: 'صخر الحجر الجيرى',
+      kicker: 'المرحلة ٢ · المادة الخام',
+      text: 'التمثال محفور من <b>صخر الحجر الجيرى</b>. الصخر ده هو المادة الخام اللى بنى منها النحات التمثال، ولو كسّرت منه حتة هتلاقيها صخر عادى — بس مكوّن من حاجة أساسية واحدة.',
+      badge: '', formula: '', legend: [], build: 'rock', amp: 1.4, period: 28, spin: 0
+    },
+    {
+      name: 'مادة كربونات الكالسيوم',
+      kicker: 'المرحلة ٣ · المادة',
+      text: 'الحجر الجيرى معظمه <b>كربونات الكالسيوم</b> — مادة بيضا زى البودرة الناعمة. دى المادة نفسها اللى الصخر متكوّن منها، ولسه مشفناش هى نفسها متكوّنة من إيه.',
+      badge: 'CaCO₃', formula: '', legend: [], build: 'powder', amp: 1.4, period: 30, spin: 0
+    },
+    {
+      name: 'جزيئات كربونات الكالسيوم',
+      kicker: 'المرحلة ٤ · الجزيئات',
+      text: 'المادة دى مش كتلة واحدة، هى ملايين <b>جزيئات</b> صغيرة جنب بعض. كل جزيء من كربونات الكالسيوم فيه <b>كالسيوم</b> و<b>كربون</b> و<b>٣ أكسجين</b>، وصيغته <b>CaCO₃</b>.',
+      badge: 'CaCO₃', formula: '', legend: [['#C3C9D1', 'Ca كالسيوم'], ['#3B3C46', 'C كربون'], ['#E2453F', 'O أكسجين ×٣']],
+      build: 'molecules', amp: 1.3, period: 32, spin: 0.22
+    },
+    {
+      name: 'الذرات',
+      kicker: 'المرحلة ٥ · الذرات',
+      text: 'الجزيء نفسه بيتكوّن من <b>ذرات</b>: ذرة كالسيوم (Ca) + ذرة كربون (C) + ٣ ذرات أكسجين (O). والذرة هى <b>وحدة بناء وتكوين جميع المواد</b> — زى ما الكتاب بيقول.',
+      badge: 'Ca · C · 3O', formula: '', legend: [['#C3C9D1', 'Ca كالسيوم'], ['#3B3C46', 'C كربون'], ['#E2453F', 'O أكسجين ×٣']],
+      build: 'atoms', amp: 1.2, period: 30, spin: 0.16
+    }
+  ];
+
+  /* ---------- عناصر الصفحة ---------- */
+  var vList = document.getElementById('vList');
+  var vJourney = document.getElementById('vJourney');
+  var stageEl = document.getElementById('stage3d');
+  var canvas = document.getElementById('c3d');
+  var badgeEl = document.getElementById('stageBadge');
+  var kickerEl = document.getElementById('sKicker');
+  var nameEl = document.getElementById('sName');
+  var textEl = document.getElementById('sText');
+  var formulaEl = document.getElementById('sFormula');
+  var legendEl = document.getElementById('sLegend');
+  var chipsEl = document.getElementById('chips');
+  var countEl = document.getElementById('jCount');
+  var prevBtn = document.getElementById('prevBtn');
+  var nextBtn = document.getElementById('nextBtn');
+
+  var idx = 0;
+  var started = false;
+
+  /* ---------- Three.js ---------- */
+  var T = window.THREE;
+  var ok = !!(T && window.WebGLRenderingContext);
+  var renderer = null, scene = null, camera = null, clock = null;
+  var drift = null, inner = null, t0 = 0, raf = 0, live = false;
+
+  function lights() {
+    var hemi = new T.HemisphereLight(0xCFE4FF, 0x14141A, 0.62);
+    scene.add(hemi);
+
+    var key = new T.DirectionalLight(0xFFF2DE, 2.9);
+    key.position.set(4.5, 7.5, 6);
+    key.castShadow = true;
+    key.shadow.mapSize.width = 1024;
+    key.shadow.mapSize.height = 1024;
+    key.shadow.camera.near = 1;
+    key.shadow.camera.far = 30;
+    key.shadow.camera.left = -7;
+    key.shadow.camera.right = 7;
+    key.shadow.camera.top = 7;
+    key.shadow.camera.bottom = -7;
+    key.shadow.radius = 3;
+    key.shadow.bias = -0.0015;
+    scene.add(key);
+
+    var fill = new T.DirectionalLight(0x4353F3, 1.5);
+    fill.position.set(-6, 3, -4);
+    scene.add(fill);
+
+    var rim = new T.PointLight(0x7C8BFF, 9, 26, 2);
+    rim.position.set(-2.5, 2.2, 4.5);
+    scene.add(rim);
+  }
+
+  function initThree() {
+    if (!ok) { stageEl.classList.add('fail'); return false; }
+    try {
+      renderer = new T.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+    } catch (e) {
+      ok = false; stageEl.classList.add('fail'); return false;
+    }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = T.PCFSoftShadowMap;
+    if (T.ACESFilmicToneMapping) renderer.toneMapping = T.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.18;
+
+    scene = new T.Scene();
+    scene.fog = new T.Fog(0x0d0d0d, 16, 34);
+    camera = new T.PerspectiveCamera(38, 1, 0.1, 120);
+    camera.position.set(-2.6, 1.5, 9.9);
+    camera.lookAt(0, 0, 0);
+    lights();
+    clock = new T.Clock();
+    resize();
+    window.addEventListener('resize', resize);
+    if (window.ResizeObserver) new ResizeObserver(resize).observe(stageEl);
+    return true;
+  }
+
+  function resize() {
+    if (!renderer) return;
+    var w = stageEl.clientWidth || 320, h = stageEl.clientHeight || 320;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+
+  function clearScene() {
+    if (!scene) return;
+    for (var i = scene.children.length - 1; i >= 0; i--) {
+      var ch = scene.children[i];
+      if (ch.isLight) continue;
+      scene.remove(ch);
+      ch.traverse(function (o) {
+        if (o.geometry) o.geometry.dispose();
+        if (o.material) {
+          var m = o.material;
+          if (m.map) m.map.dispose();
+          m.dispose();
+        }
+      });
+    }
+    drift = null; inner = null;
+  }
+
+  function frame() {
+    raf = requestAnimationFrame(frame);
+    if (!live || !renderer) return;
+    var t = clock.getElapsedTime();
+    var el = t - t0;
+    if (drift) {
+      var p = (el / drift.userData.period) % 1;
+      drift.position.x = drift.userData.amp * (1 - 2 * p);
+      drift.position.y = Math.sin(el * 0.5) * 0.045;
+    }
+    if (inner) {
+      var sp = drift && drift.userData.spin;
+      inner.rotation.y = (inner.userData.baseY || 0) + (sp ? el * sp : Math.sin(el * 0.23) * 0.17);
+    }
+    camera.position.y = 1.5 + Math.sin(t * 0.32) * 0.05;
+    camera.lookAt(0, 0, 0);
+    renderer.render(scene, camera);
+  }
+
+  /* ---------- التنقل بين المراحل ---------- */
+  function chips() {
+    chipsEl.innerHTML = '';
+    for (var i = 0; i < STAGES.length; i++) {
+      var d = document.createElement('button');
+      d.className = 'chip' + (i === idx ? ' on' : (i < idx ? ' seen' : ''));
+      d.type = 'button';
+      d.setAttribute('aria-label', STAGES[i].name);
+      (function (k) { d.addEventListener('click', function () { go(k); }); })(i);
+      chipsEl.appendChild(d);
+    }
+  }
+
+  function render() {
+    var s = STAGES[idx];
+    countEl.textContent = ar(idx + 1) + ' من ' + ar(STAGES.length);
+    kickerEl.textContent = s.kicker;
+    nameEl.textContent = s.name;
+    textEl.innerHTML = s.text;
+    badgeEl.textContent = s.badge || '';
+    formulaEl.textContent = s.formula || '';
+    legendEl.innerHTML = '';
+    for (var i = 0; i < (s.legend || []).length; i++) {
+      var sp = document.createElement('span');
+      var dot = document.createElement('i');
+      dot.style.boxShadow = '0 0 0 1px rgba(255,255,255,.35)';
+      dot.style.background = s.legend[i][0];
+      sp.appendChild(dot);
+      sp.appendChild(document.createTextNode(s.legend[i][1]));
+      legendEl.appendChild(sp);
+    }
+    prevBtn.disabled = idx === 0;
+    nextBtn.textContent = idx === STAGES.length - 1 ? 'من الأول' : 'اللى بعده';
+    chips();
+    buildStage(s);
+  }
+
+  function go(i) {
+    idx = Math.max(0, Math.min(STAGES.length - 1, i));
+    render();
+  }
+
+  var STILL = /[?&]still=1/.test(location.search);
+
+  function buildStage(s) {
+    if (!ok) return;
+    if (!renderer && !initThree()) return;
+    clearScene();
+    var built = BUILD[s.build]();
+    drift = new T.Group();
+    drift.userData.amp = STILL ? 0 : s.amp;
+    drift.userData.period = s.period;
+    drift.userData.spin = STILL ? 0 : s.spin;
+    inner = built;
+    drift.add(built);
+    scene.add(drift);
+    t0 = clock.getElapsedTime();
+    if (!live) { live = true; frame(); }
+  }
+
+  function openJourney() {
+    vList.classList.remove('on');
+    vJourney.classList.add('on');
+    window.scrollTo(0, 0);
+    go(0);
+  }
+
+  function closeJourney() {
+    vJourney.classList.remove('on');
+    vList.classList.add('on');
+    live = false;
+    if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    window.scrollTo(0, 0);
+  }
+
+  document.getElementById('openSphinx').addEventListener('click', openJourney);
+
+  /* لينك مباشر لمرحلة: origin.html?s=3 */
+  (function () {
+    var m = /[?&]s=(\d)/.exec(location.search);
+    if (m) {
+      var k = Math.max(1, Math.min(STAGES.length, +m[1])) - 1;
+      setTimeout(function () {
+        vList.classList.remove('on');
+        vJourney.classList.add('on');
+        go(k);
+      }, 0);
+    }
+  })();
+  document.getElementById('jBack').addEventListener('click', closeJourney);
+  prevBtn.addEventListener('click', function () { if (idx > 0) go(idx - 1); });
+  nextBtn.addEventListener('click', function () { go(idx === STAGES.length - 1 ? 0 : idx + 1); });
+
+  /* ---------- أدوات الرسم ---------- */
+  var BUILD = {};
+
+  function mat(color, o) {
+    o = o || {};
+    return new T.MeshStandardMaterial({
+      color: color,
+      roughness: o.roughness === undefined ? 0.75 : o.roughness,
+      metalness: o.metalness === undefined ? 0.05 : o.metalness,
+      flatShading: !!o.flat,
+      transparent: !!o.opacity,
+      opacity: o.opacity === undefined ? 1 : o.opacity,
+      emissive: o.emissive || 0x000000,
+      emissiveIntensity: o.emissiveIntensity === undefined ? 1 : o.emissiveIntensity
+    });
+  }
+
+  function ball(r, color, o) {
+    var m = new T.Mesh(new T.SphereGeometry(r, 32, 24), mat(color, o));
+    m.castShadow = true; m.receiveShadow = true;
+    return m;
+  }
+
+  function shadowFloor(y, opacity) {
+    var g = new T.Mesh(new T.PlaneGeometry(40, 40), new T.ShadowMaterial({ opacity: opacity === undefined ? 0.42 : opacity }));
+    g.rotation.x = -Math.PI / 2;
+    g.position.y = y;
+    g.receiveShadow = true;
+    return g;
+  }
+
+  function ell(rx, ry, rz, color, o, seg) {
+    var m = new T.Mesh(new T.SphereGeometry(1, seg || 36, Math.round((seg || 36) * 0.75)), mat(color, o));
+    m.scale.set(rx, ry, rz);
+    m.castShadow = true; m.receiveShadow = true;
+    return m;
+  }
+
+  function stick(a, b, r, color, op) {
+    var dir = new T.Vector3().subVectors(b, a);
+    var len = dir.length();
+    var m = new T.Mesh(new T.CylinderGeometry(r, r, len, 14, 1), mat(color, { roughness: 0.4, metalness: 0.25, opacity: op }));
+    m.position.copy(a).add(dir.clone().multiplyScalar(0.5));
+    m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), dir.clone().normalize());
+    m.castShadow = !op;
+    return m;
+  }
+
+  function labelSprite(txt, x, y, z) {
+    var cv = document.createElement('canvas');
+    cv.width = 256; cv.height = 128;
+    var cx = cv.getContext('2d');
+    cx.font = 'bold 92px Outfit, Arial, sans-serif';
+    cx.textAlign = 'center';
+    cx.textBaseline = 'middle';
+    cx.fillStyle = 'rgba(8,14,22,.55)';
+    cx.fillText(txt, 130, 68);
+    cx.fillStyle = '#EAF7FF';
+    cx.fillText(txt, 128, 64);
+    var tex = new T.CanvasTexture(cv);
+    tex.anisotropy = 4;
+    var sp = new T.Sprite(new T.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+    sp.scale.set(0.82, 0.41, 1);
+    sp.position.set(x, y, z);
+    return sp;
+  }
+
+  /* ============ ١) أبو الهول ============ */
+  BUILD.sphinx = function () {
+    var g = new T.Group();
+    var stone = mat(0xCFAF80, { roughness: 0.9 });
+    var stone2 = mat(0xC0A070, { roughness: 0.94 });
+    var stoneD = mat(0x9C7F52, { roughness: 0.96 });
+
+    g.add(shadowFloor(-1.8, 0.45));
+
+    var plinth = new T.Mesh(new T.BoxGeometry(6.1, 0.4, 2.5), mat(0x6A5940, { roughness: 1 }));
+    plinth.position.y = -1.6; plinth.castShadow = true; plinth.receiveShadow = true; g.add(plinth);
+
+    var bodyGeo = T.CapsuleGeometry ? new T.CapsuleGeometry(0.52, 2.6, 10, 26) : new T.CylinderGeometry(0.52, 0.52, 3.6, 26);
+    var body = new T.Mesh(bodyGeo, stone);
+    body.rotation.z = Math.PI / 2;
+    body.position.set(-0.55, -0.85, 0);
+    body.castShadow = true; body.receiveShadow = true; g.add(body);
+
+    var haunch = ell(0.68, 0.66, 0.62, 0xC0A070, { roughness: 0.94 });
+    haunch.position.set(-1.9, -0.88, 0); g.add(haunch);
+
+
+    var chest = ell(0.66, 0.78, 0.64, 0xCFAF80, { roughness: 0.9 });
+    chest.position.set(1.15, -0.75, 0); g.add(chest);
+
+    [-1, 1].forEach(function (sd) {
+      var leg = new T.Mesh(new T.BoxGeometry(2.0, 0.34, 0.4), stone2);
+      leg.position.set(2.0, -1.18, sd * 0.36); leg.castShadow = true; leg.receiveShadow = true; g.add(leg);
+
+      var toe = ell(0.18, 0.14, 0.19, 0xC0A070, { roughness: 0.94 });
+      toe.position.set(3.02, -1.18, sd * 0.36); g.add(toe);
+
+      var rp = new T.Mesh(new T.BoxGeometry(0.7, 0.3, 0.36), stone2);
+      rp.position.set(-2.5, -1.2, sd * 0.4); rp.castShadow = true; g.add(rp);
+
+      var lap = new T.Mesh(new T.BoxGeometry(0.3, 0.82, 0.14), stone2);
+      lap.position.set(1.52, -0.12, sd * 0.42); lap.rotation.z = 0.05; lap.castShadow = true; g.add(lap);
+
+      var eye = ell(0.065, 0.05, 0.035, 0x4A3820, { roughness: 1 });
+      eye.position.set(1.8, 0.38, sd * 0.21); g.add(eye);
+    });
+
+    var neck = new T.Mesh(new T.CylinderGeometry(0.38, 0.5, 0.6, 22), stone);
+    neck.position.set(1.12, -0.42, 0); neck.castShadow = true; g.add(neck);
+
+    var collar = new T.Mesh(new T.CylinderGeometry(1.02, 1.12, 0.26, 4, 1), stone);
+    collar.rotation.y = Math.PI / 4; collar.position.set(1.12, -0.4, 0); collar.castShadow = true; g.add(collar);
+
+    var nemes = new T.Mesh(new T.CylinderGeometry(0.56, 1.18, 1.3, 4, 1), stone2);
+    nemes.rotation.y = Math.PI / 4;
+    nemes.position.set(1.15, 0.26, 0);
+    nemes.castShadow = true; nemes.receiveShadow = true; g.add(nemes);
+
+    var face = ell(0.56, 0.6, 0.52, 0xDDBF92, { roughness: 0.86 });
+    face.position.set(1.38, 0.28, 0); g.add(face);
+
+    var nose = new T.Mesh(new T.BoxGeometry(0.16, 0.18, 0.2), stone);
+    nose.position.set(1.94, 0.24, 0); g.add(nose);
+
+    var beard = new T.Mesh(new T.BoxGeometry(0.24, 0.34, 0.28), stone);
+    beard.position.set(1.78, -0.22, 0); g.add(beard);
+
+    /* هرمين بعيدين فى الخلفية (شكل تعبيرى) */
+    [[-8, -22, 2.2, 3.4], [-3.6, -26, 2.8, 4.4]].forEach(function (p) {
+      var pyr = new T.Mesh(new T.ConeGeometry(p[2], p[3], 4, 1), mat(0x23232B, { roughness: 1 }));
+      pyr.rotation.y = Math.PI / 4;
+      pyr.position.set(p[0], p[3] / 2 - 1.8, p[1]);
+      g.add(pyr);
+    });
+
+    g.userData.baseY = Math.PI;   /* وشه ناحية الشمال زى ما بيتحرك */
+    return g;
+  };
+
+  /* ============ ٢) صخر الحجر الجيرى ============ */
+  function rockGeo(seed, r) {
+    var geo = new T.IcosahedronGeometry(1, 4);
+    var pos = geo.attributes.position;
+    var v = new T.Vector3();
+    for (var i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i);
+      var n = v.clone().normalize();
+      var d = 1
+        + 0.24 * Math.sin(n.x * 2.9 + n.y * 2.1 + seed) * Math.cos(n.z * 2.4 + n.x * 1.7 + seed)
+        + 0.13 * Math.sin(n.y * 5.3 + n.z * 3.7 + seed * 1.7)
+        + 0.06 * Math.cos(n.x * 8.1 - n.y * 6.3 + seed * 2.3);
+      v.copy(n).multiplyScalar(r * d);
+      pos.setXYZ(i, v.x, v.y * 0.82, v.z);
+    }
+    geo.computeVertexNormals();
+    return geo;
+  }
+
+  BUILD.rock = function () {
+    var g = new T.Group();
+    g.add(shadowFloor(-1.7, 0.5));
+
+    var rock = new T.Mesh(rockGeo(0.7, 1.72), mat(0xCFC2A5, { roughness: 0.98 }));
+    rock.position.y = -0.06;
+    rock.castShadow = true; rock.receiveShadow = true;
+    g.add(rock);
+
+    var chip1 = new T.Mesh(rockGeo(2.3, 0.52), mat(0xC5B79A, { roughness: 1 }));
+    chip1.position.set(1.75, -1.24, 0.55); chip1.rotation.set(0.4, 0.9, 0.2);
+    chip1.castShadow = true; g.add(chip1);
+
+    var chip2 = new T.Mesh(rockGeo(4.1, 0.36), mat(0xD6C9AC, { roughness: 1 }));
+    chip2.position.set(-1.5, -1.4, 0.9); chip2.rotation.set(0.7, 0.2, 1.1);
+    chip2.castShadow = true; g.add(chip2);
+
+    return g;
+  };
+
+  /* ============ ٣) مادة كربونات الكالسيوم ============ */
+  BUILD.powder = function () {
+    var g = new T.Group();
+    g.add(shadowFloor(-1.8, 0.42));
+
+    var dish = new T.Mesh(new T.CylinderGeometry(2.05, 1.85, 0.16, 64), mat(0x4A5568, { metalness: 0.6, roughness: 0.3 }));
+    dish.position.y = -1.04; dish.castShadow = true; dish.receiveShadow = true; g.add(dish);
+
+    var rim = new T.Mesh(new T.TorusGeometry(2.02, 0.06, 12, 64), mat(0x9FB0C4, { metalness: 0.85, roughness: 0.22 }));
+    rim.rotation.x = Math.PI / 2; rim.position.y = -0.97; g.add(rim);
+
+    var prof = [
+      [1.55, 0.0], [1.5, 0.08], [1.38, 0.24], [1.18, 0.44],
+      [0.95, 0.64], [0.70, 0.82], [0.45, 0.94], [0.22, 1.02], [0.0, 1.05]
+    ].map(function (p) { return new T.Vector2(p[0], p[1]); });
+    var geo = new T.LatheGeometry(prof, 72);
+    var pos = geo.attributes.position, v = new T.Vector3(), i;
+    for (i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i);
+      var n = v.clone().normalize();
+      var d = 1 + 0.035 * Math.sin(n.x * 11 + n.z * 8) + 0.025 * Math.cos(n.y * 14 + n.x * 7);
+      pos.setXYZ(i, v.x * d, v.y * d, v.z * d);
+    }
+    geo.computeVertexNormals();
+
+    var mound = new T.Mesh(geo, mat(0xF3F4F0, { roughness: 1 }));
+    mound.scale.set(1.22, 1.0, 1.22);
+    mound.position.y = -0.95;
+    mound.castShadow = true; mound.receiveShadow = true;
+    g.add(mound);
+
+    var N = 110, arr = new Float32Array(N * 3);
+    for (i = 0; i < N; i++) {
+      var a = Math.random() * Math.PI * 2, rr = Math.random() * 1.75, h = Math.random() * 0.9;
+      arr[i * 3] = Math.cos(a) * rr;
+      arr[i * 3 + 1] = -0.9 + h;
+      arr[i * 3 + 2] = Math.sin(a) * rr;
+    }
+    var pg = new T.BufferGeometry();
+    pg.setAttribute('position', new T.BufferAttribute(arr, 3));
+    g.add(new T.Points(pg, new T.PointsMaterial({ color: 0xFFFFFF, size: 0.055, transparent: true, opacity: 0.7, depthWrite: false })));
+
+    return g;
+  };
+
+  /* ============ ٤) جزيئات كربونات الكالسيوم ============ */
+  BUILD.molecules = function () {
+    var g = new T.Group();
+    g.add(shadowFloor(-2.05, 0.35));
+
+    function unit() {
+      var u = new T.Group();
+      u.add(ball(0.26, C.c, { roughness: 0.45 }));
+      for (var i = 0; i < 3; i++) {
+        var a = Math.PI / 2 + i * (Math.PI * 2 / 3);
+        var x = Math.cos(a) * 0.62, y = Math.sin(a) * 0.62;
+        var o = ball(0.245, C.o, { roughness: 0.42 });
+        o.position.set(x, y, 0);
+        u.add(o);
+        u.add(stick(new T.Vector3(0, 0, 0), new T.Vector3(x, y, 0), 0.075, 0xB9C0C7));
+      }
+      var ca = ball(0.44, C.ca, { roughness: 0.3, metalness: 0.55 });
+      ca.position.set(0, 0, 1.2);
+      u.add(ca);
+      u.add(stick(new T.Vector3(0, 0, 0), new T.Vector3(0, 0, 1.2), 0.028, 0x8B96A8, 0.35));
+      return u;
+    }
+
+    var spots = [
+      [-1.85, 0.85, -0.4, 1.0],
+      [0.05, 0.35, 0.5, 0.9],
+      [1.75, 1.15, -0.8, 0.95],
+      [-1.0, -0.95, 0.9, 0.85],
+      [0.95, -1.25, -0.6, 0.8],
+      [2.15, -0.6, 1.2, 0.75]
+    ];
+    spots.forEach(function (s, k) {
+      var u = unit();
+      u.position.set(s[0], s[1], s[2]);
+      u.rotation.set(k * 0.55, k * 0.9, k * 0.4);
+      u.scale.setScalar(s[3]);
+      g.add(u);
+    });
+
+    return g;
+  };
+
+  /* ============ ٥) الذرات ============ */
+  BUILD.atoms = function () {
+    var g = new T.Group();
+    g.add(shadowFloor(-2.15, 0.32));
+
+    var ca = ball(0.78, C.ca, { roughness: 0.28, metalness: 0.6 });
+    ca.position.set(-1.95, -0.15, 0);
+    g.add(ca);
+    g.add(labelSprite('Ca', -1.95, 1.12, 0));
+
+    var c = ball(0.54, C.c, { roughness: 0.4 });
+    c.position.set(-0.05, 0.75, 0.15);
+    g.add(c);
+    g.add(labelSprite('C', -0.05, 1.55, 0.15));
+
+    var os = [[1.15, 0.95, -0.15], [0.95, -0.5, 0.75], [1.9, 0.1, 1.15]];
+    os.forEach(function (p) {
+      var o = ball(0.5, C.o, { roughness: 0.4 });
+      o.position.set(p[0], p[1], p[2]);
+      g.add(o);
+      g.add(labelSprite('O', p[0], p[1] + 0.8, p[2]));
+    });
+
+    return g;
+  };
+
+  window.__originReady = true;
+})();
