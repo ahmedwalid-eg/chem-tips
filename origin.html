@@ -90,6 +90,27 @@ img{display:block;max-width:100%}
   -webkit-mask-image:linear-gradient(to left,transparent 0,#000 13%,#000 87%,transparent 100%);
   mask-image:linear-gradient(to left,transparent 0,#000 13%,#000 87%,transparent 100%);
 }
+.par{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.par[hidden]{display:none}
+.parGlow{
+  position:absolute;left:50%;top:52%;width:78%;height:64%;transform:translate(-50%,-50%);
+  background:radial-gradient(closest-side,rgba(67,83,243,.34),rgba(67,83,243,.10) 55%,rgba(67,83,243,0) 78%);
+  filter:blur(18px);pointer-events:none;
+}
+.parBack{
+  position:absolute;width:78%;height:78%;object-fit:contain;opacity:.28;
+  filter:blur(9px) saturate(.7) brightness(.8);pointer-events:none;
+}
+.parMain{
+  position:relative;width:94%;height:94%;object-fit:contain;
+  filter:drop-shadow(0 22px 34px rgba(0,0,0,.6));
+  will-change:transform;
+}
+.parShadow{
+  position:absolute;left:50%;bottom:11%;width:54%;height:8%;transform:translateX(-50%);
+  background:radial-gradient(50% 50% at 50% 50%,rgba(0,0,0,.62),rgba(0,0,0,0) 72%);
+  filter:blur(6px);pointer-events:none;
+}
 .stage3d .gl{
   position:absolute;left:50%;bottom:12%;width:52%;height:14%;transform:translateX(-50%);
   background:radial-gradient(50% 50% at 50% 50%,rgba(67,83,243,.35),rgba(67,83,243,0) 70%);
@@ -217,6 +238,12 @@ img{display:block;max-width:100%}
     </div>
 
     <div class="stage3d" id="stage3d">
+      <div class="par" id="par" hidden>
+        <div class="parGlow" id="parGlow"></div>
+        <img class="parBack" id="parBack" alt="" aria-hidden="true">
+        <div class="parShadow" id="parShadow"></div>
+        <img class="parMain" id="parMain" alt="">
+      </div>
       <canvas id="c3d"></canvas>
       <div class="gl" aria-hidden="true"></div>
       <div class="stageBadge" id="stageBadge"></div>
