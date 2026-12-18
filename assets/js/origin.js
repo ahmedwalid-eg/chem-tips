@@ -99,11 +99,48 @@ import { GLTFLoader } from './loaders/GLTFLoader.r160.js';
      - boulder_01: Poly Haven, CC0
      - glass_cup: "Glass cup" by 星澄 XC, CC-BY-4.0, sketchfab.com/xingcheng
   */
+  var SALT_STAGES = [
+    {
+      name: 'حبة ملح',
+      kicker: 'المرحلة ١ · الشكل اللى بنشوفه',
+      text: 'حبة الملح الصغيرة اللى بتحطها فى الأكل. شكلها <b>بلورة مكعبة</b> صغيرة شفافة، وطعمها مالح. تعال ننزل منها درجة درجة لحد الذرات.',
+      badge: '', formula: '', legend: [], build: 'saltGrain', amp: 0, period: 38, spin: 0.45
+    },
+    {
+      name: 'بلورة الملح',
+      kicker: 'المرحلة ٢ · البلورة',
+      text: 'حبة الملح مش كورة — هى <b>بلورة مكعبة</b>. المكعب ده هو بصمة الملح، وبتشوفه بالعين لو بصّيت على حبيبة كبيرة من الملح.',
+      badge: '', formula: '', legend: [], build: 'saltCrystal', amp: 0, period: 34, spin: 0.45
+    },
+    {
+      name: 'كلوريد الصوديوم',
+      kicker: 'المرحلة ٣ · المادة',
+      text: 'المادة اللى الملح متكوّن منها اسمها <b>كلوريد الصوديوم</b>، وصيغتها <b>NaCl</b>: ذرة صوديوم (Na) وذرة كلور (Cl).',
+      badge: 'NaCl', formula: '', legend: [], build: 'saltBlock', amp: 0, period: 32, spin: 0.45
+    },
+    {
+      name: 'أيونات الصوديوم والكلور',
+      kicker: 'المرحلة ٤ · الأيونات',
+      text: 'جوه البلورة الذرات بتبقى <b>أيونات</b>: أيون صوديوم موجب <b>Na⁺</b> وأيون كلور سالب <b>Cl⁻</b>، مرتبين بالتبادل فى شبكة مكعبة.',
+      badge: 'Na⁺ · Cl⁻', formula: '', legend: [['#8E7CF0', 'Na⁺ صوديوم'], ['#3AD7C6', 'Cl⁻ كلور']],
+      build: 'saltIons', amp: 0, period: 30, spin: 0.45
+    },
+    {
+      name: 'الذرات',
+      kicker: 'المرحلة ٥ · الذرات',
+      text: 'الأيونات نفسها مكوّنة من <b>ذرات</b>: ذرة صوديوم (Na) وذرة كلور (Cl). والذرة هى <b>وحدة بناء وتكوين جميع المواد</b> — زى ما الكتاب بيقول.',
+      badge: 'Na · Cl', formula: '', legend: [['#8E7CF0', 'Na صوديوم'], ['#3AD7C6', 'Cl كلور']],
+      build: 'saltAtoms', amp: 0, period: 30, spin: 0.45
+    }
+  ];
+
   var OBJECTS = [
     { id: 'sphinx', name: 'أبو الهول', desc: 'من التمثال لحد الذرات · ٥ مراحل', art: 'sphinx', stages: SPHINX_STAGES,
       note: 'المحتوى العلمى مطابق لنشاط (١) فى درس «الذرة وحدة بناء المادة»: التمثال ← صخر الحجر الجيرى ← مادة كربونات الكالسيوم ← جزيئاتها ← الذرات.' },
     { id: 'glass', name: 'كوباية زجاج', desc: 'من الكوباية للسليكا والذرات · ٥ مراحل', art: 'glass', stages: GLASS_STAGES,
-      note: 'نفس فكرة الدرس مطبقة على الكوباية: الكوباية ← مادة الزجاج ← السليكا (SiO₂) ← جزيئاتها ← ذرات السليكون والأكسجين.' }
+      note: 'نفس فكرة الدرس مطبقة على الكوباية: الكوباية ← مادة الزجاج ← السليكا (SiO₂) ← جزيئاتها ← ذرات السليكون والأكسجين.' },
+    { id: 'salt', name: 'حبة ملح', desc: 'من حبة الملح لكلوريد الصوديوم والذرات · ٥ مراحل', art: 'salt', stages: SALT_STAGES,
+      note: 'نفس فكرة الدرس مطبقة على حبة الملح: حبة الملح ← بلورة مكعبة ← كلوريد الصوديوم (NaCl) ← أيونات Na⁺ و Cl⁻ ← ذرات الصوديوم والكلور.' }
   ];
 
   var STAGES = OBJECTS[0].stages;
@@ -349,6 +386,7 @@ import { GLTFLoader } from './loaders/GLTFLoader.r160.js';
 
   var ART = {
     sphinx: '<svg viewBox="0 0 120 96" aria-hidden="true"><defs><linearGradient id="pyrA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3AD7C6"/><stop offset="1" stop-color="#4353F3"/></linearGradient><linearGradient id="pyrB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8FA8FF"/><stop offset="1" stop-color="#4353F3"/></linearGradient></defs><ellipse cx="60" cy="84" rx="52" ry="6" fill="#4353F3" opacity=".18"/><path d="M14 80 L40 26 L66 80 Z" fill="url(#pyrA)" opacity=".95"/><path d="M40 26 L52 80 L66 80 Z" fill="#0d0d0d" opacity=".28"/><path d="M62 80 L86 38 L110 80 Z" fill="url(#pyrB)" opacity=".7"/><path d="M86 38 L96 80 L110 80 Z" fill="#0d0d0d" opacity=".3"/><path d="M22 80 h22 c0 -5 -4 -8 -9 -8 h-4 c-5 0 -9 3 -9 8 z" fill="#2DD4BF" opacity=".55"/></svg>',
+    salt: '<svg viewBox="0 0 120 96" aria-hidden="true"><defs><linearGradient id="sA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EAF6FF"/><stop offset="1" stop-color="#9FB3CE"/></linearGradient><linearGradient id="sB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3AD7C6"/><stop offset="1" stop-color="#4353F3"/></linearGradient></defs><ellipse cx="60" cy="82" rx="42" ry="6" fill="#4353F3" opacity=".18"/><path d="M30 44 L60 28 L90 44 L60 60 Z" fill="url(#sA)" opacity=".95"/><path d="M30 44 L60 60 L60 84 L30 68 Z" fill="#8FA8FF" opacity=".65"/><path d="M90 44 L60 60 L60 84 L90 68 Z" fill="url(#sB)" opacity=".8"/><path d="M74 30 L86 22 L98 30 L86 38 Z" fill="url(#sA)" opacity=".55"/></svg>',
     glass: '<svg viewBox="0 0 120 96" aria-hidden="true"><defs><linearGradient id="gA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9FE8FF" stop-opacity=".85"/><stop offset="1" stop-color="#4353F3" stop-opacity=".55"/></linearGradient></defs><ellipse cx="60" cy="84" rx="40" ry="5" fill="#4353F3" opacity=".2"/><path d="M34 22 h52 l-7 56 a6 6 0 0 1 -6 5 h-26 a6 6 0 0 1 -6 -5 z" fill="url(#gA)" stroke="#BFEFFF" stroke-opacity=".55" stroke-width="2"/><path d="M42 28 l5 46" stroke="#EAFBFF" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/><path d="M72 30 l-3 22" stroke="#EAFBFF" stroke-opacity=".35" stroke-width="2.5" stroke-linecap="round"/></svg>'
   };
 
@@ -945,6 +983,124 @@ import { GLTFLoader } from './loaders/GLTFLoader.r160.js';
   BUILD.silicaAtoms = atomSet({
     cr: 0.72, cc: EL.Si, cLabel: 'Si', lr: 0.5, lc: EL.O, lLabel: 'O',
     spots: [[0.95, 0.85, 0.1], [1.35, -0.55, 0.65]]
+  });
+
+  /* ============ ملح ============ */
+  function saltNoiseTex() {
+    if (saltNoiseTex._t) return saltNoiseTex._t;
+    var c = document.createElement('canvas'); c.width = c.height = 128;
+    var x = c.getContext('2d');
+    var img = x.createImageData(128, 128);
+    for (var i = 0; i < img.data.length; i += 4) {
+      var v = 150 + Math.random() * 90;
+      img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255;
+    }
+    x.putImageData(img, 0, 0);
+    var t = new T.CanvasTexture(c);
+    t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(3, 3);
+    saltNoiseTex._t = t; return t;
+  }
+
+  function saltMat(o) {
+    o = o || {};
+    return new T.MeshPhysicalMaterial({
+      color: o.color === undefined ? 0xFAFDFF : o.color,
+      metalness: 0, roughness: o.roughness === undefined ? 0.16 : o.roughness,
+      roughnessMap: saltNoiseTex(),
+      clearcoat: 1, clearcoatRoughness: 0.1,
+      envMap: glassEnv(), envMapIntensity: o.env === undefined ? 1.25 : o.env,
+      transparent: o.opacity !== undefined, opacity: o.opacity === undefined ? 1 : o.opacity,
+      flatShading: false
+    });
+  }
+
+  function saltCube(size, o) {
+    o = o || {};
+    var r = o.round === undefined ? 0.13 : o.round;
+    var h = size / 2, w = h - r;
+    var sh = new T.Shape();
+    sh.moveTo(-w, -h); sh.lineTo(w, -h); sh.lineTo(w, h); sh.lineTo(-w, h); sh.lineTo(-w, -h);
+    var geo = new T.ExtrudeGeometry(sh, { depth: size, bevelEnabled: true, bevelSize: r, bevelThickness: r, bevelSegments: 2 });
+    geo.center();
+    var m = new T.Mesh(geo, saltMat({ roughness: o.roughness, color: o.color, opacity: o.opacity }));
+    m.castShadow = true; m.receiveShadow = true;
+    return m;
+  }
+
+  BUILD.saltGrain = function () {
+    var g = new T.Group();
+    g.add(shadowFloor(-2.0, 0.4));
+    var holder = new T.Group();
+    g.add(holder);
+    loadGLTF('assets/models/salt_crystal/scene.glb', function (m) {
+      if (!m) return;
+      m.traverse(function (n) {
+        if (!n.isMesh) return;
+        n.castShadow = true; n.receiveShadow = true;
+        var old = n.material;
+        n.material = new T.MeshStandardMaterial({
+          map: old && old.map ? old.map : null,
+          normalMap: old && old.normalMap ? old.normalMap : null,
+          color: 0xFFFFFF, roughness: 0.55, metalness: 0.02
+        });
+      });
+      holder.add(m);
+    }, 5.0);
+    return g;
+  };
+
+  BUILD.saltCrystal = function () {
+    var g = new T.Group();
+    g.add(shadowFloor(-2.05, 0.4));
+    var core = saltCube(3.0, { roughness: 0.3 });
+    core.rotation.set(0.18, 0.42, 0.1);
+    g.add(core);
+    var parts = [
+      [1.55, 0.55, 0.2, 1.5, 0.3], [-1.5, -0.6, 0.5, 1.35, -0.4],
+      [0.3, 1.7, -0.5, 1.2, 0.9], [-0.4, -1.8, -0.3, 1.05, 0.15]
+    ];
+    parts.forEach(function (p) {
+      var c = saltCube(p[3], { roughness: 0.32 });
+      c.position.set(p[0], p[1], p[2]);
+      c.rotation.set(p[4], p[4] * 1.7, p[4] * 0.6);
+      g.add(c);
+    });
+    return g;
+  };
+
+  BUILD.saltBlock = function () {
+    var g = new T.Group();
+    g.add(shadowFloor(-1.9, 0.4));
+    var n = 46;
+    for (var i = 0; i < n; i++) {
+      var sz = 0.32 + Math.random() * 0.34;
+      var c = saltCube(sz, { roughness: 0.25 });
+      var a = Math.random() * Math.PI * 2;
+      var rr = Math.pow(Math.random(), 0.6) * 1.75;
+      var y = -1.55 + (1 - rr / 1.75) * 1.5 + Math.random() * 0.25;
+      c.position.set(Math.cos(a) * rr, y, Math.sin(a) * rr);
+      c.rotation.set(Math.random() * 1.2, Math.random() * 1.6, Math.random() * 1.2);
+      g.add(c);
+    }
+    return g;
+  };
+
+  BUILD.saltIons = function () {
+    var g = new T.Group();
+    g.add(shadowFloor(-2.15, 0.34));
+    var d = 1.15, n = 3, r = 0.46;
+    for (var i = 0; i < n; i++) for (var j = 0; j < n; j++) for (var k = 0; k < n; k++) {
+      var isNa = (i + j + k) % 2 === 0;
+      var b = ball(isNa ? 0.5 : 0.44, isNa ? EL.Na : EL.Cl, { roughness: 0.32, metalness: 0.3 });
+      b.position.set((i - 1) * d, (j - 1) * d, (k - 1) * d);
+      g.add(b);
+    }
+    return g;
+  };
+
+  BUILD.saltAtoms = atomSet({
+    cr: 0.8, cc: EL.Na, cLabel: 'Na', lr: 0.62, lc: EL.Cl, lLabel: 'Cl',
+    spots: [[1.15, 0.95, 0.1]]
   });
 
   window.__originReady = true;
