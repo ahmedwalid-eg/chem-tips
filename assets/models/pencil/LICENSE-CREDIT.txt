@@ -1,0 +1,5 @@
+Simple Pencil
+Source: https://sketchfab.com/3d-models/simple-pencil-9f82b214bc6d4f6eadb1d6d91cf7d983
+Author: Blender3D (https://sketchfab.com/Blender3D)
+License: CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/)
+Modifications: textures recompressed to 1024 WebP, packed as GLB.
