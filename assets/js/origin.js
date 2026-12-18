@@ -98,6 +98,7 @@ import { GLTFLoader } from './loaders/GLTFLoader.r160.js';
      - sphinx: "The Great Sphinx of Giza - Egypt" by Chenzoss, CC-BY-4.0, sketchfab.com/Chenzoss
      - boulder_01: Poly Haven, CC0
      - glass_cup: "Glass cup" by 星澄 XC, CC-BY-4.0, sketchfab.com/xingcheng
+     - salt_crystal (halite): "Halite crystals" by Virtual Museums of Małopolska, CC0-1.0, sketchfab.com/WirtualneMuzeaMalopolski
   */
   var SALT_STAGES = [
     {
@@ -134,13 +135,48 @@ import { GLTFLoader } from './loaders/GLTFLoader.r160.js';
     }
   ];
 
+  var PENCIL_STAGES = [
+    {
+      name: 'سن قلم رصاص',
+      kicker: 'المرحلة ١ · الشكل اللى بنشوفه',
+      text: 'قلم الرصاص اللى بتكتب بيه كل يوم. طرفه بيسيب خط رمادى على الورق — تعال نشوف الخط ده جى من إيه، درجة درجة لحد الذرات.',
+      badge: '', formula: '', legend: [], build: 'pencilModel', amp: 0, period: 38, spin: 0.45
+    },
+    {
+      name: 'قلب السن',
+      kicker: 'المرحلة ٢ · اللى جوه',
+      text: 'الجزء اللى بيكتب مش رصاص خالص — ده <b>جرافيت</b>، لونه رمادى غامق وطرى، وبيتفتّت على الورق عشان كده بيسيب أثر.',
+      badge: '', formula: '', legend: [], build: 'graphiteRod', amp: 0, period: 34, spin: 0.45
+    },
+    {
+      name: 'الجرافيت',
+      kicker: 'المرحلة ٣ · المادة',
+      text: 'الجرافيت مادة صلبة رمادية، مكوّنة من طبقات رقيقة فوق بعض، وكل طبقة فيها ذرات كربون مرتبة فى شكل سداسى. الطبقات بتتزحلق على بعض فبيبقى طرى.',
+      badge: '', formula: '', legend: [], build: 'graphiteSheets', amp: 0, period: 32, spin: 0.45
+    },
+    {
+      name: 'الكربون',
+      kicker: 'المرحلة ٤ · العنصر',
+      text: 'الجرافيت كله <b>كربون</b> (C) — عنصر واحد بس. والألماس كمان كربون! نفس العنصر، لكن الذرات مرتبة بشكل مختلف، فطلع واحد طرى رمادى والتانى أصلب حاجة طبيعية.',
+      badge: 'C', formula: '', legend: [['#5C6070', 'C كربون']], build: 'carbonSheet', amp: 0, period: 32, spin: 0.45
+    },
+    {
+      name: 'الذرات',
+      kicker: 'المرحلة ٥ · الذرات',
+      text: 'كل ده متكوّن من <b>ذرات كربون</b> بس. والذرة هى <b>وحدة بناء وتكوين جميع المواد</b> — زى ما الكتاب بيقول.',
+      badge: 'C', formula: '', legend: [['#5C6070', 'C كربون']], build: 'carbonAtoms', amp: 0, period: 30, spin: 0.45
+    }
+  ];
+
   var OBJECTS = [
     { id: 'sphinx', name: 'أبو الهول', desc: 'من التمثال لحد الذرات · ٥ مراحل', art: 'sphinx', stages: SPHINX_STAGES,
       note: 'المحتوى العلمى مطابق لنشاط (١) فى درس «الذرة وحدة بناء المادة»: التمثال ← صخر الحجر الجيرى ← مادة كربونات الكالسيوم ← جزيئاتها ← الذرات.' },
     { id: 'glass', name: 'كوباية زجاج', desc: 'من الكوباية للسليكا والذرات · ٥ مراحل', art: 'glass', stages: GLASS_STAGES,
       note: 'نفس فكرة الدرس مطبقة على الكوباية: الكوباية ← مادة الزجاج ← السليكا (SiO₂) ← جزيئاتها ← ذرات السليكون والأكسجين.' },
     { id: 'salt', name: 'حبة ملح', desc: 'من حبة الملح لكلوريد الصوديوم والذرات · ٥ مراحل', art: 'salt', stages: SALT_STAGES,
-      note: 'نفس فكرة الدرس مطبقة على حبة الملح: حبة الملح ← بلورة مكعبة ← كلوريد الصوديوم (NaCl) ← أيونات Na⁺ و Cl⁻ ← ذرات الصوديوم والكلور.' }
+      note: 'نفس فكرة الدرس مطبقة على حبة الملح: حبة الملح ← بلورة مكعبة ← كلوريد الصوديوم (NaCl) ← أيونات Na⁺ و Cl⁻ ← ذرات الصوديوم والكلور.' },
+    { id: 'pencil', name: 'سن قلم رصاص', desc: 'من السن للجرافيت والكربون والذرات · ٥ مراحل', art: 'pencil', stages: PENCIL_STAGES,
+      note: 'نفس فكرة الدرس مطبقة على سن القلم: سن القلم ← الجرافيت ← الكربون ← ذرات الكربون. والجرافيت والألماس الاتنين كربون.' }
   ];
 
   var STAGES = OBJECTS[0].stages;
@@ -386,6 +422,7 @@ import { GLTFLoader } from './loaders/GLTFLoader.r160.js';
 
   var ART = {
     sphinx: '<svg viewBox="0 0 120 96" aria-hidden="true"><defs><linearGradient id="pyrA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3AD7C6"/><stop offset="1" stop-color="#4353F3"/></linearGradient><linearGradient id="pyrB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8FA8FF"/><stop offset="1" stop-color="#4353F3"/></linearGradient></defs><ellipse cx="60" cy="84" rx="52" ry="6" fill="#4353F3" opacity=".18"/><path d="M14 80 L40 26 L66 80 Z" fill="url(#pyrA)" opacity=".95"/><path d="M40 26 L52 80 L66 80 Z" fill="#0d0d0d" opacity=".28"/><path d="M62 80 L86 38 L110 80 Z" fill="url(#pyrB)" opacity=".7"/><path d="M86 38 L96 80 L110 80 Z" fill="#0d0d0d" opacity=".3"/><path d="M22 80 h22 c0 -5 -4 -8 -9 -8 h-4 c-5 0 -9 3 -9 8 z" fill="#2DD4BF" opacity=".55"/></svg>',
+    pencil: '<svg viewBox="0 0 120 96" aria-hidden="true"><defs><linearGradient id="pA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8FA8FF"/><stop offset="1" stop-color="#4353F3"/></linearGradient></defs><ellipse cx="60" cy="84" rx="40" ry="5" fill="#4353F3" opacity=".2"/><g transform="rotate(-32 60 48)"><rect x="30" y="40" width="46" height="16" rx="3" fill="url(#pA)"/><path d="M76 40 L96 48 L76 56 Z" fill="#E9F0FA"/><path d="M88 45 L96 48 L88 51 Z" fill="#2A2C36"/><rect x="30" y="40" width="8" height="16" rx="3" fill="#3AD7C6" opacity=".8"/></g></svg>',
     salt: '<svg viewBox="0 0 120 96" aria-hidden="true"><defs><linearGradient id="sA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EAF6FF"/><stop offset="1" stop-color="#9FB3CE"/></linearGradient><linearGradient id="sB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3AD7C6"/><stop offset="1" stop-color="#4353F3"/></linearGradient></defs><ellipse cx="60" cy="82" rx="42" ry="6" fill="#4353F3" opacity=".18"/><path d="M30 44 L60 28 L90 44 L60 60 Z" fill="url(#sA)" opacity=".95"/><path d="M30 44 L60 60 L60 84 L30 68 Z" fill="#8FA8FF" opacity=".65"/><path d="M90 44 L60 60 L60 84 L90 68 Z" fill="url(#sB)" opacity=".8"/><path d="M74 30 L86 22 L98 30 L86 38 Z" fill="url(#sA)" opacity=".55"/></svg>',
     glass: '<svg viewBox="0 0 120 96" aria-hidden="true"><defs><linearGradient id="gA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9FE8FF" stop-opacity=".85"/><stop offset="1" stop-color="#4353F3" stop-opacity=".55"/></linearGradient></defs><ellipse cx="60" cy="84" rx="40" ry="5" fill="#4353F3" opacity=".2"/><path d="M34 22 h52 l-7 56 a6 6 0 0 1 -6 5 h-26 a6 6 0 0 1 -6 -5 z" fill="url(#gA)" stroke="#BFEFFF" stroke-opacity=".55" stroke-width="2"/><path d="M42 28 l5 46" stroke="#EAFBFF" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/><path d="M72 30 l-3 22" stroke="#EAFBFF" stroke-opacity=".35" stroke-width="2.5" stroke-linecap="round"/></svg>'
   };
@@ -1102,6 +1139,107 @@ import { GLTFLoader } from './loaders/GLTFLoader.r160.js';
     cr: 0.8, cc: EL.Na, cLabel: 'Na', lr: 0.62, lc: EL.Cl, lLabel: 'Cl',
     spots: [[1.15, 0.95, 0.1]]
   });
+
+  /* ============ قلم رصاص ============ */
+  var C_CARBON = 0x7C8291;
+
+  BUILD.pencilModel = function () {
+    var g = new T.Group();
+    g.add(shadowFloor(-2.1, 0.4));
+    var holder = new T.Group();
+    holder.rotation.set(0.16, 0, -0.55);
+    g.add(holder);
+    loadGLTF('assets/models/pencil/scene.glb', function (m) {
+      if (!m) return;
+      m.traverse(function (n) {
+        if (!n.isMesh) return;
+        n.castShadow = true; n.receiveShadow = true;
+      });
+      holder.add(m);
+    }, 6.6);
+    return g;
+  };
+
+  BUILD.graphiteRod = function () {
+    var g = new T.Group();
+    g.add(shadowFloor(-2.0, 0.4));
+    var rod = new T.Mesh(new T.CylinderGeometry(0.42, 0.42, 4.6, 28, 1),
+      mat(0x5B616E, { roughness: 0.34, metalness: 0.3 }));
+    rod.castShadow = true; rod.receiveShadow = true;
+    rod.rotation.z = 0.12;
+    g.add(rod);
+    var tip = new T.Mesh(new T.ConeGeometry(0.42, 0.9, 28), mat(0x4C515C, { roughness: 0.3, metalness: 0.35 }));
+    tip.position.y = -2.75; tip.castShadow = true; g.add(tip);
+    for (var i = 0; i < 14; i++) {
+      var f = new T.Mesh(new T.BoxGeometry(0.06 + Math.random() * 0.08, 0.012, 0.06 + Math.random() * 0.08),
+        mat(0x2B2D36, { roughness: 0.5, metalness: 0.3 }));
+      f.position.set((Math.random() - 0.5) * 3.4, -1.95, (Math.random() - 0.5) * 2.2);
+      f.rotation.set(Math.random(), Math.random(), Math.random());
+      g.add(f);
+    }
+    return g;
+  };
+
+  BUILD.graphiteSheets = function () {
+    var g = new T.Group();
+    g.add(shadowFloor(-2.0, 0.4));
+    for (var i = 0; i < 6; i++) {
+      var pl = new T.Mesh(new T.BoxGeometry(3.6 - i * 0.12, 0.075, 2.9 - i * 0.1),
+        mat(0x646A78, { roughness: 0.34, metalness: 0.28 }));
+      pl.position.set((i - 2.5) * 0.14, -1.15 + i * 0.46, (i % 2 ? 0.16 : -0.12));
+      pl.rotation.set(0.04 * (i % 3), 0.14 * i, 0.03 * i);
+      pl.castShadow = true; pl.receiveShadow = true;
+      g.add(pl);
+    }
+    return g;
+  };
+
+  BUILD.carbonSheet = function () {
+    var g = new T.Group();
+    g.add(shadowFloor(-1.85, 0.36));
+    var R = 0.34, d = R * 2.25;
+    var rows = 4, cols = 4;
+    for (var r = 0; r < rows; r++) {
+      for (var c = 0; c < cols; c++) {
+        var x = (c - (cols - 1) / 2) * d * 1.5 + (r % 2 ? d * 0.75 : 0);
+        var z = (r - (rows - 1) / 2) * d * 0.87;
+        var b = ball(R, C_CARBON, { roughness: 0.3, metalness: 0.55 });
+        b.position.set(x, 0, z);
+        g.add(b);
+        if (c < cols - 1) {
+          var bond = new T.Mesh(new T.CylinderGeometry(0.07, 0.07, d * 1.5, 12),
+            mat(0x3A3D48, { roughness: 0.5, metalness: 0.4 }));
+          bond.rotation.z = Math.PI / 2;
+          bond.position.set(x + d * 0.75, 0, z);
+          g.add(bond);
+        }
+      }
+    }
+    g.rotation.x = -0.62;
+    return g;
+  };
+
+  BUILD.carbonAtoms = function () {
+    var g = new T.Group();
+    g.add(shadowFloor(-2.05, 0.34));
+    var pts = [[0, 0, 0], [1.9, 0.75, 0.2], [-1.75, 0.85, -0.3], [0.15, -1.75, 0.35]];
+    pts.forEach(function (p, i) {
+      var b = ball(i === 0 ? 0.82 : 0.62, C_CARBON, { roughness: 0.26, metalness: 0.55 });
+      b.position.set(p[0], p[1], p[2]);
+      g.add(b);
+      g.add(labelSprite('C', p[0], p[1] + (i === 0 ? 1.3 : 1.05), p[2]));
+      if (i > 0) {
+        var a = new T.Vector3(p[0], p[1], p[2]);
+        var len = a.length();
+        var bond = new T.Mesh(new T.CylinderGeometry(0.09, 0.09, len, 12),
+          mat(0x3A3D48, { roughness: 0.5, metalness: 0.4 }));
+        bond.position.copy(a.clone().multiplyScalar(0.5));
+        bond.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), a.clone().normalize());
+        g.add(bond);
+      }
+    });
+    return g;
+  };
 
   window.__originReady = true;
 })();
