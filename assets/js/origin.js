@@ -122,9 +122,9 @@ import { GLTFLoader } from './loaders/GLTFLoader.r160.js';
     renderer.toneMappingExposure = 1.18;
 
     scene = new T.Scene();
-    scene.fog = new T.Fog(0x0d0d0d, 16, 34);
-    camera = new T.PerspectiveCamera(38, 1, 0.1, 120);
-    camera.position.set(0, 1.5, 9.9);
+    scene.fog = new T.Fog(0x0d0d0d, 24, 46);
+    camera = new T.PerspectiveCamera(26, 1, 0.1, 160);
+    camera.position.set(0, 1.5, 14.8);
     camera.lookAt(0, 0, 0);
     lights();
     clock = new T.Clock();
