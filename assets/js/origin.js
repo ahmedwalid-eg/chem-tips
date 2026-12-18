@@ -25,33 +25,33 @@ import { GLTFLoader } from './loaders/GLTFLoader.r160.js';
       name: 'أبو الهول',
       kicker: 'المرحلة ١ · الشكل اللى بنشوفه',
       text: 'أبو الهول اللى واقف فى الجيزة، منحوت من كتلة حجر واحدة من آلاف السنين. أى حاجة بنشوفها — التمثال ده، الكوباية اللى فى إيدك، حتى الهوا — متكوّنة من حاجات أصغر منها بكتير. تعال ننزل مع بعض درجة درجة لحد أصغر حاجة فيها.',
-      badge: '', formula: '', legend: [], build: 'sphinxModel', amp: 0, period: 46, spin: 0.6
+      badge: '', formula: '', legend: [], build: 'sphinxModel', amp: 0, period: 46, spin: 0.45
     },
     {
       name: 'صخر الحجر الجيرى',
       kicker: 'المرحلة ٢ · المادة الخام',
       text: 'التمثال محفور من <b>صخر الحجر الجيرى</b>. الصخر ده هو المادة الخام اللى بنى منها النحات التمثال، ولو كسّرت منه حتة هتلاقيها صخر عادى — بس مكوّن من حاجة أساسية واحدة.',
-      badge: '', formula: '', legend: [], build: 'rockModel', amp: 0, period: 34, spin: 0.6
+      badge: '', formula: '', legend: [], build: 'rockModel', amp: 0, period: 34, spin: 0.45
     },
     {
       name: 'مادة كربونات الكالسيوم',
       kicker: 'المرحلة ٣ · المادة',
       text: 'الحجر الجيرى معظمه <b>كربونات الكالسيوم</b> — مادة بيضا زى البودرة الناعمة. دى المادة نفسها اللى الصخر متكوّن منها، ولسه مشفناش هى نفسها متكوّنة من إيه.',
-      badge: 'CaCO₃', formula: '', legend: [], build: 'powder', amp: 1.4, period: 30, spin: 0
+      badge: 'CaCO₃', formula: '', legend: [], build: 'powder', amp: 0, period: 30, spin: 0.45
     },
     {
       name: 'جزيئات كربونات الكالسيوم',
       kicker: 'المرحلة ٤ · الجزيئات',
       text: 'المادة دى مش كتلة واحدة، هى ملايين <b>جزيئات</b> صغيرة جنب بعض. كل جزيء من كربونات الكالسيوم فيه <b>كالسيوم</b> و<b>كربون</b> و<b>٣ أكسجين</b>، وصيغته <b>CaCO₃</b>.',
       badge: 'CaCO₃', formula: '', legend: [['#C3C9D1', 'Ca كالسيوم'], ['#3B3C46', 'C كربون'], ['#E2453F', 'O أكسجين ×٣']],
-      build: 'molecules', amp: 1.3, period: 32, spin: 0.22
+      build: 'molecules', amp: 0, period: 32, spin: 0.45
     },
     {
       name: 'الذرات',
       kicker: 'المرحلة ٥ · الذرات',
       text: 'الجزيء نفسه بيتكوّن من <b>ذرات</b>: ذرة كالسيوم (Ca) + ذرة كربون (C) + ٣ ذرات أكسجين (O). والذرة هى <b>وحدة بناء وتكوين جميع المواد</b> — زى ما الكتاب بيقول.',
       badge: 'Ca · C · 3O', formula: '', legend: [['#C3C9D1', 'Ca كالسيوم'], ['#3B3C46', 'C كربون'], ['#E2453F', 'O أكسجين ×٣']],
-      build: 'atoms', amp: 1.2, period: 30, spin: 0.16
+      build: 'atoms', amp: 0, period: 30, spin: 0.45
     }
   ];
 
@@ -124,7 +124,7 @@ import { GLTFLoader } from './loaders/GLTFLoader.r160.js';
     scene = new T.Scene();
     scene.fog = new T.Fog(0x0d0d0d, 16, 34);
     camera = new T.PerspectiveCamera(38, 1, 0.1, 120);
-    camera.position.set(-2.6, 1.5, 9.9);
+    camera.position.set(0, 1.5, 9.9);
     camera.lookAt(0, 0, 0);
     lights();
     clock = new T.Clock();
@@ -172,7 +172,7 @@ import { GLTFLoader } from './loaders/GLTFLoader.r160.js';
     }
     if (inner) {
       var sp = drift && drift.userData.spin;
-      inner.rotation.y = (inner.userData.baseY || 0) + (sp ? el * sp : Math.sin(el * 0.23) * 0.17);
+      inner.rotation.y = (inner.userData.baseY || 0) + el * (sp || 0);
     }
     camera.position.y = 1.5 + Math.sin(t * 0.32) * 0.05;
     camera.lookAt(0, 0, 0);
@@ -583,12 +583,12 @@ import { GLTFLoader } from './loaders/GLTFLoader.r160.js';
     for (i = 0; i < pos.count; i++) {
       v.fromBufferAttribute(pos, i);
       var n = v.clone().normalize();
-      var d = 1 + 0.035 * Math.sin(n.x * 11 + n.z * 8) + 0.025 * Math.cos(n.y * 14 + n.x * 7);
+      var d = 1 + 0.10 * Math.sin(n.x * 9 + n.z * 7) + 0.07 * Math.cos(n.y * 12 + n.x * 6) + 0.05 * Math.sin(n.z * 15 + 1.7);
       pos.setXYZ(i, v.x * d, v.y * d, v.z * d);
     }
     geo.computeVertexNormals();
 
-    var mound = new T.Mesh(geo, mat(0xF3F4F0, { roughness: 1 }));
+    var mound = new T.Mesh(geo, mat(0xF3F4F0, { roughness: 1, flatShading: true }));
     mound.scale.set(1.22, 1.0, 1.22);
     mound.position.y = -0.95;
     mound.castShadow = true; mound.receiveShadow = true;
