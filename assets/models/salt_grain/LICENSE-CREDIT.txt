@@ -1,0 +1,5 @@
+salt crystal
+Source: https://sketchfab.com/3d-models/salt-crystal-a316cd89f89d4e5e9f396ee00db6e18f
+Author: iedu360.eu (https://sketchfab.com/iedu360.eu)
+License: CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/)
+Modifications: textures resized (baseColor 4096 -> 1024 JPEG, normal/metallicRoughness 4096 -> 512). Geometry unchanged.
