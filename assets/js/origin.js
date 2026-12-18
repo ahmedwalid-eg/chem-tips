@@ -20,7 +20,7 @@ import { GLTFLoader } from './loaders/GLTFLoader.r160.js';
 
   var C = { ca: 0xC3C9D1, c: 0x3B3C46, o: 0xE2453F };
 
-  var STAGES = [
+  var SPHINX_STAGES = [
     {
       name: 'أبو الهول',
       kicker: 'المرحلة ١ · الشكل اللى بنشوفه',
@@ -54,6 +54,59 @@ import { GLTFLoader } from './loaders/GLTFLoader.r160.js';
       build: 'atoms', amp: 0, period: 30, spin: 0.45
     }
   ];
+
+
+  /* =========================================================
+     قايمة الأشياء — كل شئ له ٥ مراحل، بنفس بنية رحلة أبو الهول
+     ========================================================= */
+  var GLASS_STAGES = [
+    {
+      name: 'كوباية زجاج',
+      kicker: 'المرحلة ١ · الشكل اللى بنشوفه',
+      text: 'الكوباية اللى بتشرب منها كل يوم، شفافة وبتلمع والضوء بيعدّى منها. زى التمثال بالظبط — تعال ننزل مع بعض درجة درجة لحد أصغر حاجة فيها.',
+      badge: '', formula: '', legend: [], build: 'glassModel', amp: 0, period: 40, spin: 0.45
+    },
+    {
+      name: 'الزجاج',
+      kicker: 'المرحلة ٢ · المادة',
+      text: 'الكوباية مصنوعة من <b>الزجاج</b>. الزجاج مادة صلبة شفافة، بيتم تصنيعها من الرمل بعد ما ينصهر على حرارة عالية ويتبرد بسرعة — فبيبقى شفاف ومش بيدوّب فى الماية.',
+      badge: '', formula: '', legend: [], build: 'glassShard', amp: 0, period: 34, spin: 0.45
+    },
+    {
+      name: 'مادة السليكا',
+      kicker: 'المرحلة ٣ · المادة الأساسية',
+      text: 'المكوّن الأساسى فى الزجاج هو <b>السليكا</b> — نفس المادة اللى الرمل معظمه منها، بودرة بيضا ناعمة. دى المادة اللى الزجاج متكوّن منها.',
+      badge: 'SiO₂', formula: '', legend: [], build: 'silicaPowder', amp: 0, period: 30, spin: 0.45
+    },
+    {
+      name: 'جزيئات السليكا',
+      kicker: 'المرحلة ٤ · الجزيئات',
+      text: 'السليكا مش كتلة واحدة، هى ملايين <b>جزيئات</b> صغيرة. كل جزيء فيه <b>سليكون</b> و<b>ذرتين أكسجين</b>، وصيغته <b>SiO₂</b>.',
+      badge: 'SiO₂', formula: '', legend: [['#9AA7B8', 'Si سليكون'], ['#E2453F', 'O أكسجين ×٢']],
+      build: 'silicaMolecules', amp: 0, period: 32, spin: 0.45
+    },
+    {
+      name: 'الذرات',
+      kicker: 'المرحلة ٥ · الذرات',
+      text: 'الجزيء نفسه بيتكوّن من <b>ذرات</b>: ذرة سليكون (Si) + ذرتين أكسجين (O). والذرة هى <b>وحدة بناء وتكوين جميع المواد</b> — زى ما الكتاب بيقول.',
+      badge: 'Si · 2O', formula: '', legend: [['#9AA7B8', 'Si سليكون'], ['#E2453F', 'O أكسجين ×٢']],
+      build: 'silicaAtoms', amp: 0, period: 30, spin: 0.45
+    }
+  ];
+
+  /* 3D model credits (see NOTICE-3D.md):
+     - sphinx: "The Great Sphinx of Giza - Egypt" by Chenzoss, CC-BY-4.0, sketchfab.com/Chenzoss
+     - boulder_01: Poly Haven, CC0
+     - glass_cup: "Glass cup" by 星澄 XC, CC-BY-4.0, sketchfab.com/xingcheng
+  */
+  var OBJECTS = [
+    { id: 'sphinx', name: 'أبو الهول', desc: 'من التمثال لحد الذرات · ٥ مراحل', art: 'sphinx', stages: SPHINX_STAGES,
+      note: 'المحتوى العلمى مطابق لنشاط (١) فى درس «الذرة وحدة بناء المادة»: التمثال ← صخر الحجر الجيرى ← مادة كربونات الكالسيوم ← جزيئاتها ← الذرات.' },
+    { id: 'glass', name: 'كوباية زجاج', desc: 'من الكوباية للسليكا والذرات · ٥ مراحل', art: 'glass', stages: GLASS_STAGES,
+      note: 'نفس فكرة الدرس مطبقة على الكوباية: الكوباية ← مادة الزجاج ← السليكا (SiO₂) ← جزيئاتها ← ذرات السليكون والأكسجين.' }
+  ];
+
+  var STAGES = OBJECTS[0].stages;
 
   /* ---------- عناصر الصفحة ---------- */
   var vList = document.getElementById('vList');
@@ -294,6 +347,40 @@ import { GLTFLoader } from './loaders/GLTFLoader.r160.js';
     if (!live) { live = true; frame(); }
   }
 
+  var ART = {
+    sphinx: '<svg viewBox="0 0 120 96" aria-hidden="true"><defs><linearGradient id="pyrA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3AD7C6"/><stop offset="1" stop-color="#4353F3"/></linearGradient><linearGradient id="pyrB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8FA8FF"/><stop offset="1" stop-color="#4353F3"/></linearGradient></defs><ellipse cx="60" cy="84" rx="52" ry="6" fill="#4353F3" opacity=".18"/><path d="M14 80 L40 26 L66 80 Z" fill="url(#pyrA)" opacity=".95"/><path d="M40 26 L52 80 L66 80 Z" fill="#0d0d0d" opacity=".28"/><path d="M62 80 L86 38 L110 80 Z" fill="url(#pyrB)" opacity=".7"/><path d="M86 38 L96 80 L110 80 Z" fill="#0d0d0d" opacity=".3"/><path d="M22 80 h22 c0 -5 -4 -8 -9 -8 h-4 c-5 0 -9 3 -9 8 z" fill="#2DD4BF" opacity=".55"/></svg>',
+    glass: '<svg viewBox="0 0 120 96" aria-hidden="true"><defs><linearGradient id="gA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9FE8FF" stop-opacity=".85"/><stop offset="1" stop-color="#4353F3" stop-opacity=".55"/></linearGradient></defs><ellipse cx="60" cy="84" rx="40" ry="5" fill="#4353F3" opacity=".2"/><path d="M34 22 h52 l-7 56 a6 6 0 0 1 -6 5 h-26 a6 6 0 0 1 -6 -5 z" fill="url(#gA)" stroke="#BFEFFF" stroke-opacity=".55" stroke-width="2"/><path d="M42 28 l5 46" stroke="#EAFBFF" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/><path d="M72 30 l-3 22" stroke="#EAFBFF" stroke-opacity=".35" stroke-width="2.5" stroke-linecap="round"/></svg>'
+  };
+
+  function renderCards() {
+    var grid = document.getElementById('objGrid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    OBJECTS.forEach(function (o, i) {
+      var b = document.createElement('button');
+      b.className = 'objCard';
+      b.type = 'button';
+      b.innerHTML = '<span class="objArt">' + (ART[o.art] || '') + '</span>' +
+        '<span class="objTxt"><span class="objName"></span><span class="objDesc"></span></span>' +
+        '<span class="objGo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></span>';
+      b.querySelector('.objName').textContent = o.name;
+      b.querySelector('.objDesc').textContent = o.desc;
+      b.addEventListener('click', function () { openObject(i); });
+      grid.appendChild(b);
+    });
+  }
+
+  function openObject(i) {
+    var o = OBJECTS[i];
+    if (!o) return;
+    STAGES = o.stages;
+    var t = document.querySelector('.jTitle');
+    if (t) t.textContent = o.name;
+    var nt = document.getElementById('srcNote');
+    if (nt && o.note) nt.textContent = o.note;
+    openJourney();
+  }
+
   function openJourney() {
     vList.classList.remove('on');
     vJourney.classList.add('on');
@@ -310,7 +397,20 @@ import { GLTFLoader } from './loaders/GLTFLoader.r160.js';
     window.scrollTo(0, 0);
   }
 
-  document.getElementById('openSphinx').addEventListener('click', openJourney);
+  renderCards();
+  /* لينك مباشر لشئ معين: origin.html?obj=glass */
+  (function () {
+    var q = /[?&]obj=([a-z0-9_-]+)/i.exec(location.search);
+    if (!q) return;
+    for (var i = 0; i < OBJECTS.length; i++) {
+      if (OBJECTS[i].id === q[1]) {
+        var t = document.querySelector('.jTitle');
+        if (t) t.textContent = OBJECTS[i].name;
+        STAGES = OBJECTS[i].stages;
+        break;
+      }
+    }
+  })();
 
   /* لينك مباشر لمرحلة: origin.html?s=3 */
   (function () {
@@ -675,6 +775,177 @@ import { GLTFLoader } from './loaders/GLTFLoader.r160.js';
 
     return g;
   };
+
+  /* =========================================================
+     أشكال ومواد المراحل العامة (سليكا، ملح، كربون، صدأ، مية...)
+     ========================================================= */
+  var EL = { Si: 0x9AA7B8, O: 0xE2453F, Na: 0x8E7CF0, Cl: 0x3AD7C6, C: 0x3B3C46, H: 0xE8EDF5, Fe: 0xB4703A };
+
+  /* جزيئات: ذرة مركزية + عدد من الذرات حوالينها */
+  function moleculeUnits(spec) {
+    return function () {
+      var g = new T.Group();
+      g.add(shadowFloor(-2.05, 0.35));
+      function unit() {
+        var u = new T.Group();
+        u.add(ball(spec.cr, spec.cc, { roughness: 0.34, metalness: 0.25 }));
+        for (var i = 0; i < spec.n; i++) {
+          var a = -Math.PI / 2 + i * (Math.PI * 2 / spec.n);
+          var x = Math.cos(a) * spec.d, y = Math.sin(a) * spec.d;
+          var o = ball(spec.lr, spec.lc, { roughness: 0.4 });
+          o.position.set(x, y, 0);
+          u.add(o);
+          u.add(stick(new T.Vector3(0, 0, 0), new T.Vector3(x, y, 0), 0.07, 0xB9C0C7));
+        }
+        return u;
+      }
+      var spots = [
+        [-1.75, 0.85, -0.4, 1.0], [0.1, 0.3, 0.55, 0.9], [1.7, 1.1, -0.8, 0.95],
+        [-0.95, -0.95, 0.9, 0.85], [0.95, -1.2, -0.6, 0.8], [2.05, -0.65, 1.2, 0.75]
+      ];
+      spots.forEach(function (sp, k) {
+        var u = unit();
+        u.position.set(sp[0], sp[1], sp[2]);
+        u.rotation.set(k * 0.55, k * 0.9, k * 0.4);
+        u.scale.setScalar(sp[3]);
+        g.add(u);
+      });
+      return g;
+    };
+  }
+
+  /* ذرات: ذرة كبيرة + ذرات صغيرة بليبل */
+  function atomSet(spec) {
+    return function () {
+      var g = new T.Group();
+      g.add(shadowFloor(-2.15, 0.32));
+      var big = ball(spec.cr, spec.cc, { roughness: 0.28, metalness: 0.5 });
+      big.position.set(-1.85, -0.1, 0);
+      g.add(big);
+      g.add(labelSprite(spec.cLabel, -1.85, spec.cr + 0.42, 0));
+      var spots = spec.spots;
+      spots.forEach(function (p) {
+        var o = ball(spec.lr, spec.lc, { roughness: 0.4 });
+        o.position.set(p[0], p[1], p[2]);
+        g.add(o);
+        g.add(labelSprite(spec.lLabel, p[0], p[1] + spec.lr + 0.32, p[2]));
+      });
+      return g;
+    };
+  }
+
+  /* ============ كوباية زجاج ============ */
+  var ENV_TEX = null;
+  function glassEnv() {
+    if (ENV_TEX) return ENV_TEX;
+    var cv = document.createElement('canvas');
+    cv.width = 256; cv.height = 128;
+    var cx = cv.getContext('2d');
+    var gr = cx.createLinearGradient(0, 0, 0, 128);
+    gr.addColorStop(0, '#cfe4ff'); gr.addColorStop(0.45, '#5b6bb8');
+    gr.addColorStop(0.55, '#1a1b22'); gr.addColorStop(1, '#0d0d0d');
+    cx.fillStyle = gr; cx.fillRect(0, 0, 256, 128);
+    cx.fillStyle = 'rgba(255,255,255,.85)';
+    cx.fillRect(150, 10, 26, 46);
+    cx.fillStyle = 'rgba(160,220,255,.55)';
+    cx.fillRect(40, 18, 14, 60);
+    var tex = new T.CanvasTexture(cv);
+    tex.mapping = T.EquirectangularReflectionMapping;
+    tex.colorSpace = T.SRGBColorSpace;
+    ENV_TEX = tex;
+    return tex;
+  }
+
+  BUILD.glassModel = function () {
+    var g = new T.Group();
+    g.add(shadowFloor(-2.5, 0.4));
+    var qs = new URLSearchParams(location.search);
+    loadGLTF(qs.get('glass') || 'assets/models/glass_cup/scene.gltf', function (m) {
+      if (m) {
+        var env = glassEnv();
+        m.traverse(function (n) {
+          if (!n.isMesh) return;
+          n.material = new T.MeshPhysicalMaterial({
+            color: 0xEAF6FF, metalness: 0, roughness: 0.06,
+            transparent: true, opacity: 0.34, side: T.DoubleSide,
+            envMap: env, envMapIntensity: 1.6, depthWrite: false,
+            clearcoat: 1, clearcoatRoughness: 0.04
+          });
+          n.castShadow = false; n.receiveShadow = false;
+        });
+        g.add(m);
+      } else { g.add(BUILD.glassShard()); }
+    }, +(qs.get('fit') || 5.2));
+    return g;
+  };
+
+  /* شقفة زجاج (شكل مبنى بالكود — مش سكان) */
+  BUILD.glassShard = function () {
+    var g = new T.Group();
+    g.add(shadowFloor(-1.6, 0.4));
+    var shape = new T.Shape();
+    shape.moveTo(-1.9, -1.25); shape.lineTo(1.7, -1.45); shape.lineTo(2.0, 0.6);
+    shape.lineTo(0.55, 1.45); shape.lineTo(-1.2, 0.9); shape.lineTo(-1.9, -1.25);
+    var geo = new T.ExtrudeGeometry(shape, { depth: 0.07, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04, bevelSegments: 2 });
+    geo.center();
+    var gm = new T.MeshPhysicalMaterial({
+      color: 0xE8F7FF, metalness: 0, roughness: 0.05, transparent: true,
+      opacity: 0.34, side: T.DoubleSide, envMap: glassEnv(), envMapIntensity: 2.2,
+      clearcoat: 1, clearcoatRoughness: 0.03, depthWrite: false
+    });
+    var shard = new T.Mesh(geo, gm);
+    shard.rotation.set(-0.22, 0.5, 0.16);
+    shard.scale.setScalar(1.15);
+    shard.castShadow = true; shard.receiveShadow = true;
+    g.add(shard);
+    var edge = new T.LineSegments(new T.EdgesGeometry(geo, 22),
+      new T.LineBasicMaterial({ color: 0xD6F1FF, transparent: true, opacity: 0.5 }));
+    edge.rotation.copy(shard.rotation); edge.scale.copy(shard.scale);
+    g.add(edge);
+    return g;
+  };
+
+  /* ============ سليكا ============ */
+  BUILD.silicaPowder = function () {
+    var g = new T.Group();
+    g.add(shadowFloor(-1.8, 0.42));
+    var dish = new T.Mesh(new T.CylinderGeometry(2.05, 1.85, 0.16, 64), mat(0x4A5568, { metalness: 0.6, roughness: 0.3 }));
+    dish.position.y = -1.04; dish.castShadow = true; dish.receiveShadow = true; g.add(dish);
+    var rim = new T.Mesh(new T.TorusGeometry(2.02, 0.06, 12, 64), mat(0x9FB0C4, { metalness: 0.85, roughness: 0.22 }));
+    rim.rotation.x = Math.PI / 2; rim.position.y = -0.97; g.add(rim);
+    var prof = [
+      [1.55, 0.0], [1.5, 0.08], [1.38, 0.24], [1.18, 0.44],
+      [0.95, 0.64], [0.70, 0.82], [0.45, 0.94], [0.22, 1.02], [0.0, 1.05]
+    ].map(function (q) { return new T.Vector2(q[0], q[1]); });
+    var geo = new T.LatheGeometry(prof, 72);
+    var pos = geo.attributes.position, v = new T.Vector3(), i;
+    for (i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i);
+      var n = v.clone().normalize();
+      var d = 1 + 0.10 * Math.sin(n.x * 9 + n.z * 7) + 0.07 * Math.cos(n.y * 12 + n.x * 6) + 0.05 * Math.sin(n.z * 15 + 1.7);
+      pos.setXYZ(i, v.x * d, v.y * d, v.z * d);
+    }
+    geo.computeVertexNormals();
+    var mound = new T.Mesh(geo, mat(0xEDEEEA, { roughness: 1, flatShading: true }));
+    mound.scale.set(1.22, 1.0, 1.22);
+    mound.position.y = -0.95;
+    mound.castShadow = true; mound.receiveShadow = true; g.add(mound);
+    var N = 110, arr = new Float32Array(N * 3);
+    for (i = 0; i < N; i++) {
+      var a = Math.random() * Math.PI * 2, rr = Math.random() * 1.75, h = Math.random() * 0.9;
+      arr[i * 3] = Math.cos(a) * rr; arr[i * 3 + 1] = -0.9 + h; arr[i * 3 + 2] = Math.sin(a) * rr;
+    }
+    var pg = new T.BufferGeometry();
+    pg.setAttribute('position', new T.BufferAttribute(arr, 3));
+    g.add(new T.Points(pg, new T.PointsMaterial({ color: 0xFFFFFF, size: 0.055, transparent: true, opacity: 0.7, depthWrite: false })));
+    return g;
+  };
+
+  BUILD.silicaMolecules = moleculeUnits({ cr: 0.42, cc: EL.Si, lr: 0.26, lc: EL.O, n: 2, d: 0.72 });
+  BUILD.silicaAtoms = atomSet({
+    cr: 0.72, cc: EL.Si, cLabel: 'Si', lr: 0.5, lc: EL.O, lLabel: 'O',
+    spots: [[0.95, 0.85, 0.1], [1.35, -0.55, 0.65]]
+  });
 
   window.__originReady = true;
 })();
