@@ -168,6 +168,41 @@ import { GLTFLoader } from './loaders/GLTFLoader.r160.js';
     }
   ];
 
+  var NAIL_STAGES = [
+    {
+      name: 'مسمار صدأ',
+      kicker: 'المرحلة ١ · الشكل اللى بنشوفه',
+      text: 'مسمار سايبه فى الهوا أو الماية فترة، لقيت عليه طبقة بُنية محببة. الطبقة دى اسمها <b>الصدأ</b>. تعال نشوف هى إيه، درجة درجة لحد الذرات.',
+      badge: '', formula: '', legend: [], build: 'nailModel', amp: 0, period: 38, spin: 0.45
+    },
+    {
+      name: 'الحديد',
+      kicker: 'المرحلة ٢ · المعدن',
+      text: 'المسمار نفسه معمول من <b>الحديد</b> — معدن لامع صلب رمادى. طول ما الحديد نضيف ومفيهوش حاجة، شكله لامع وملوش لون بُنى.',
+      badge: 'Fe', formula: '', legend: [['#B8BFC9', 'Fe حديد']], build: 'ironBar', amp: 0, period: 34, spin: 0.45
+    },
+    {
+      name: 'الصدأ',
+      kicker: 'المرحلة ٣ · التغيير',
+      text: 'لما الحديد يتعرض للهوا والرطوبة، بيعمل تفاعل كيميائى وطبقة بُنية محببة بتقشّر: دى <b>الصدأ</b> — مادة جديدة خالص غير الحديد.',
+      badge: '', formula: '', legend: [], build: 'rustCrust', amp: 0, period: 32, spin: 0.45
+    },
+    {
+      name: 'أكسيد الحديد',
+      kicker: 'المرحلة ٤ · المادة الجديدة',
+      text: 'اسم الصدأ الكيميائى <b>أكسيد الحديد</b>، وصيغته <b>Fe₂O₃</b>: ذرتين حديد (Fe) و٣ ذرات أكسجين (O) فى كل جزيء.',
+      badge: 'Fe₂O₃', formula: '', legend: [['#B4703A', 'Fe حديد ×٢'], ['#E2453F', 'O أكسجين ×٣']],
+      build: 'rustMolecules', amp: 0, period: 32, spin: 0.45
+    },
+    {
+      name: 'الذرات',
+      kicker: 'المرحلة ٥ · الذرات',
+      text: 'الجزيء نفسه متكوّن من <b>ذرات</b>: حديد (Fe) وأكسجين (O). والذرة هى <b>وحدة بناء وتكوين جميع المواد</b> — زى ما الكتاب بيقول.',
+      badge: '2Fe · 3O', formula: '', legend: [['#B4703A', 'Fe حديد'], ['#E2453F', 'O أكسجين']],
+      build: 'rustAtoms', amp: 0, period: 30, spin: 0.45
+    }
+  ];
+
   var OBJECTS = [
     { id: 'sphinx', name: 'أبو الهول', desc: 'من التمثال لحد الذرات · ٥ مراحل', art: 'sphinx', stages: SPHINX_STAGES,
       note: 'المحتوى العلمى مطابق لنشاط (١) فى درس «الذرة وحدة بناء المادة»: التمثال ← صخر الحجر الجيرى ← مادة كربونات الكالسيوم ← جزيئاتها ← الذرات.' },
@@ -176,7 +211,9 @@ import { GLTFLoader } from './loaders/GLTFLoader.r160.js';
     { id: 'salt', name: 'حبة ملح', desc: 'من حبة الملح لكلوريد الصوديوم والذرات · ٥ مراحل', art: 'salt', stages: SALT_STAGES,
       note: 'نفس فكرة الدرس مطبقة على حبة الملح: حبة الملح ← بلورة مكعبة ← كلوريد الصوديوم (NaCl) ← أيونات Na⁺ و Cl⁻ ← ذرات الصوديوم والكلور.' },
     { id: 'pencil', name: 'سن قلم رصاص', desc: 'من السن للجرافيت والكربون والذرات · ٥ مراحل', art: 'pencil', stages: PENCIL_STAGES,
-      note: 'نفس فكرة الدرس مطبقة على سن القلم: سن القلم ← الجرافيت ← الكربون ← ذرات الكربون. والجرافيت والألماس الاتنين كربون.' }
+      note: 'نفس فكرة الدرس مطبقة على سن القلم: سن القلم ← الجرافيت ← الكربون ← ذرات الكربون. والجرافيت والألماس الاتنين كربون.' },
+    { id: 'nail', name: 'مسمار صدأ', desc: 'من المسمار لأكسيد الحديد والذرات · ٥ مراحل', art: 'nail', stages: NAIL_STAGES,
+      note: 'نفس فكرة الدرس مطبقة على المسمار: مسمار صدأ ← حديد ← صدأ ← أكسيد الحديد (Fe₂O₃) ← ذرات حديد وأكسجين.' }
   ];
 
   var STAGES = OBJECTS[0].stages;
@@ -422,6 +459,7 @@ import { GLTFLoader } from './loaders/GLTFLoader.r160.js';
 
   var ART = {
     sphinx: '<svg viewBox="0 0 120 96" aria-hidden="true"><defs><linearGradient id="pyrA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3AD7C6"/><stop offset="1" stop-color="#4353F3"/></linearGradient><linearGradient id="pyrB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8FA8FF"/><stop offset="1" stop-color="#4353F3"/></linearGradient></defs><ellipse cx="60" cy="84" rx="52" ry="6" fill="#4353F3" opacity=".18"/><path d="M14 80 L40 26 L66 80 Z" fill="url(#pyrA)" opacity=".95"/><path d="M40 26 L52 80 L66 80 Z" fill="#0d0d0d" opacity=".28"/><path d="M62 80 L86 38 L110 80 Z" fill="url(#pyrB)" opacity=".7"/><path d="M86 38 L96 80 L110 80 Z" fill="#0d0d0d" opacity=".3"/><path d="M22 80 h22 c0 -5 -4 -8 -9 -8 h-4 c-5 0 -9 3 -9 8 z" fill="#2DD4BF" opacity=".55"/></svg>',
+    nail: '<svg viewBox="0 0 120 96" aria-hidden="true"><defs><linearGradient id="nA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9D2DE"/><stop offset="1" stop-color="#7A8494"/></linearGradient><linearGradient id="nB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B4703A"/><stop offset="1" stop-color="#6B3A22"/></linearGradient></defs><ellipse cx="60" cy="84" rx="36" ry="5" fill="#4353F3" opacity=".2"/><g transform="rotate(28 60 48)"><rect x="52" y="12" width="16" height="10" rx="3" fill="url(#nA)"/><rect x="55" y="20" width="10" height="40" fill="url(#nA)"/><path d="M55 60 L60 78 L65 60 Z" fill="#8A94A4"/><path d="M55 20 L65 20 L65 44 L55 40 Z" fill="url(#nB)" opacity=".85"/><circle cx="60" cy="32" r="4" fill="#6B3A22" opacity=".7"/></g></svg>',
     pencil: '<svg viewBox="0 0 120 96" aria-hidden="true"><defs><linearGradient id="pA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8FA8FF"/><stop offset="1" stop-color="#4353F3"/></linearGradient></defs><ellipse cx="60" cy="84" rx="40" ry="5" fill="#4353F3" opacity=".2"/><g transform="rotate(-32 60 48)"><rect x="30" y="40" width="46" height="16" rx="3" fill="url(#pA)"/><path d="M76 40 L96 48 L76 56 Z" fill="#E9F0FA"/><path d="M88 45 L96 48 L88 51 Z" fill="#2A2C36"/><rect x="30" y="40" width="8" height="16" rx="3" fill="#3AD7C6" opacity=".8"/></g></svg>',
     salt: '<svg viewBox="0 0 120 96" aria-hidden="true"><defs><linearGradient id="sA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EAF6FF"/><stop offset="1" stop-color="#9FB3CE"/></linearGradient><linearGradient id="sB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3AD7C6"/><stop offset="1" stop-color="#4353F3"/></linearGradient></defs><ellipse cx="60" cy="82" rx="42" ry="6" fill="#4353F3" opacity=".18"/><path d="M30 44 L60 28 L90 44 L60 60 Z" fill="url(#sA)" opacity=".95"/><path d="M30 44 L60 60 L60 84 L30 68 Z" fill="#8FA8FF" opacity=".65"/><path d="M90 44 L60 60 L60 84 L90 68 Z" fill="url(#sB)" opacity=".8"/><path d="M74 30 L86 22 L98 30 L86 38 Z" fill="url(#sA)" opacity=".55"/></svg>',
     glass: '<svg viewBox="0 0 120 96" aria-hidden="true"><defs><linearGradient id="gA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9FE8FF" stop-opacity=".85"/><stop offset="1" stop-color="#4353F3" stop-opacity=".55"/></linearGradient></defs><ellipse cx="60" cy="84" rx="40" ry="5" fill="#4353F3" opacity=".2"/><path d="M34 22 h52 l-7 56 a6 6 0 0 1 -6 5 h-26 a6 6 0 0 1 -6 -5 z" fill="url(#gA)" stroke="#BFEFFF" stroke-opacity=".55" stroke-width="2"/><path d="M42 28 l5 46" stroke="#EAFBFF" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/><path d="M72 30 l-3 22" stroke="#EAFBFF" stroke-opacity=".35" stroke-width="2.5" stroke-linecap="round"/></svg>'
@@ -1240,6 +1278,78 @@ import { GLTFLoader } from './loaders/GLTFLoader.r160.js';
     });
     return g;
   };
+
+  /* ============ مسمار صدأ ============ */
+  var RUST = [0x6E3E24, 0x8A4B2A, 0x57301C, 0x7C4526];
+
+  BUILD.nailModel = function () {
+    var g = new T.Group();
+    g.add(shadowFloor(-2.1, 0.4));
+    var holder = new T.Group();
+    holder.rotation.set(0.1, 0, 0.62);
+    g.add(holder);
+    loadGLTF('assets/models/rusty_nail/scene.glb', function (m) {
+      if (!m) return;
+      m.traverse(function (n) {
+        if (!n.isMesh) return;
+        n.castShadow = true; n.receiveShadow = true;
+      });
+      holder.add(m);
+    }, 6.2);
+    return g;
+  };
+
+  BUILD.ironBar = function () {
+    var g = new T.Group();
+    g.add(shadowFloor(-2.0, 0.4));
+    var bar = new T.Mesh(new T.CylinderGeometry(0.62, 0.62, 3.4, 40),
+      mat(0xB8BFC9, { roughness: 0.18, metalness: 0.95 }));
+    bar.castShadow = true; bar.receiveShadow = true;
+    g.add(bar);
+    var head = new T.Mesh(new T.CylinderGeometry(1.05, 1.05, 0.34, 44),
+      mat(0xC2C9D3, { roughness: 0.16, metalness: 0.95 }));
+    head.position.y = 1.85; head.castShadow = true; g.add(head);
+    var tip = new T.Mesh(new T.ConeGeometry(0.62, 1.1, 32),
+      mat(0xAEB6C2, { roughness: 0.2, metalness: 0.95 }));
+    tip.position.y = -2.25; tip.rotation.x = Math.PI; tip.castShadow = true; g.add(tip);
+    return g;
+  };
+
+  BUILD.rustCrust = function () {
+    var g = new T.Group();
+    g.add(shadowFloor(-2.0, 0.4));
+    var base = new T.Mesh(new T.CylinderGeometry(0.62, 0.62, 3.4, 32),
+      mat(0x8A4B2A, { roughness: 0.95, metalness: 0.05 }));
+    base.castShadow = true; base.receiveShadow = true; g.add(base);
+    for (var i = 0; i < 130; i++) {
+      var r = 0.1 + Math.random() * 0.22;
+      var b = new T.Mesh(new T.IcosahedronGeometry(r, 0),
+        mat(RUST[i % RUST.length], { roughness: 0.95, metalness: 0.04, flat: true }));
+      var a = Math.random() * Math.PI * 2;
+      var y = (Math.random() - 0.5) * 3.2;
+      var rad = 0.58 + Math.random() * 0.16;
+      b.position.set(Math.cos(a) * rad, y, Math.sin(a) * rad);
+      b.scale.set(1, 0.62, 1);
+      b.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3);
+      b.castShadow = true;
+      g.add(b);
+    }
+    for (var k = 0; k < 10; k++) {
+      var f = new T.Mesh(new T.BoxGeometry(0.5 + Math.random() * 0.4, 0.03, 0.4 + Math.random() * 0.3),
+        mat(RUST[k % RUST.length], { roughness: 0.95, metalness: 0.05 }));
+      f.position.set((Math.random() - 0.5) * 2.6, -1.95, (Math.random() - 0.5) * 2.2);
+      f.rotation.set(Math.random() * 0.4, Math.random() * 3, Math.random() * 0.4);
+      g.add(f);
+    }
+    return g;
+  };
+
+  BUILD.rustMolecules = moleculeUnits({ cr: 0.5, cc: EL.Fe, lr: 0.3, lc: EL.O, n: 3, d: 0.85 });
+
+  BUILD.rustAtoms = atomSet({
+    cr: 0.78, cc: EL.Fe, cLabel: 'Fe', lr: 0.55, lc: EL.O, lLabel: 'O',
+    spots: [[1.15, 0.9, 0.1], [0.15, -1.3, 0.55], [1.45, -0.45, -0.65]]
+  });
 
   window.__originReady = true;
 })();
