@@ -84,3 +84,17 @@
 
 ## المراحل ٢–٥ (عصير، حمض الستريك، الجزيء، الذرات)
 - مبنية بالكود بالكامل — مفيش موديلات خارجية.
+
+---
+
+# رحلة ٧ — زجاجة مياه
+
+## المرحلة ١ — زجاجة المياه
+- الاسم: Plastic Water Bottle
+- المؤلف: Jeremy E. Grayson — https://sketchfab.com/JeremyGrayson
+- المصدر: https://sketchfab.com/3d-models/plastic-water-bottle-efa1c4c1f2a947659ded2e61e20eff31
+- الرخصة: CC-BY-4.0 — http://creativecommons.org/licenses/by/4.0/
+- التعديلات: ضغط الملف (glTF → GLB) وتصغير النصورة لـ1024.
+
+## المراحل ٢–٥ (ماء، H₂O، الجزيء، الذرات)
+- مبنية بالكود بالكامل — مفيش موديلات خارجية.
