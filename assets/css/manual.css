@@ -190,45 +190,55 @@ button.atomChip:active .chipX{color:#FCA5A5}
 .eqPrev{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .eqStage.xs .mOne{opacity:.92}
 
-/* ===== وضع الميزان (الطريقة التالتة) — إدخال يدوى للوحدات ===== */
-.scEq{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px;margin:6px 0 2px;
+/* ===== وضع الميزان (الطريقة التالتة) — كفّتين معلّقين ===== */
+.scEq{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin:8px 0 4px;
   font-family:'Cairo',sans-serif;font-size:calc(13 * var(--p));color:#e8f2fb;direction:ltr}
+.scTerm{display:inline-flex;align-items:center;gap:5px}
+.scCtl{display:inline-flex;align-items:center;gap:2px;background:rgba(255,255,255,.05);border:1px solid #2a3d52;
+  border-radius:9px;padding:1px 2px}
+.scCtl .cb{width:16px;height:16px;border-radius:6px;border:0;background:#16283a;color:#a9d8e8;
+  font:800 calc(10 * var(--p))/1 'Cairo',sans-serif;cursor:pointer;padding:0}
+.scCtl .cb:active{transform:scale(.92)}
+.scCf{min-width:15px;text-align:center;font-weight:800;color:#8ff0d6;font-size:calc(12 * var(--p));font-variant-numeric:tabular-nums}
 .scFm{font-weight:700;letter-spacing:.2px}
 .scFm sub{font-size:.7em}
-.scArrow{color:#8A9BAD;font-weight:800;margin:0 2px}
-.scScale{position:relative;height:calc(182 * var(--p));margin:calc(4 * var(--p)) 0 0}
-.scBeamWrap{position:absolute;left:0;right:0;top:calc(10 * var(--p));height:calc(30 * var(--p));z-index:0}
-.scBeam{position:absolute;left:2%;right:2%;top:50%;height:calc(6 * var(--p));margin-top:calc(-3 * var(--p));border-radius:99px;
-  background:linear-gradient(90deg,#3ea9c9,#7fd7e8 50%,#3ea9c9);
-  box-shadow:0 4px 14px rgba(127,215,232,.35);
-  transition:transform .55s cubic-bezier(.22,1.35,.36,1);will-change:transform}
-.scPivot{position:absolute;left:50%;top:50%;width:calc(14 * var(--p));height:calc(14 * var(--p));margin:calc(-7 * var(--p)) 0 0 calc(-7 * var(--p));
+.scArrow{color:#8A9BAD;font-weight:800;margin:0 3px}
+
+.scRig{position:relative;height:calc(210 * var(--p));margin:calc(6 * var(--p)) 0 0}
+.scArm{position:absolute;left:6%;right:6%;top:calc(16 * var(--p));height:calc(6 * var(--p));
+  transform-origin:50% 50%;transition:transform .6s cubic-bezier(.22,1.3,.36,1);will-change:transform;z-index:2}
+.scBar2{position:absolute;left:0;right:0;top:0;height:100%;border-radius:99px;
+  background:linear-gradient(90deg,#3ea9c9,#7fd7e8 50%,#3ea9c9);box-shadow:0 4px 14px rgba(127,215,232,.32)}
+.scHang{position:absolute;top:calc(6 * var(--p));display:flex;flex-direction:column;align-items:center}
+.scHang.L{left:calc(-2 * var(--p))}
+.scHang.R{right:calc(-2 * var(--p))}
+.scRope{display:block;width:1.5px;height:calc(26 * var(--p));background:linear-gradient(180deg,rgba(160,190,210,.55),rgba(160,190,210,.25))}
+.scPan{display:flex;flex-direction:column;align-items:center;gap:calc(4 * var(--p));width:calc(126 * var(--p));
+  transform-origin:50% 0;transition:transform .6s cubic-bezier(.22,1.3,.36,1);will-change:transform}
+.scTray{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;align-items:center;min-height:calc(34 * var(--p));
+  width:100%;padding:calc(5 * var(--p)) calc(4 * var(--p)) calc(8 * var(--p));border-radius:4px 4px 26px 26px;
+  background:linear-gradient(180deg,rgba(95,224,200,.16),rgba(95,224,200,.04));
+  border:1px solid rgba(95,224,200,.30);box-shadow:inset 0 -8px 14px rgba(0,0,0,.28),0 6px 14px rgba(0,0,0,.22)}
+.scHang.R .scTray{background:linear-gradient(180deg,rgba(143,168,255,.16),rgba(143,168,255,.04));
+  border-color:rgba(143,168,255,.30)}
+.scU{border:0;border-radius:6px;animation:scChip .26s cubic-bezier(.2,1.5,.4,1) both;
+  background:linear-gradient(180deg,#5fe0c8,#2fb9a6);color:#06202b;
+  font:800 calc(9 * var(--p))/1 'Cairo',sans-serif;padding:calc(3 * var(--p)) calc(5 * var(--p))}
+.scHang.R .scU{background:linear-gradient(180deg,#8fa8ff,#5b6ff0);color:#0a1230}
+.scEmpty{font:600 calc(8.5 * var(--p))/1 'Cairo',sans-serif;color:#5d6f83}
+.scPlate{display:block;width:100%;padding:calc(4 * var(--p)) 0;border-radius:10px;text-align:center;
+  font:700 calc(10 * var(--p))/1.1 'Cairo',sans-serif;color:#06202b;
+  background:linear-gradient(180deg,#5fe0c8,#2fb9a6);box-shadow:0 6px 14px rgba(47,185,166,.22)}
+.scPlate.r{background:linear-gradient(180deg,#8fa8ff,#5b6ff0);color:#0a1230;box-shadow:0 6px 14px rgba(91,111,240,.22)}
+.scPivot{position:absolute;left:50%;top:calc(11 * var(--p));width:calc(15 * var(--p));height:calc(15 * var(--p));margin-left:calc(-7.5 * var(--p));
   border-radius:50%;background:radial-gradient(circle at 35% 30%,#cdd6ff,#8f9bff 60%,#5b6ff0);
-  box-shadow:0 3px 10px rgba(91,111,240,.45)}
-.scStand{position:absolute;left:50%;top:calc(50% + 5 * var(--p));width:calc(4 * var(--p));height:calc(20 * var(--p));margin-left:calc(-2 * var(--p));
-  border-radius:99px;background:linear-gradient(180deg,#5f6b8a,#39445c)}
-.scPanL,.scPanR{position:absolute;top:calc(56 * var(--p));width:47%;z-index:1;display:flex;flex-direction:column;align-items:center;gap:3px;
-  transition:transform .55s cubic-bezier(.22,1.35,.36,1);will-change:transform}
-.scPanL{left:0}
-.scPanR{right:0}
-.scSide{width:100%;display:flex;flex-direction:column;gap:3px}
-.scSpRow{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}
-.scSp{border:1px solid #2c4257;background:#0e1a26;color:#bfe9f4;border-radius:8px;
-  font:700 calc(10.5 * var(--p))/1 'Cairo',sans-serif;padding:calc(4 * var(--p)) calc(6 * var(--p));cursor:pointer}
-.scSp:active{transform:scale(.96)}
-.scUnits{min-height:calc(34 * var(--p));display:flex;flex-wrap:wrap;gap:3px;justify-content:center;align-items:flex-start;
-  padding:calc(3 * var(--p));border-radius:9px;background:rgba(255,255,255,.03);border:1px dashed #22323f}
-.scU{border:0;border-radius:6px;animation:scChip .26s cubic-bezier(.2,1.5,.4,1) both;background:linear-gradient(180deg,#5fe0c8,#2fb9a6);color:#06202b;
-  font:800 calc(9.5 * var(--p))/1 'Cairo',sans-serif;padding:calc(3 * var(--p)) calc(5 * var(--p));cursor:pointer}
-.scPanR .scU{background:linear-gradient(180deg,#8fa8ff,#5b6ff0);color:#0a1230}
-.scEmpty{font:600 calc(8.5 * var(--p))/1 'Cairo',sans-serif;color:#5d6f83;align-self:center}
-.scPlate{display:block;width:100%;padding:calc(5 * var(--p)) 0;border-radius:10px;text-align:center;
-  font:700 calc(11 * var(--p))/1.1 'Cairo',sans-serif;color:#06202b;
-  background:linear-gradient(180deg,#5fe0c8,#2fb9a6);box-shadow:0 6px 14px rgba(47,185,166,.25)}
-.scPlate.r{background:linear-gradient(180deg,#8fa8ff,#5b6ff0);color:#0a1230;box-shadow:0 6px 14px rgba(91,111,240,.25)}
+  box-shadow:0 3px 10px rgba(91,111,240,.45);z-index:3}
+.scStand{position:absolute;left:50%;top:calc(20 * var(--p));width:calc(5 * var(--p));height:calc(178 * var(--p));margin-left:calc(-2.5 * var(--p));
+  border-radius:99px;background:linear-gradient(180deg,#4d5872,#2a3346);z-index:1}
+.scTotals{display:flex;direction:ltr;justify-content:space-between;margin:calc(2 * var(--p)) calc(6 * var(--p)) 0}
 .scCnt{font:600 calc(9.5 * var(--p))/1 'Cairo',sans-serif;color:#8A9BAD}
-.scDone{margin:calc(3 * var(--p)) 0 0;text-align:center;font:800 calc(13 * var(--p))/1.2 'Cairo',sans-serif;color:#4be3a4}
-.scTodo{margin:calc(3 * var(--p)) 0 0;text-align:center;font:600 calc(10.5 * var(--p))/1.2 'Cairo',sans-serif;color:#c9a24a}
+.scDone{margin:calc(4 * var(--p)) 0 0;text-align:center;font:800 calc(13 * var(--p))/1.2 'Cairo',sans-serif;color:#4be3a4}
+.scTodo{margin:calc(4 * var(--p)) 0 0;text-align:center;font:600 calc(10.5 * var(--p))/1.2 'Cairo',sans-serif;color:#c9a24a}
 .scHead{display:grid;grid-template-columns:26px 1fr 22px 22px 1fr;gap:4px;align-items:center;margin:calc(5 * var(--p)) 0 2px;
   font:600 calc(8.5 * var(--p))/1 'Cairo',sans-serif;color:#66788f}
 .scRows{display:flex;flex-direction:column;gap:3px}
@@ -238,8 +248,8 @@ button.atomChip:active .chipX{color:#FCA5A5}
 .scEl{font-weight:800;color:#dbe9f6}
 .scRow.ok .scEl{color:#4be3a4}
 .scBar{position:relative;height:calc(7 * var(--p));border-radius:99px;background:#16202f;overflow:hidden}
-.scBar i{position:absolute;top:0;bottom:0;right:0;transition:width .5s cubic-bezier(.3,1.2,.4,1);background:linear-gradient(90deg,#2fb9a6,#5fe0c8);border-radius:99px}
+.scBar i{position:absolute;top:0;bottom:0;right:0;transition:width .5s cubic-bezier(.3,1.2,.4,1);
+  background:linear-gradient(90deg,#2fb9a6,#5fe0c8);border-radius:99px}
 .scBar.r i{left:0;right:auto;background:linear-gradient(90deg,#8fa8ff,#5b6ff0)}
 .scNum{text-align:center;font-variant-numeric:tabular-nums}
-
 @keyframes scChip{0%{opacity:0;transform:scale(.6)}100%{opacity:1;transform:scale(1)}}
