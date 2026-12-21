@@ -15,10 +15,10 @@ body{
 
 /* ===== هيدر ===== */
 .top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:30px}
-.brand{display:flex;align-items:center;gap:4px;color:#707DFF;text-decoration:none;font-weight:800;font-size:13px}
+.brand{display:flex;align-items:center;gap:4px;color:#707DFF;text-decoration:none;font-weight:800;font-size:14.69px}
 .brand svg path{stroke:#707DFF}
 .brand svg{width:17px;height:17px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
-.scoreBox{font-size:12px;color:#bfe6f5;border-radius:999px;padding:3px 10px;
+.scoreBox{font-size:13.56px;color:#bfe6f5;border-radius:999px;padding:3px 10px;
   background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.04));
   border:1px solid rgba(255,255,255,.16);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -4px 8px rgba(0,0,0,.3),0 3px 6px rgba(0,0,0,.3)}
@@ -32,14 +32,14 @@ body{
     inset 0 2px 0 rgba(255,255,255,.35), inset 0 -10px 18px rgba(0,0,0,.35)}
 .banner h1{margin:0;font-size:19px;font-weight:800;color:#FFFFFF;
   text-shadow:0 1px 0 rgba(0,0,0,.4), 0 3px 8px rgba(0,0,0,.55)}
-.sub{margin:6px 0 0;text-align:center;font-size:12px;color:#999999}
+.sub{margin:6px 0 0;text-align:center;font-size:13.56px;color:#999999}
 
 /* ===== كروت التجارب ===== */
 .expCards{margin-top:16px;display:flex;flex-direction:column;gap:10px}
 .expCard{display:flex;align-items:center;gap:10px;width:100%;text-align:right;cursor:pointer;
   background:linear-gradient(180deg,rgba(72,232,212,.26),rgba(45,212,191,.12) 48%,rgba(16,130,118,.22));
   border:1px solid rgba(127,231,214,.45);border-top-color:rgba(200,255,246,.8);border-radius:16px;padding:12px;color:#eaf4fb;
-  font-family:inherit;font-size:13px;
+  font-family:inherit;font-size:14.69px;
   box-shadow:0 7px 0 -2px rgba(5,24,32,.6), 0 16px 26px rgba(0,0,0,.4),
     inset 0 1px 0 rgba(255,255,255,.3), inset 0 -12px 20px rgba(0,0,0,.22);
   transition:transform .12s ease, box-shadow .12s ease}
@@ -52,17 +52,17 @@ body{
   box-shadow:inset 0 1px 0 rgba(255,255,255,.4), inset 0 -8px 14px rgba(0,0,0,.4), 0 4px 8px rgba(0,0,0,.4)}
 .expIco svg{width:26px;height:26px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
 .expTxt{display:flex;flex-direction:column;gap:3px;flex:1}
-.expTxt b{font-size:14px;text-shadow:0 1px 2px rgba(0,0,0,.5)}
-.expTxt small{font-size:11px;color:#a9d6e6}
+.expTxt b{font-size:15.82px;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.expTxt small{font-size:12.43px;color:#a9d6e6}
 .expGo{color:#7FE7D6;font-size:20px;line-height:1;text-shadow:0 2px 4px rgba(0,0,0,.6)}
-.expSoon{margin-top:6px;text-align:center;font-size:11px;color:#7f9bb0;
+.expSoon{margin-top:6px;text-align:center;font-size:12.43px;color:#7f9bb0;
   border:1px dashed rgba(255,255,255,.16);border-radius:12px;padding:8px;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
 
 /* ===== شاشة اللعبة ===== */
 .gameHead{display:flex;align-items:center;gap:6px;margin-top:8px}
-.gameHead h2{margin:0;font-size:15px;font-weight:800;flex:1;text-shadow:0 1px 2px rgba(0,0,0,.5)}
-.miniBtn{font-family:inherit;font-size:11px;color:#d8f3ff;cursor:pointer;
+.gameHead h2{margin:0;font-size:16.95px;font-weight:800;flex:1;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.miniBtn{font-family:inherit;font-size:12.43px;color:#d8f3ff;cursor:pointer;
   background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.06));
   border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:5px 10px;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 0 -1px rgba(0,0,0,.4),0 6px 10px rgba(0,0,0,.3)}
@@ -129,9 +129,9 @@ body{
 .tube.boil .bub:nth-of-type(2){left:26px;animation-delay:.25s}
 .tube.boil .bub:nth-of-type(3){left:46px;animation-delay:.5s}
 @keyframes bubUp{0%{opacity:.95;transform:translateY(0)}100%{opacity:0;transform:translateY(-96px)}}
-.tubeLabel{font-size:13px;font-weight:800;color:#dff3ff;text-shadow:0 1px 3px rgba(0,0,0,.7);position:relative;z-index:2}
-.tubeTag{font-size:9px;line-height:1.25;color:#9fc4d6;min-height:24px;text-align:center;max-width:74px;position:relative;z-index:2;transition:opacity .2s;overflow-wrap:break-word}
-.tubes.four .tubeTag{font-size:8.5px;max-width:72px}
+.tubeLabel{font-size:14.69px;font-weight:800;color:#dff3ff;text-shadow:0 1px 3px rgba(0,0,0,.7);position:relative;z-index:2}
+.tubeTag{font-size:10.17px;line-height:1.25;color:#9fc4d6;min-height:24px;text-align:center;max-width:74px;position:relative;z-index:2;transition:opacity .2s;overflow-wrap:break-word}
+.tubes.four .tubeTag{font-size:9.6px;max-width:72px}
 
 /* حمام مائى */
 .bath{position:absolute;left:6px;right:6px;bottom:-6px;height:26px;border-radius:0 0 16px 16px;z-index:0;
@@ -163,12 +163,12 @@ body{
 .bottle[data-reagent="benedict"] .bFill{background-color:#2f6fd0}
 .bShine{position:absolute;left:7px;top:10px;width:6px;bottom:16px;border-radius:6px;
   background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,.15) 60%,rgba(255,255,255,0));filter:blur(1px)}
-.bLabel{position:absolute;left:4px;right:4px;bottom:8px;text-align:center;font-size:9px;font-weight:800;color:#08222e;
+.bLabel{position:absolute;left:4px;right:4px;bottom:8px;text-align:center;font-size:10.17px;font-weight:800;color:#08222e;
   background:rgba(255,255,255,.88);border-radius:4px;padding:1px 0;box-shadow:0 1px 2px rgba(0,0,0,.45)}
-.bName{font-size:11px;font-weight:800;color:#dff3ff;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.bName{font-size:12.43px;font-weight:800;color:#dff3ff;text-shadow:0 1px 3px rgba(0,0,0,.7)}
 .bottle.lifting{opacity:.35;transform:scale(.94)}
 .bottle.held{transform:translateY(-5px);filter:drop-shadow(0 0 10px rgba(255,215,94,.85))}
-.trayHint{margin:0 0 2px;height:14px;font-size:10.5px;color:#999999;text-align:center;white-space:nowrap}
+.trayHint{margin:0 0 2px;height:14px;font-size:11.86px;color:#999999;text-align:center;white-space:nowrap}
 .ghost{position:fixed;left:0;top:0;z-index:120;pointer-events:none;will-change:transform;
   filter:drop-shadow(0 18px 20px rgba(0,0,0,.6))}
 .tube.hot{border-color:#7FE7D6;
@@ -179,7 +179,7 @@ body{
 
 /* الدفتر */
 .bathMsg{position:absolute;left:50%;bottom:0;transform:translateX(-50%);white-space:nowrap;
-  font-size:10.5px;color:#eaf9ff;padding:3px 10px;border-radius:999px;
+  font-size:11.86px;color:#eaf9ff;padding:3px 10px;border-radius:999px;
   background:rgba(4,22,30,.72);border:1px solid rgba(200,240,255,.25);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 3px 8px rgba(0,0,0,.4);
   opacity:0;transition:opacity .25s;z-index:3}
@@ -188,25 +188,25 @@ body{
   background:linear-gradient(180deg,rgba(12,40,55,.92),rgba(6,24,34,.9));
   border:1px solid rgba(127,231,214,.25);
   box-shadow:inset 0 2px 0 rgba(255,255,255,.1), inset 0 -14px 22px rgba(0,0,0,.45), 0 8px 18px rgba(0,0,0,.35)}
-.note h3{margin:0 0 4px;font-size:11px;color:#7FE7D6;font-weight:700;display:flex;justify-content:space-between}
+.note h3{margin:0 0 4px;font-size:12.43px;color:#7FE7D6;font-weight:700;display:flex;justify-content:space-between}
 .note ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px}
-.note li{font-size:11px;color:#d7ecf6;display:flex;gap:6px;align-items:center}
+.note li{font-size:12.43px;color:#d7ecf6;display:flex;gap:6px;align-items:center}
 .note li i{width:8px;height:8px;border-radius:50%;flex:0 0 auto;border:1px solid rgba(255,255,255,.45);
   box-shadow:inset 0 1px 1px rgba(255,255,255,.55),0 1px 2px rgba(0,0,0,.6)}
-.note .empty{font-size:11px;color:#7f9bb0}
+.note .empty{font-size:12.43px;color:#7f9bb0}
 
 /* أزرار أسفل */
-.howto{margin-top:14px;border-radius:16px;padding:12px 14px;font-size:12px;line-height:1.9;color:#cfe6f1;
+.howto{margin-top:14px;border-radius:16px;padding:12px 14px;font-size:13.56px;line-height:1.9;color:#cfe6f1;
   background:linear-gradient(180deg,rgba(14,44,60,.85),rgba(6,24,34,.8));
   border:1px solid rgba(127,231,214,.22);
   box-shadow:inset 0 2px 0 rgba(255,255,255,.09), inset 0 -16px 26px rgba(0,0,0,.4), 0 10px 20px rgba(0,0,0,.35)}
-.howto b{display:block;margin-bottom:4px;color:#7FE7D6;font-size:12.5px}
+.howto b{display:block;margin-bottom:4px;color:#7FE7D6;font-size:14.12px}
 .howto ol{margin:0;padding-inline-start:18px}
 .howto li{margin-bottom:2px}
-.howto .best{margin:8px 0 0;font-size:11px;color:#ffd75e}
-.flow{margin:10px 2px 0;font-size:11px;line-height:1.8;color:#999999;text-align:center}
+.howto .best{margin:8px 0 0;font-size:12.43px;color:#ffd75e}
+.flow{margin:10px 2px 0;font-size:12.43px;line-height:1.8;color:#999999;text-align:center}
 .actions{margin-top:auto;display:flex;gap:8px}
-.actBtn{flex:1;font-family:inherit;font-size:14px;font-weight:800;border:1px solid rgba(255,255,255,.28);border-radius:14px;padding:13px 10px;cursor:pointer;
+.actBtn{flex:1;font-family:inherit;font-size:15.82px;font-weight:800;border:1px solid rgba(255,255,255,.28);border-radius:14px;padding:13px 10px;cursor:pointer;
   box-shadow:0 6px 0 -1px rgba(4,20,26,.75), 0 14px 22px rgba(0,0,0,.45),
     inset 0 2px 0 rgba(255,255,255,.55), inset 0 -8px 14px rgba(0,0,0,.25);
   transition:transform .1s ease, box-shadow .1s ease}
@@ -223,9 +223,9 @@ body{
   background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.045));
   border:1px solid rgba(255,255,255,.16);border-top-color:rgba(255,255,255,.3);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -10px 16px rgba(0,0,0,.25),0 6px 14px rgba(0,0,0,.3)}
-.ansRow .who{font-size:12px;font-weight:800;margin-bottom:6px}
+.ansRow .who{font-size:13.56px;font-weight:800;margin-bottom:6px}
 .chips{display:flex;gap:6px}
-.chip{flex:1;font-family:inherit;font-size:12px;font-weight:700;padding:9px 4px;border-radius:10px;cursor:pointer;
+.chip{flex:1;font-family:inherit;font-size:13.56px;font-weight:700;padding:9px 4px;border-radius:10px;cursor:pointer;
   background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.06));
   color:#dff3ff;border:1px solid rgba(255,255,255,.2);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 3px 0 -1px rgba(0,0,0,.45)}
@@ -239,9 +239,9 @@ body{
   box-shadow:inset 0 2px 0 rgba(255,255,255,.22),inset 0 -16px 26px rgba(0,0,0,.3),0 12px 24px rgba(0,0,0,.4)}
 .resultBox .big{font-size:40px;font-weight:800;color:#ffd75e;line-height:1;
   text-shadow:0 2px 0 rgba(120,80,0,.55),0 6px 14px rgba(0,0,0,.55)}
-.resultBox p{margin:6px 0 0;font-size:12px;color:#bfe6f5}
+.resultBox p{margin:6px 0 0;font-size:13.56px;color:#bfe6f5}
 .reveal{display:flex;flex-direction:column;gap:6px;margin-top:12px}
-.revealRow{display:flex;justify-content:space-between;font-size:12px;border-radius:10px;padding:7px 10px;
+.revealRow{display:flex;justify-content:space-between;font-size:13.56px;border-radius:10px;padding:7px 10px;
   background:linear-gradient(180deg,rgba(12,40,55,.85),rgba(6,24,34,.8));
   border:1px solid rgba(255,255,255,.1);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 3px 8px rgba(0,0,0,.3)}
@@ -255,8 +255,8 @@ body{
   background:linear-gradient(180deg,#15505f,#0d3644);
   border:1px solid rgba(255,255,255,.2);border-top-color:rgba(255,255,255,.4);
   box-shadow:0 24px 60px rgba(0,0,0,.6), inset 0 2px 0 rgba(255,255,255,.22), inset 0 -20px 30px rgba(0,0,0,.3)}
-.sheet h2{margin:0 0 8px;font-size:15px}
-.sheet p{margin:0 0 8px;font-size:12px;line-height:1.6;color:#d7ecf6}
+.sheet h2{margin:0 0 8px;font-size:16.95px}
+.sheet p{margin:0 0 8px;font-size:13.56px;line-height:1.6;color:#d7ecf6}
 .sheet b{color:#ffd75e}
 .sheet .close{width:100%;margin-top:6px}
 [hidden]{display:none!important}
