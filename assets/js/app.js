@@ -104,7 +104,18 @@
     pendingCell = null;
   }
 
-  function go(hash) { location.hash = hash; }
+  /* التنقل: pushState مرة واحدة لكل شاشة، والتغييرات الداخلية replaceState
+     عشان زرار الرجوع يرجع خطوة واحدة بس مش خطوة لكل تغيير */
+  function navHash(hash, mode) {
+    if (!hash || hash === location.hash) { route(); return; }
+    try {
+      if (mode === 'replace') history.replaceState({ app: 1 }, '', hash);
+      else history.pushState({ app: 1 }, '', hash);
+    } catch (e) { location.hash = hash; return; }
+    route();
+  }
+  function go(hash) { navHash(hash, 'push'); }
+  function goReplace(hash) { navHash(hash, 'replace'); }
 
   /* ---------------- build periodic table ---------------- */
   var grid = $('#ptable');
@@ -152,7 +163,7 @@
       var cell = ev.target.closest('.el');
       if (!cell || !cell.dataset.n) return;
       pendingCell = cell;
-      go('#/table/' + cell.dataset.n);
+      goReplace('#/table/' + cell.dataset.n);
     });
   }
 
@@ -384,7 +395,7 @@
   }
 
   function closeSheetRoute() {
-    if (parseHash().n) { go('#/table'); } else { closeSheet(false); }
+    if (parseHash().n) { goReplace('#/table'); } else { closeSheet(false); }
   }
 
   function closeSheet(immediate) {
@@ -650,7 +661,7 @@
   $('#elecClose').addEventListener('click', function (ev) {
     ev.stopPropagation();
     var n = parseHash().n;
-    go(n ? '#/table/' + n : '#/table');
+    goReplace(n ? '#/table/' + n : '#/table');
   });
   screens.elec.addEventListener('click', function (ev) {
     if (ev.target.closest('#elecClose')) return;
@@ -671,6 +682,7 @@
   $('#clearQ').addEventListener('click', function () { q.value = ''; filterTable(); q.focus(); });
   scrim.addEventListener('click', closeSheetRoute);
   window.addEventListener('hashchange', route);
+  window.addEventListener('popstate', route);
   window.addEventListener('resize', sizeGrid);
   window.addEventListener('orientationchange', function () { setTimeout(sizeGrid, 120); });
 
@@ -688,7 +700,7 @@
       '<span class="dName">' + e.ar + ' · ' + e.en + '</span>' +
       '<span class="dUse">' + use + '</span></span>' +
       '<span class="cardArrow">‹</span>';
-    el.onclick = function () { go('#/table/' + e.n); };
+    el.onclick = function () { goReplace('#/table/' + e.n); };
   }
 
   /* ---------------- init ---------------- */
@@ -696,7 +708,8 @@
   buildChips();
   renderDaily();
   sizeGrid();
-  if (!location.hash) history.replaceState(null, '', '#/welcome');
+  if (!location.hash) history.replaceState({ app: 1 }, '', '#/welcome');
+  else if (!history.state) history.replaceState({ app: 1 }, '', location.hash);
   route();
   document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
 })();
