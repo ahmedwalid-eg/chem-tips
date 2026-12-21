@@ -1525,6 +1525,7 @@
     var tabsHtml = '<div class="mtabs pgTabs">' +
       '<button type="button" class="mtab' + (state.mode === 'manual' ? ' on' : '') + '" data-mtab="manual">يدوى</button>' +
       '<button type="button" class="mtab' + (state.mode === 'auto' ? ' on' : '') + '" data-mtab="auto">أوتوماتيك</button>' +
+      '<button type="button" class="mtab' + (state.mode === 'scale' ? ' on' : '') + '" data-mtab="scale">الميزان</button>' +
       '</div>';
 
     var manualPage =
@@ -1571,9 +1572,137 @@
               '<b>يدوى</b><span>الطالب يكوّن المركب عنصر عنصر من الجدول الدورى</span></button>' +
             '<button class="modeBtn" type="button" data-mtab="auto">' +
               '<b>أوتوماتيك</b><span>يكتب المتفاعلات بالعربي أو بالصيغة وإحنا نطلّع المعادلة</span></button>' +
+            '<button class="modeBtn" type="button" data-mtab="scale">' +
+              '<b>الميزان</b><span>عدّل المعاملات لحد ما الكفتين يتساووا</span></button>' +
           '</div></div>');
       }
     }
+  }
+
+
+  /* ================= وضع الميزان: كفتين + عدّاد لكل عنصر ================= */
+  var SCALE_SAMPLE = null;
+  function scaleSample() {
+    if (SCALE_SAMPLE) return SCALE_SAMPLE;
+    var out = [], want = 0;
+    for (var i = 0; i < BANK.length && out.length < 8; i++) {
+      var e = BANK[i];
+      if (!e || !e.r || !e.p) continue;
+      if (e.r.length + e.p.length > 3) continue;
+      if (e.r.length + e.p.length < 2) continue;
+      var atoms = 0;
+      e.r.concat(e.p).forEach(function (f) { var d = parse(f); Object.keys(d).forEach(function (k) { atoms += d[k]; }); });
+      if (atoms > 12) continue;
+      /* لازم تكون مش موزونة بالمعاملات ١ — عشان الطالب يكون عنده حاجة يعملها */
+      var L = {}, R = {}, balanced = true;
+      e.r.forEach(function (f) { var d = parse(f); Object.keys(d).forEach(function (k) { L[k] = (L[k] || 0) + d[k]; }); });
+      e.p.forEach(function (f) { var d = parse(f); Object.keys(d).forEach(function (k) { R[k] = (R[k] || 0) + d[k]; }); });
+      Object.keys(L).concat(Object.keys(R)).forEach(function (k) { if ((L[k] || 0) !== (R[k] || 0)) balanced = false; });
+      if (balanced) continue;
+      out.push(i);
+    }
+    SCALE_SAMPLE = out;
+    return out;
+  }
+
+  function scalePicker() {
+    var ids = scaleSample();
+    var btns = ids.map(function (i) {
+      var e = BANK[i];
+      return '<button class="pickBtn" type="button" data-pick="' + i + '">' +
+        '<span class="pickEq">' + namesPlus(e.r) + ' → ' + namesPlus(e.p) + '</span>' +
+        '<span class="pickType">' + fmt(e.r[0]) + (e.r[1] ? ' + ' + fmt(e.r[1]) : '') + ' → ' + fmt(e.p[0]) + (e.p[1] ? ' + ' + fmt(e.p[1]) : '') + '</span>' +
+        '</button>';
+    }).join('');
+    return '<div class="pgPage" data-page="scale"><div class="panel">' +
+      '<div class="pHead"><div class="pTitle">الميزان — اختار معادلة</div>' + headRight('طريقة الميزان') + '</div>' +
+      '<div class="prompt">اختار معادلة، وبعدين عدّل المعاملات (الأرقام الكبيرة) لحد ما الكفتين يتساووا.</div>' +
+      '<div class="pickLabel">معادلات جاهزة من البنك:</div>' +
+      '<div class="picks">' + btns + '</div>' +
+      '</div></div>';
+  }
+
+  function renderScale() {
+    if (!root) return;
+    var e = eq();
+    var tabs = '<div class="mtabs pgTabs">' +
+      '<button type="button" class="mtab' + (state.mode === 'manual' ? ' on' : '') + '" data-mtab="manual">يدوى</button>' +
+      '<button type="button" class="mtab' + (state.mode === 'auto' ? ' on' : '') + '" data-mtab="auto">أوتوماتيك</button>' +
+      '<button type="button" class="mtab on" data-mtab="scale">الميزان</button>' +
+      '</div>';
+    if (!e) { root.innerHTML = tabs + scalePicker(); return; }
+
+    var t = tally(), c = coefs();
+    var Lt = 0, Rt = 0;
+    t.order.forEach(function (k) { Lt += (t.L[k] || 0); Rt += (t.R[k] || 0); });
+    var diff = Rt - Lt;
+    var px = Math.max(-16, Math.min(16, diff * 4));
+
+    /* المعادلة بالمعاملات القابلة للتعديل */
+    var left = [], right = [];
+    e.r.forEach(function (f, i) { left.push(scaleTerm(i, f, c[i])); });
+    e.p.forEach(function (f, j) { right.push(scaleTerm(e.r.length + j, f, c[e.r.length + j])); });
+    var eqLine = left.join('<span class="mOp">+</span>') +
+      '<span class="scArrow">→</span>' +
+      right.join('<span class="mOp">+</span>');
+
+    /* البارات: عمود لكل عنصر */
+    var rows = t.order.map(function (k) {
+      var a = t.L[k] || 0, b = t.R[k] || 0, mx = Math.max(a, b, 1);
+      var ok = a === b;
+      return '<div class="scRow' + (ok ? ' ok' : '') + '" dir="ltr">' +
+        '<span class="scEl">' + k + '</span>' +
+        '<span class="scBar"><i style="width:' + (100 * a / mx) + '%"></i></span>' +
+        '<span class="scNum">' + a + '</span>' +
+        '<span class="scNum">' + b + '</span>' +
+        '<span class="scBar r"><i style="width:' + (100 * b / mx) + '%"></i></span>' +
+        '</div>';
+    }).join('');
+
+    var status = t.ok
+      ? '<div class="scDone">✓ موزونة!</div>'
+      : '<div class="scTodo">لسه مش موزونة — فرق ' + Math.abs(diff) + ' ذرة</div>';
+
+    root.innerHTML = tabs +
+      '<div class="pgPage" data-page="scale"><div class="panel">' +
+        '<div class="pHead"><div class="pTitle">الميزان</div>' + headRight(t.ok ? 'موزونة' : 'المرحلة ١') + '</div>' +
+        '<div class="prompt">غيّر المعاملات بس (الأرقام الكبيرة). الأرقام الصغيرة جوه الصيغة نوع المادة نفسها ومينفعش تتغيّر.</div>' +
+        '<div class="scEq" dir="ltr">' + eqLine + '</div>' +
+        '<div class="scScale">' +
+          '<svg class="scBeamSvg" viewBox="0 0 300 46" preserveAspectRatio="none">' +
+            '<line x1="24" y1="' + (23 - px) + '" x2="276" y2="' + (23 + px) + '" stroke="#7fd7e8" stroke-width="5" stroke-linecap="round"/>' +
+            '<circle cx="150" cy="23" r="6" fill="#a9b4ff"/>' +
+            '<path d="M150 23 L150 44" stroke="#5f6b8a" stroke-width="4" stroke-linecap="round"/>' +
+          '</svg>' +
+          '<div class="scPanL" style="transform:translateY(' + px + 'px)">' +
+            '<span class="scPlate">المتفاعلات</span>' +
+            '<span class="scCnt">' + Lt + ' ذرة</span>' +
+          '</div>' +
+          '<div class="scPanR" style="transform:translateY(' + (-px) + 'px)">' +
+            '<span class="scPlate r">النواتج</span>' +
+            '<span class="scCnt">' + Rt + ' ذرة</span>' +
+          '</div>' +
+        '</div>' +
+        status +
+        '<div class="scHead" dir="ltr"><span class="scEl">العنصر</span><span>متفاعلات</span><span>نواتج</span></div>' +
+        '<div class="scRows">' + rows + '</div>' +
+        '<div class="acts">' +
+          '<button class="bbtn ghost" type="button" data-act="clear">امسح</button>' +
+          '<button class="bbtn ghost" type="button" data-scale-other="1">معادلة تانية</button>' +
+        '</div>' +
+      '</div></div>';
+    fitMols();
+  }
+
+  function scaleTerm(i, f, n) {
+    return '<span class="scTerm">' +
+      '<span class="coef">' +
+        '<button class="cb" type="button" data-bump="' + i + '" data-d="-1" aria-label="تقليل">−</button>' +
+        '<span class="scCf">' + n + '</span>' +
+        '<button class="cb" type="button" data-bump="' + i + '" data-d="1" aria-label="زيادة">+</button>' +
+      '</span>' +
+      '<span class="scFm">' + fmt(f) + '</span>' +
+      '</span>';
   }
 
   function renderStage2() {
@@ -1701,7 +1830,8 @@
   function render() {
     renderSteps();
     if (state.hist) { renderHist(); return; }
-    if (state.stage === 1) renderStage1(); else renderStage2();
+    if (state.mode === 'scale') renderScale();
+    else if (state.stage === 1) renderStage1(); else renderStage2();
     fitMols();
     if (window.requestAnimationFrame) requestAnimationFrame(function () { fitMols(); });
   }
@@ -1965,6 +2095,8 @@
     }
     el = ev.target.closest('[data-mat]');
     if (el) { addMaterial(el.getAttribute('data-mat')); return; }
+    el = ev.target.closest('[data-scale-other]');
+    if (el) { state.i = -1; state.picks = []; state.sugg = []; render(); return; }
     el = ev.target.closest('[data-pick]');
     if (el) {
       if (el.getAttribute('data-cond')) openChooser(+el.getAttribute('data-pick'));
