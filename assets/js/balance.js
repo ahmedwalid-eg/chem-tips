@@ -1622,6 +1622,31 @@
       '</div></div>';
   }
 
+  function scaleTerm(i, f, n) {
+    return '<span class="scTerm">' +
+      '<span class="coef">' +
+        '<button class="cb" type="button" data-bump="' + i + '" data-d="1" aria-label="زيادة">+</button>' +
+        '<span class="scCf">' + n + '</span>' +
+        '<button class="cb" type="button" data-bump="' + i + '" data-d="-1" aria-label="تقليل">−</button>' +
+      '</span>' +
+      '<span class="scFm">' + fmt(f) + '</span>' +
+      '</span>';
+  }
+
+  /* كفة: بتعرض عدد الجزئيات على حسب المعامل اللى الطالب كتبه */
+  function scSide(e, c, side) {
+    var arr = side === 'L' ? e.r : e.p, base = side === 'L' ? 0 : e.r.length;
+    var chips = '';
+    arr.forEach(function (f, j) {
+      var n = c[base + j] || 0;
+      for (var k = 0; k < n; k++) chips += '<span class="scU">' + fmt(f) + '</span>';
+    });
+    return '<div class="scSide ' + side + '">' +
+      '<div class="scUnits">' + (chips || '<span class="scEmpty">مفيش وحدات</span>') + '</div>' +
+      '<div class="scPlate' + (side === 'R' ? ' r' : '') + '">' + (side === 'L' ? 'المتفاعلات' : 'النواتج') + '</div>' +
+      '</div>';
+  }
+
   function renderScale() {
     if (!root) return;
     var e = eq();
@@ -1632,24 +1657,19 @@
       '</div>';
     if (!e) { root.innerHTML = tabs + scalePicker(); return; }
 
-    var t = tally(), c = coefs();
+    var c = coefs(), t = tally();
     var Lt = 0, Rt = 0;
     t.order.forEach(function (k) { Lt += (t.L[k] || 0); Rt += (t.R[k] || 0); });
     var diff = Rt - Lt;
-    var px = Math.max(-16, Math.min(16, diff * 4));
+    var px = Math.max(-16, Math.min(16, diff * 3));
 
-    /* المعادلة بالمعاملات القابلة للتعديل */
     var left = [], right = [];
     e.r.forEach(function (f, i) { left.push(scaleTerm(i, f, c[i])); });
     e.p.forEach(function (f, j) { right.push(scaleTerm(e.r.length + j, f, c[e.r.length + j])); });
-    var eqLine = left.join('<span class="mOp">+</span>') +
-      '<span class="scArrow">→</span>' +
-      right.join('<span class="mOp">+</span>');
+    var eqLine = left.join('<span class="mOp">+</span>') + '<span class="scArrow">→</span>' + right.join('<span class="mOp">+</span>');
 
-    /* البارات: عمود لكل عنصر */
     var rows = t.order.map(function (k) {
-      var a = t.L[k] || 0, b = t.R[k] || 0, mx = Math.max(a, b, 1);
-      var ok = a === b;
+      var a = t.L[k] || 0, b = t.R[k] || 0, mx = Math.max(a, b, 1), ok = a === b;
       return '<div class="scRow' + (ok ? ' ok' : '') + '" dir="ltr">' +
         '<span class="scEl">' + k + '</span>' +
         '<span class="scBar"><i style="width:' + (100 * a / mx) + '%"></i></span>' +
@@ -1661,12 +1681,12 @@
 
     var status = t.ok
       ? '<div class="scDone">✓ موزونة!</div>'
-      : '<div class="scTodo">لسه مش موزونة — فرق ' + Math.abs(diff) + ' ذرة</div>';
+      : '<div class="scTodo">لسه مش موزونة — ' + (diff > 0 ? 'النواتج أتقل' : 'المتفاعلات أتقل') + '</div>';
 
     root.innerHTML = tabs +
       '<div class="pgPage" data-page="scale"><div class="panel">' +
         '<div class="pHead"><div class="pTitle">الميزان</div>' + headRight(t.ok ? 'موزونة' : 'المرحلة ١') + '</div>' +
-        '<div class="prompt">غيّر المعاملات بس (الأرقام الكبيرة). الأرقام الصغيرة جوه الصيغة نوع المادة نفسها ومينفعش تتغيّر.</div>' +
+        '<div class="prompt">غيّر الأرقام اللى جنب كل مركب (زرار + و −) لحد ما عدد ذرات كل عنصر يتساوى فى الكفتين. الأرقام الصغيرة جوه الصيغة نوع المادة ومينفعش تتغيّر.</div>' +
         '<div class="scEq" dir="ltr">' + eqLine + '</div>' +
         '<div class="scScale">' +
           '<svg class="scBeamSvg" viewBox="0 0 300 46" preserveAspectRatio="none">' +
@@ -1674,14 +1694,8 @@
             '<circle cx="150" cy="23" r="6" fill="#a9b4ff"/>' +
             '<path d="M150 23 L150 44" stroke="#5f6b8a" stroke-width="4" stroke-linecap="round"/>' +
           '</svg>' +
-          '<div class="scPanL" style="transform:translateY(' + px + 'px)">' +
-            '<span class="scPlate">المتفاعلات</span>' +
-            '<span class="scCnt">' + Lt + ' ذرة</span>' +
-          '</div>' +
-          '<div class="scPanR" style="transform:translateY(' + (-px) + 'px)">' +
-            '<span class="scPlate r">النواتج</span>' +
-            '<span class="scCnt">' + Rt + ' ذرة</span>' +
-          '</div>' +
+          '<div class="scPanL" style="transform:translateY(' + px + 'px)">' + scSide(e, c, 'L') + '<span class="scCnt">' + Lt + ' ذرة</span></div>' +
+          '<div class="scPanR" style="transform:translateY(' + (-px) + 'px)">' + scSide(e, c, 'R') + '<span class="scCnt">' + Rt + ' ذرة</span></div>' +
         '</div>' +
         status +
         '<div class="scHead" dir="ltr"><span class="scEl">العنصر</span><span>متفاعلات</span><span>نواتج</span></div>' +
@@ -1692,17 +1706,6 @@
         '</div>' +
       '</div></div>';
     fitMols();
-  }
-
-  function scaleTerm(i, f, n) {
-    return '<span class="scTerm">' +
-      '<span class="coef">' +
-        '<button class="cb" type="button" data-bump="' + i + '" data-d="-1" aria-label="تقليل">−</button>' +
-        '<span class="scCf">' + n + '</span>' +
-        '<button class="cb" type="button" data-bump="' + i + '" data-d="1" aria-label="زيادة">+</button>' +
-      '</span>' +
-      '<span class="scFm">' + fmt(f) + '</span>' +
-      '</span>';
   }
 
   function renderStage2() {
