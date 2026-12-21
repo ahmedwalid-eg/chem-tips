@@ -1660,7 +1660,10 @@
       var n = c[base + j] || 0;
       for (var k = 0; k < n; k++) chips += '<span class="scU">' + fmt(f) + '</span>';
     });
-    return '<span class="scTray">' + (chips || '<span class="scEmpty">فاضية</span>') + '</span>' +
+    var total = 0;
+    arr.forEach(function (f, j) { total += (c[base + j] || 0); });
+    var dense = total > 4 ? ' dense' : (total > 2 ? ' med' : '');
+    return '<span class="scTray' + dense + '">' + (chips || '<span class="scEmpty">فاضية</span>') + '</span>' +
       '<span class="scPlate' + (side === 'R' ? ' r' : '') + '">' + (side === 'L' ? 'المتفاعلات' : 'النواتج') + '</span>';
   }
 
@@ -1696,12 +1699,17 @@
         '</div>';
     }).join('');
 
-    var ang = Math.max(-11, Math.min(11, diff * 1.5));
-    var cnt = function (n) { return n === 1 ? 'ذرة واحدة' : n + ' ذرات'; };
+    /* الميل بدالة مقعّرة: الفرق الصغير يبان، والكبير ميزيدش عن MAX */
+    var SCMAX = 13, SCK = 2.2;
+    var ang = SCMAX * Math.tanh(diff / SCK);
+    var AR = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+    var arNum = function (n) { return String(n).split('').map(function (d) { return AR[+d]; }).join(''); };
+    var cnt = function (n) { return n === 1 ? 'ذرة واحدة' : arNum(n) + ' ذرات'; };
 
+    var dd = Math.abs(diff);
     var status = t.ok
       ? '<div class="scDone">✓ موزونة!</div>'
-      : '<div class="scTodo">لسه مش موزونة — ' + (diff > 0 ? 'النواتج أتقل' : 'المتفاعلات أتقل') + '</div>';
+      : '<div class="scTodo">' + (diff > 0 ? 'النواتج أتقل بـ ' : 'المتفاعلات أتقل بـ ') + cnt(dd) + '</div>';
 
     root.innerHTML = tabs +
       '<div class="pgPage" data-page="scale"><div class="panel">' +
@@ -1709,17 +1717,21 @@
         '<div class="prompt">غيّر الأرقام اللى جنب كل مركب (− و +) لحد ما عدد ذرات كل عنصر يتساوى فى الكفتين. الأرقام الصغيرة جوه الصيغة نوع المادة ومينفعش تتغيّر.</div>' +
         '<div class="scEq" dir="ltr">' + eqLine + '</div>' +
         '<div class="scRig">' +
+          '<div class="scGauge"><span class="scTick t1"></span><span class="scTick t2"></span><span class="scTick t3"></span>' +
+            '<span class="scTick t4"></span><span class="scTick t5"></span></div>' +
           '<div class="scArm" style="transform:rotate(' + ang.toFixed(2) + 'deg)">' +
             '<span class="scBar2"></span>' +
-            '<span class="scHang L"><span class="scRope"></span>' +
+            '<span class="scHang L"><span class="scRing"></span><span class="scRope"></span>' +
               '<span class="scPan" style="transform:rotate(' + (-ang).toFixed(2) + 'deg)">' + scPan(e, c, 'L') + '</span>' +
             '</span>' +
-            '<span class="scHang R"><span class="scRope"></span>' +
+            '<span class="scHang R"><span class="scRing"></span><span class="scRope"></span>' +
               '<span class="scPan" style="transform:rotate(' + (-ang).toFixed(2) + 'deg)">' + scPan(e, c, 'R') + '</span>' +
             '</span>' +
           '</div>' +
+          '<span class="scNeedle" style="transform:translateX(-50%) rotate(' + (ang * 1.9).toFixed(2) + 'deg)"></span>' +
           '<span class="scPivot"></span>' +
-          '<span class="scStand"></span>' +
+          '<span class="scColumn"></span>' +
+          '<span class="scBase"></span>' +
         '</div>' +
         '<div class="scTotals"><span class="scCnt L">' + cnt(Lt) + '</span><span class="scCnt R">' + cnt(Rt) + '</span></div>' +
         status +
