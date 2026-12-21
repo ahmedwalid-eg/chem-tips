@@ -1688,9 +1688,10 @@
     e.p.forEach(function (f, j) { right.push(scaleTerm(e.r.length + j, f, c[e.r.length + j])); });
     var eqLine = left.join('<span class="mOp">+</span>') + '<span class="scArrow">→</span>' + right.join('<span class="mOp">+</span>');
 
+    var flat = (diff === 0 && !t.ok);
     var rows = t.order.map(function (k) {
       var a = t.L[k] || 0, b = t.R[k] || 0, mx = Math.max(a, b, 1), ok = a === b;
-      return '<div class="scRow' + (ok ? ' ok' : '') + '" dir="ltr">' +
+      return '<div class="scRow' + (ok ? ' ok' : (flat ? ' bad' : '')) + '" dir="ltr">' +
         '<span class="scEl">' + k + '</span>' +
         '<span class="scBar"><i style="width:' + (100 * a / mx) + '%"></i></span>' +
         '<span class="scNum">' + a + '</span>' +
@@ -1707,13 +1708,22 @@
     var cnt = function (n) { return n === 1 ? 'ذرة واحدة' : arNum(n) + ' ذرات'; };
 
     var dd = Math.abs(diff);
-    var status = t.ok
-      ? '<div class="scDone">✓ موزونة!</div>'
-      : '<div class="scTodo">' + (diff > 0 ? 'النواتج أتقل بـ ' : 'المتفاعلات أتقل بـ ') + cnt(dd) + '</div>';
+    var status;
+    if (t.ok) {
+      status = '<div class="scDone">✓ موزونة! كل عنصر متساوى فى الكفتين</div>';
+    } else if (flat) {
+      var pairs = t.order.filter(function (k) { return (t.L[k] || 0) !== (t.R[k] || 0); }).map(function (k) {
+        return k + ': متفاعلات ' + arNum(t.L[k] || 0) + ' / نواتج ' + arNum(t.R[k] || 0);
+      }).join(' · ');
+      status = '<div class="scFlat"><b>المجموع متساوى (' + arNum(Lt) + ' = ' + arNum(Rt) + ') بس العناصر نفسها مش متساوية</b>' +
+        '<span>الميزان بيقيس عدد الذرات الكلى، فبقى أفقى — لكن المعادلة لسه مش موزونة. الفرق: ' + pairs + '</span></div>';
+    } else {
+      status = '<div class="scTodo">' + (diff > 0 ? 'النواتج أتقل بـ ' : 'المتفاعلات أتقل بـ ') + cnt(dd) + '</div>';
+    }
 
     root.innerHTML = tabs +
       '<div class="pgPage" data-page="scale"><div class="panel">' +
-        '<div class="pHead"><div class="pTitle">الميزان</div>' + headRight(t.ok ? 'موزونة' : 'المرحلة ١') + '</div>' +
+        '<div class="pHead"><div class="pTitle">الميزان</div>' + headRight(t.ok ? 'موزونة' : (flat ? 'المجموع متساوى' : 'المرحلة ١')) + '</div>' +
         '<div class="prompt">غيّر الأرقام اللى جنب كل مركب (− و +) لحد ما عدد ذرات كل عنصر يتساوى فى الكفتين. الأرقام الصغيرة جوه الصيغة نوع المادة ومينفعش تتغيّر.</div>' +
         '<div class="scEq" dir="ltr">' + eqLine + '</div>' +
         '<div class="scRig">' +
@@ -1733,7 +1743,7 @@
           '<span class="scColumn"></span>' +
           '<span class="scBase"></span>' +
         '</div>' +
-        '<div class="scTotals"><span class="scCnt L">' + cnt(Lt) + '</span><span class="scCnt R">' + cnt(Rt) + '</span></div>' +
+        '<div class="scTotals"><span class="scCnt L">' + cnt(Lt) + '</span><span class="scCntCap">مجموع الذرات</span><span class="scCnt R">' + cnt(Rt) + '</span></div>' +
         status +
         '<div class="scHead" dir="ltr"><span class="scEl">العنصر</span><span>متفاعلات</span><span>نواتج</span></div>' +
         '<div class="scRows">' + rows + '</div>' +
