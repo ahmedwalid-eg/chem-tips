@@ -290,6 +290,17 @@ button.atomChip:active .chipX{color:#FCA5A5}
 .scDone{margin:calc(4 * var(--p)) 0 0;text-align:center;font:800 calc(13 * var(--p))/1.2 'Cairo',sans-serif;color:#4be3a4;
   text-shadow:0 0 calc(10 * var(--p)) rgba(75,227,164,.35)}
 .scTodo{margin:calc(4 * var(--p)) 0 0;text-align:center;font:600 calc(10.5 * var(--p))/1.2 'Cairo',sans-serif;color:#c9a24a}
+.scFlat{margin:calc(4 * var(--p)) 0 calc(2 * var(--p));padding:calc(8 * var(--p)) calc(10 * var(--p));border-radius:calc(10 * var(--p));
+  background:linear-gradient(180deg,rgba(247,185,85,.16),rgba(247,185,85,.07));border:1px solid rgba(247,185,85,.42);
+  display:flex;flex-direction:column;gap:calc(3 * var(--p));text-align:center}
+.scFlat b{font:800 calc(11.5 * var(--p))/1.4 'Cairo',sans-serif;color:#ffcf6b}
+.scFlat span{font:600 calc(10 * var(--p))/1.6 'Cairo',sans-serif;color:#f0d9b0}
+.scCntCap{font:700 calc(8.5 * var(--p))/1 'Cairo',sans-serif;color:rgba(160,185,205,.65);letter-spacing:.2px}
+.scRow.bad{color:#ffcf6b}
+.scRow.bad .scEl{color:#ffcf6b}
+.scRow.bad .scBar i{background:linear-gradient(90deg,rgba(247,185,85,.45),#ffb648)}
+.scRow.bad .scBar.r i{background:linear-gradient(270deg,rgba(247,185,85,.45),#ffb648)}
+.scRow.bad .scNum{color:#ffd98a;font-weight:800}
 .scHead{display:grid;grid-template-columns:26px 1fr 22px 22px 1fr;gap:4px;align-items:center;margin:calc(5 * var(--p)) 0 2px;
   font:600 calc(8.5 * var(--p))/1 'Cairo',sans-serif;color:#66788f}
 .scRows{display:flex;flex-direction:column;gap:3px}
