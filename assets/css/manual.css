@@ -189,3 +189,40 @@ button.atomChip:active .chipX{color:#FCA5A5}
 /* ---- سطر المعاينة فى اليدوى على صف واحد ---- */
 .eqPrev{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .eqStage.xs .mOne{opacity:.92}
+
+/* ===== وضع الميزان (الطريقة التالتة) ===== */
+.scEq{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px;margin:6px 0 2px;
+  font-family:'Cairo',sans-serif;font-size:calc(13 * var(--p));color:#e8f2fb;direction:ltr}
+.scTerm{display:inline-flex;align-items:center;gap:3px}
+.scCf{min-width:14px;text-align:center;font-weight:800;color:#8ff0d6;font-size:calc(13 * var(--p))}
+.scFm{font-weight:700;letter-spacing:.2px}
+.scFm sub{font-size:.7em}
+.scArrow{color:#8A9BAD;font-weight:800;margin:0 2px}
+.scTerm .coef{display:inline-flex;flex-direction:column;gap:1px;margin-right:2px}
+.scTerm .cb{width:15px;height:13px;border-radius:4px;border:1px solid #33445c;background:#101a2a;color:#a9d8e8;
+  font:700 calc(9 * var(--p))/1 'Cairo',sans-serif;cursor:pointer;padding:0}
+.scScale{position:relative;height:calc(96 * var(--p));margin:calc(4 * var(--p)) 0 0}
+.scBeamSvg{position:absolute;left:0;right:0;top:0;width:100%;height:calc(46 * var(--p))}
+.scPanL,.scPanR{position:absolute;top:calc(36 * var(--p));width:44%;display:flex;flex-direction:column;align-items:center;gap:2px;
+  transition:transform .35s cubic-bezier(.4,1.4,.6,1)}
+.scPanL{left:0}
+.scPanR{right:0}
+.scPlate{display:block;width:100%;padding:calc(5 * var(--p)) 0;border-radius:10px;text-align:center;
+  font:700 calc(11 * var(--p))/1.1 'Cairo',sans-serif;color:#06202b;
+  background:linear-gradient(180deg,#5fe0c8,#2fb9a6);box-shadow:0 6px 14px rgba(47,185,166,.25)}
+.scPlate.r{background:linear-gradient(180deg,#8fa8ff,#5b6ff0);color:#0a1230;box-shadow:0 6px 14px rgba(91,111,240,.25)}
+.scCnt{font:600 calc(9.5 * var(--p))/1 'Cairo',sans-serif;color:#8A9BAD}
+.scDone{margin:calc(4 * var(--p)) 0 0;text-align:center;font:800 calc(13 * var(--p))/1.2 'Cairo',sans-serif;color:#4be3a4}
+.scTodo{margin:calc(4 * var(--p)) 0 0;text-align:center;font:600 calc(10.5 * var(--p))/1.2 'Cairo',sans-serif;color:#c9a24a}
+.scHead{display:grid;grid-template-columns:26px 1fr 22px 22px 1fr;gap:4px;align-items:center;margin:calc(6 * var(--p)) 0 2px;
+  font:600 calc(8.5 * var(--p))/1 'Cairo',sans-serif;color:#66788f}
+.scRows{display:flex;flex-direction:column;gap:3px}
+.scRow{display:grid;grid-template-columns:26px 1fr 22px 22px 1fr;gap:4px;align-items:center;
+  font:700 calc(9.5 * var(--p))/1 'Cairo',sans-serif;color:#9fb0c4}
+.scRow.ok{color:#4be3a4}
+.scEl{font-weight:800;color:#dbe9f6}
+.scRow.ok .scEl{color:#4be3a4}
+.scBar{position:relative;height:calc(7 * var(--p));border-radius:99px;background:#16202f;overflow:hidden}
+.scBar i{position:absolute;top:0;bottom:0;right:0;background:linear-gradient(90deg,#2fb9a6,#5fe0c8);border-radius:99px}
+.scBar.r i{left:0;right:auto;background:linear-gradient(90deg,#8fa8ff,#5b6ff0)}
+.scNum{text-align:center;font-variant-numeric:tabular-nums}
