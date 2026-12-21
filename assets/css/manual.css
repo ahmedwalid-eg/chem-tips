@@ -191,17 +191,19 @@ button.atomChip:active .chipX{color:#FCA5A5}
 .eqStage.xs .mOne{opacity:.92}
 
 /* ===== وضع الميزان (الطريقة التالتة) — ميزان premium ===== */
-.scEq{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin:8px 0 4px;
-  font-family:'Cairo',sans-serif;font-size:calc(13 * var(--p));color:#e8f2fb;direction:ltr}
-.scTerm{display:inline-flex;align-items:center;gap:5px}
-.scCtl{display:inline-flex;align-items:center;gap:2px;background:rgba(255,255,255,.05);border:1px solid #2a3d52;
-  border-radius:9px;padding:1px 2px}
-.scCtl .cb{width:16px;height:16px;border-radius:6px;border:0;background:#16283a;color:#a9d8e8;
-  font:800 calc(10 * var(--p))/1 'Cairo',sans-serif;cursor:pointer;padding:0}
-.scCtl .cb:active{transform:scale(.92)}
-.scCf{min-width:15px;text-align:center;font-weight:800;color:#8ff0d6;font-size:calc(12 * var(--p));font-variant-numeric:tabular-nums}
+.scEq{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:calc(9 * var(--p)) calc(7 * var(--p));margin:calc(10 * var(--p)) 0 calc(4 * var(--p));
+  font-family:'Cairo',sans-serif;font-size:calc(19 * var(--p));line-height:1.25;color:#e8f2fb;direction:ltr}
+.scTerm{display:inline-flex;align-items:center;gap:calc(6 * var(--p))}
+.scCtl{display:inline-flex;align-items:center;gap:calc(2 * var(--p));background:rgba(255,255,255,.05);border:1px solid #2a3d52;
+  border-radius:calc(11 * var(--p));padding:calc(2 * var(--p)) calc(3 * var(--p))}
+.scCtl .cb{position:relative;width:calc(25 * var(--p));height:calc(25 * var(--p));border-radius:calc(8 * var(--p));border:0;background:#16283a;color:#a9d8e8;
+  font:800 calc(15 * var(--p))/1 'Cairo',sans-serif;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center}
+.scCtl .cb::after{content:"";position:absolute;inset:calc(-8 * var(--p));border-radius:calc(14 * var(--p))}
+.scCtl .cb:active{transform:scale(.92);background:#1d364f}
+.scCf{min-width:calc(23 * var(--p));text-align:center;font-weight:800;color:#8ff0d6;font-size:calc(17 * var(--p));font-variant-numeric:tabular-nums}
 .scFm{font-weight:700;letter-spacing:.2px}
-.scFm sub{font-size:.7em}
+.scFm sub{font-size:.66em}
+.scArrow{font-size:calc(17 * var(--p))}
 .scArrow{color:#8A9BAD;font-weight:800;margin:0 3px}
 
 .scRig{position:relative;height:calc(252 * var(--p));margin:calc(6 * var(--p)) 0 calc(2 * var(--p));isolation:isolate}
@@ -253,11 +255,13 @@ button.atomChip:active .chipX{color:#FCA5A5}
     0 calc(4 * var(--p)) calc(10 * var(--p)) rgba(0,0,0,.42),0 0 calc(16 * var(--p)) rgba(124,110,255,.18)}
 .scTray.med{gap:calc(2.4 * var(--p));padding:calc(8 * var(--p)) calc(7 * var(--p)) calc(11 * var(--p))}
 .scTray.dense{gap:calc(1.8 * var(--p));padding:calc(7 * var(--p)) calc(6 * var(--p)) calc(10 * var(--p))}
-.scU{border:0;border-radius:99px;animation:scChip .28s cubic-bezier(.2,1.3,.34,1) both;color:#04121a;
+.scU{border:0;border-radius:99px;transition:transform .18s ease,opacity .18s ease;color:#04121a;
   font:800 calc(9.5 * var(--p))/1 'Cairo',sans-serif;padding:calc(4.6 * var(--p)) calc(7 * var(--p));
   background:radial-gradient(circle at 32% 24%,#f0fffb,#4ee3c4 40%,#0b8b7d 100%);
   box-shadow:inset 0 calc(1.4 * var(--p)) calc(2 * var(--p)) rgba(255,255,255,.75),inset 0 calc(-2.4 * var(--p)) calc(5 * var(--p)) rgba(0,0,0,.35),
     0 calc(2 * var(--p)) calc(5 * var(--p)) rgba(0,0,0,.4),0 0 calc(8 * var(--p)) rgba(45,212,191,.25)}
+.scU.in{animation:scChip .3s cubic-bezier(.2,1.3,.34,1) both}
+.scU.out{opacity:0;transform:scale(.45)}
 .scTray.med .scU{font-size:calc(8 * var(--p));padding:calc(3.6 * var(--p)) calc(5.4 * var(--p))}
 .scTray.dense .scU{font-size:calc(7 * var(--p));padding:calc(3 * var(--p)) calc(4.4 * var(--p))}
 .scHang.R .scU{color:#0a0820;background:radial-gradient(circle at 32% 24%,#f6f3ff,#b3a5ff 40%,#4b3cb8 100%);
