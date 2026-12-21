@@ -106,7 +106,7 @@
 .standWrap{padding-top:22px; transform:translateY(145px)}
 .pedestal{margin-top:0; z-index:1; width:66%; height:52px}
 .cardName{position:absolute; z-index:3; left:50%; transform:translateX(-50%); bottom:-84px;
-  white-space:nowrap; font-size:14px; padding:2px 10px; background:rgba(9,40,52,.42); border-radius:999px}
+  white-space:nowrap; font-size:15.82px; padding:2px 10px; background:rgba(9,40,52,.42); border-radius:999px}
 
 
 
@@ -128,25 +128,25 @@
 .card{width:150px; max-width:none; margin:0 auto}
 .cardArt{height:120px}
 .cardName{position:absolute; z-index:4; left:50%; transform:translateX(-50%); top:-126px; bottom:auto;
-  white-space:nowrap; font-size:14px; padding:2px 10px; background:rgba(9,40,52,.5); border-radius:999px}
+  white-space:nowrap; font-size:15.82px; padding:2px 10px; background:rgba(9,40,52,.5); border-radius:999px}
 .pedestal{display:block; position:absolute; z-index:2; left:50%; transform:translateX(-50%); top:116px; width:44px; height:30px; background:linear-gradient(90deg,#8a5730 0%,#c08a52 14%,#a9713f 50%,#c08a52 86%,#8a5730 100%); border-radius:0 0 4px 4px; box-shadow:inset 0 2px 0 rgba(255,236,205,.5), inset 0 -6px 8px rgba(0,0,0,.35), 0 8px 12px rgba(0,0,0,.45)}
 .pedestal::before{content:""; position:absolute; left:-15px; right:-15px; top:-7px; height:9px; border-radius:3px; background:linear-gradient(#e8bb82,#c8935a 60%,#9a6535); box-shadow:inset 0 1px 0 rgba(255,240,214,.9), 0 2px 4px rgba(0,0,0,.4)}
 .pedestal::after{content:""; position:absolute; inset:0; border-radius:0 0 4px 4px; opacity:.5; background:repeating-linear-gradient(90deg, rgba(90,54,26,.35) 0 1px, transparent 1px 7px)}
 .pedestal span{display:none}
 .basket{max-width:56px; aspect-ratio:1/1.42; background-size:contain; background-position:center top}
 .basket .plaque{inset-inline:2%; bottom:0; padding:2px 1px 3px; border-radius:8px 8px 6px 6px}
-.basket .plaque .nm{font-size:8.5px; line-height:1.1}
-.basket .plaque .ex{font-size:6.5px; line-height:1.1}
+.basket .plaque .nm{font-size:9.6px; line-height:1.1}
+.basket .plaque .ex{font-size:7.34px; line-height:1.1}
 .board .msg{position:absolute; left:0; right:0; top:521px; margin:0}
 
 /* اسم الصنف نازل ٤٠px + تلميح «اسحب وضع في السلة» جنبه على نفس السطر */
 .nameRow{position:absolute; z-index:5; left:50%; top:-84px; transform:translateX(-50%);
   display:flex; align-items:center; gap:8px; white-space:nowrap; pointer-events:none; direction:rtl}
 .nameRow .cardName{position:static; left:auto; top:auto; bottom:auto; transform:none; margin:0;
-  display:block; font-size:14px; padding:2px 10px; background:rgba(9,40,52,.5); border-radius:999px;
+  display:block; font-size:15.82px; padding:2px 10px; background:rgba(9,40,52,.5); border-radius:999px;
   color:#fff; white-space:nowrap}
 .nameRow .hint{position:static; inset:auto; top:auto; left:auto; right:auto; transform:none; width:auto;
-  display:flex; flex-direction:row; align-items:center; gap:3px; font-size:12px; line-height:1;
+  display:flex; flex-direction:row; align-items:center; gap:3px; font-size:13.56px; line-height:1;
   color:#fff; text-shadow:0 2px 6px rgba(0,0,0,.9), 0 0 2px rgba(0,0,0,.8);
   filter:drop-shadow(0 2px 4px rgba(0,0,0,.55))}
 .nameRow .hint span{display:inline; white-space:nowrap}
@@ -156,7 +156,7 @@
 /* تلميح السحب فى الفراغ فوق صورة الصنف وعلى يمين الاسم */
 .standWrap .hint{position:absolute; top:-50px; right:-44px; left:auto; width:82px;
   display:flex; flex-direction:column; align-items:center; gap:2px;
-  transform:none; font-size:11px; line-height:1.15; color:#fff; z-index:6;
+  transform:none; font-size:12.43px; line-height:1.15; color:#fff; z-index:6;
   text-shadow:0 2px 6px rgba(0,0,0,.9), 0 0 2px rgba(0,0,0,.8);
   filter:drop-shadow(0 2px 4px rgba(0,0,0,.55))}
 .standWrap .hint span{display:block; white-space:nowrap}
