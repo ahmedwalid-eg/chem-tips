@@ -1652,13 +1652,28 @@
       '</span>';
   }
 
+  /* حبات الكفة: لحد ٢ حبتين منفصلتين، وبعد كده حبة واحدة بعدّاد ×n عشان ما يطلعش برة الطبق */
+  function scTokens(arr, c, base) {
+    var out = [];
+    arr.forEach(function (f, j) {
+      var n = c[base + j] || 0;
+      if (!n) return;
+      if (n <= 2) { for (var k = 0; k < n; k++) out.push({ f: f, n: 1 }); }
+      else out.push({ f: f, n: n });
+    });
+    return out;
+  }
+  function scChipInner(tok) {
+    return fmt(tok.f) + (tok.n > 1 ? '<span class="scX">×' + scAr(tok.n) + '</span>' : '');
+  }
+  function scChipKey(tok) { return tok.f + '|' + tok.n; }
+
   /* كفة معلّقة: بتعرض عدد الجزئيات على حسب المعامل اللى الطالب كتبه */
   function scPan(e, c, side) {
     var arr = side === 'L' ? e.r : e.p, base = side === 'L' ? 0 : e.r.length;
     var chips = '';
-    arr.forEach(function (f, j) {
-      var n = c[base + j] || 0;
-      for (var k = 0; k < n; k++) chips += '<span class="scU" data-f="' + f + '">' + fmt(f) + '</span>';
+    scTokens(arr, c, base).forEach(function (tok) {
+      chips += '<span class="scU" data-f="' + tok.f + '" data-n="' + tok.n + '">' + scChipInner(tok) + '</span>';
     });
     var total = 0;
     arr.forEach(function (f, j) { total += (c[base + j] || 0); });
@@ -1774,20 +1789,22 @@
   }
   function paintTray(tray, arr, c, base) {
     if (!tray) return;
-    var want = scTrayList(arr, c, base);
+    var want = scTokens(arr, c, base);
     var have = [].slice.call(tray.querySelectorAll('.scU:not(.out)'));
     var k = 0;
-    while (k < have.length && k < want.length && have[k].getAttribute('data-f') === want[k]) k++;
+    while (k < have.length && k < want.length && scChipKey(want[k]) === (have[k].getAttribute('data-f') + '|' + have[k].getAttribute('data-n'))) k++;
     while (have.length > k) removeChip(have.pop());
     for (var j = k; j < want.length; j++) {
       var sp = document.createElement('span');
       sp.className = 'scU in';
-      sp.setAttribute('data-f', want[j]);
-      sp.innerHTML = fmt(want[j]);
+      sp.setAttribute('data-f', want[j].f);
+      sp.setAttribute('data-n', String(want[j].n));
+      sp.innerHTML = scChipInner(want[j]);
       var live = [].slice.call(tray.querySelectorAll('.scU:not(.out)'));
       tray.insertBefore(sp, live[j] || null);
     }
-    var total = want.length;
+    var total = 0;
+    arr.forEach(function (f, jj) { total += (c[base + jj] || 0); });
     tray.className = 'scTray' + (total > 4 ? ' dense' : (total > 2 ? ' med' : ''));
     var empty = tray.querySelector('.scEmpty');
     if (total && empty) empty.parentNode.removeChild(empty);
