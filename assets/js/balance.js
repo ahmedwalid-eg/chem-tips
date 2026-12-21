@@ -1658,14 +1658,44 @@
     var chips = '';
     arr.forEach(function (f, j) {
       var n = c[base + j] || 0;
-      for (var k = 0; k < n; k++) chips += '<span class="scU">' + fmt(f) + '</span>';
+      for (var k = 0; k < n; k++) chips += '<span class="scU" data-f="' + f + '">' + fmt(f) + '</span>';
     });
     var total = 0;
     arr.forEach(function (f, j) { total += (c[base + j] || 0); });
     var dense = total > 4 ? ' dense' : (total > 2 ? ' med' : '');
-    return '<span class="scTray' + dense + '">' + (chips || '<span class="scEmpty">فاضية</span>') + '</span>' +
+    return '<span class="scTray' + dense + '" data-tray="' + side + '">' + (chips || '<span class="scEmpty">فاضية</span>') + '</span>' +
       '<span class="scPlate' + (side === 'R' ? ' r' : '') + '">' + (side === 'L' ? 'المتفاعلات' : 'النواتج') + '</span>';
   }
+
+  /* ===== أدوات الميزان المشتركة (بتتستخدم فى البناء وفى التحديث فى المكان) ===== */
+  var SCAR = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+  function scAr(n) { return String(n).split('').map(function (d) { return SCAR[+d] || d; }).join(''); }
+  function scCntTxt(n) { return n === 1 ? 'ذرة واحدة' : scAr(n) + ' ذرات'; }
+  function scTrayList(arr, c, base) {
+    var out = [];
+    arr.forEach(function (f, j) {
+      var n = c[base + j] || 0;
+      for (var k = 0; k < n; k++) out.push(f);
+    });
+    return out;
+  }
+  function scaleStatusHtml(t, Lt, Rt, diff) {
+    if (t.ok) return '<div class="scDone">✓ موزونة! كل عنصر متساوى فى الكفتين</div>';
+    if (diff === 0) {
+      var pairs = t.order.filter(function (k) { return (t.L[k] || 0) !== (t.R[k] || 0); }).map(function (k) {
+        return k + ': متفاعلات ' + scAr(t.L[k] || 0) + ' / نواتج ' + scAr(t.R[k] || 0);
+      }).join(' · ');
+      return '<div class="scFlat"><b>المجموع متساوى (' + scAr(Lt) + ' = ' + scAr(Rt) + ') بس العناصر نفسها مش متساوية</b>' +
+        '<span>الميزان بيقيس عدد الذرات الكلى، فبقى أفقى — لكن المعادلة لسه مش موزونة. الفرق: ' + pairs + '</span></div>';
+    }
+    return '<div class="scTodo">' + (diff > 0 ? 'النواتج أتقل بـ ' : 'المتفاعلات أتقل بـ ') + scCntTxt(Math.abs(diff)) + '</div>';
+  }
+  function scTotals(t) {
+    var Lt = 0, Rt = 0;
+    t.order.forEach(function (k) { Lt += (t.L[k] || 0); Rt += (t.R[k] || 0); });
+    return { L: Lt, R: Rt, diff: Rt - Lt };
+  }
+  function scAngle(diff) { return 13 * Math.tanh(diff / 2.2); }
 
   function renderScale() {
     if (!root) return;
@@ -1678,10 +1708,7 @@
     if (!e) { root.innerHTML = tabs + scalePicker(); return; }
 
     var c = coefs(), t = tally();
-    var Lt = 0, Rt = 0;
-    t.order.forEach(function (k) { Lt += (t.L[k] || 0); Rt += (t.R[k] || 0); });
-    var diff = Rt - Lt;
-    var px = Math.max(-20, Math.min(20, diff * 3.6));
+    var TT = scTotals(t), Lt = TT.L, Rt = TT.R, diff = TT.diff;
 
     var left = [], right = [];
     e.r.forEach(function (f, i) { left.push(scaleTerm(i, f, c[i])); });
@@ -1691,7 +1718,7 @@
     var flat = (diff === 0 && !t.ok);
     var rows = t.order.map(function (k) {
       var a = t.L[k] || 0, b = t.R[k] || 0, mx = Math.max(a, b, 1), ok = a === b;
-      return '<div class="scRow' + (ok ? ' ok' : (flat ? ' bad' : '')) + '" dir="ltr">' +
+      return '<div class="scRow' + (ok ? ' ok' : (flat ? ' bad' : '')) + '" data-row="' + k + '" dir="ltr">' +
         '<span class="scEl">' + k + '</span>' +
         '<span class="scBar"><i style="width:' + (100 * a / mx) + '%"></i></span>' +
         '<span class="scNum">' + a + '</span>' +
@@ -1701,25 +1728,9 @@
     }).join('');
 
     /* الميل بدالة مقعّرة: الفرق الصغير يبان، والكبير ميزيدش عن MAX */
-    var SCMAX = 13, SCK = 2.2;
-    var ang = SCMAX * Math.tanh(diff / SCK);
-    var AR = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-    var arNum = function (n) { return String(n).split('').map(function (d) { return AR[+d]; }).join(''); };
-    var cnt = function (n) { return n === 1 ? 'ذرة واحدة' : arNum(n) + ' ذرات'; };
-
-    var dd = Math.abs(diff);
-    var status;
-    if (t.ok) {
-      status = '<div class="scDone">✓ موزونة! كل عنصر متساوى فى الكفتين</div>';
-    } else if (flat) {
-      var pairs = t.order.filter(function (k) { return (t.L[k] || 0) !== (t.R[k] || 0); }).map(function (k) {
-        return k + ': متفاعلات ' + arNum(t.L[k] || 0) + ' / نواتج ' + arNum(t.R[k] || 0);
-      }).join(' · ');
-      status = '<div class="scFlat"><b>المجموع متساوى (' + arNum(Lt) + ' = ' + arNum(Rt) + ') بس العناصر نفسها مش متساوية</b>' +
-        '<span>الميزان بيقيس عدد الذرات الكلى، فبقى أفقى — لكن المعادلة لسه مش موزونة. الفرق: ' + pairs + '</span></div>';
-    } else {
-      status = '<div class="scTodo">' + (diff > 0 ? 'النواتج أتقل بـ ' : 'المتفاعلات أتقل بـ ') + cnt(dd) + '</div>';
-    }
+    var ang = scAngle(diff);
+    var cnt = scCntTxt, arNum = scAr;
+    var status = scaleStatusHtml(t, Lt, Rt, diff);
 
     root.innerHTML = tabs +
       '<div class="pgPage" data-page="scale"><div class="panel">' +
@@ -1744,7 +1755,7 @@
           '<span class="scBase"></span>' +
         '</div>' +
         '<div class="scTotals"><span class="scCnt L">' + cnt(Lt) + '</span><span class="scCntCap">مجموع الذرات</span><span class="scCnt R">' + cnt(Rt) + '</span></div>' +
-        status +
+        '<div class="scStat" data-status="1">' + status + '</div>' +
         '<div class="scHead" dir="ltr"><span class="scEl">العنصر</span><span>متفاعلات</span><span>نواتج</span></div>' +
         '<div class="scRows">' + rows + '</div>' +
         '<div class="acts">' +
@@ -1753,6 +1764,86 @@
         '</div>' +
       '</div></div>';
     fitMols();
+  }
+
+  /* ---------- تحديث فى المكان: مفيش إعادة بناء للكارت ولا وميض ---------- */
+  function removeChip(el) {
+    if (!el || !el.parentNode) return;
+    el.classList.add('out');
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 180);
+  }
+  function paintTray(tray, arr, c, base) {
+    if (!tray) return;
+    var want = scTrayList(arr, c, base);
+    var have = [].slice.call(tray.querySelectorAll('.scU:not(.out)'));
+    var k = 0;
+    while (k < have.length && k < want.length && have[k].getAttribute('data-f') === want[k]) k++;
+    while (have.length > k) removeChip(have.pop());
+    for (var j = k; j < want.length; j++) {
+      var sp = document.createElement('span');
+      sp.className = 'scU in';
+      sp.setAttribute('data-f', want[j]);
+      sp.innerHTML = fmt(want[j]);
+      var live = [].slice.call(tray.querySelectorAll('.scU:not(.out)'));
+      tray.insertBefore(sp, live[j] || null);
+    }
+    var total = want.length;
+    tray.className = 'scTray' + (total > 4 ? ' dense' : (total > 2 ? ' med' : ''));
+    var empty = tray.querySelector('.scEmpty');
+    if (total && empty) empty.parentNode.removeChild(empty);
+    if (!total && !empty) {
+      var em = document.createElement('span');
+      em.className = 'scEmpty'; em.textContent = 'فاضية';
+      tray.appendChild(em);
+    }
+  }
+  function updateScale() {
+    if (!root) return;
+    var page = root.querySelector('[data-page="scale"]');
+    var e = eq();
+    if (!page || !e) { renderScale(); return; }
+    var c = coefs(), t = tally(), TT = scTotals(t), ang = scAngle(TT.diff);
+    var flat = (TT.diff === 0 && !t.ok);
+
+    var ctl = page.querySelectorAll('.scEq .scTerm .scCtl');
+    for (var i = 0; i < ctl.length; i++) {
+      var cf = ctl[i].querySelector('.scCf');
+      if (cf && cf.textContent !== String(c[i])) cf.textContent = String(c[i]);
+    }
+
+    paintTray(page.querySelector('[data-tray="L"]'), e.r, c, 0);
+    paintTray(page.querySelector('[data-tray="R"]'), e.p, c, e.r.length);
+
+    var arm = page.querySelector('.scArm');
+    if (arm) arm.style.transform = 'rotate(' + ang.toFixed(2) + 'deg)';
+    var pans = page.querySelectorAll('.scPan');
+    for (var j = 0; j < pans.length; j++) pans[j].style.transform = 'rotate(' + (-ang).toFixed(2) + 'deg)';
+    var nd = page.querySelector('.scNeedle');
+    if (nd) nd.style.transform = 'translateX(-50%) rotate(' + (ang * 1.9).toFixed(2) + 'deg)';
+
+    var cl = page.querySelector('.scCnt.L'), cr = page.querySelector('.scCnt.R');
+    if (cl) cl.textContent = scCntTxt(TT.L);
+    if (cr) cr.textContent = scCntTxt(TT.R);
+
+    var st = page.querySelector('[data-status]');
+    var html = scaleStatusHtml(t, TT.L, TT.R, TT.diff);
+    if (st && st.innerHTML !== html) st.innerHTML = html;
+
+    t.order.forEach(function (k) {
+      var row = page.querySelector('[data-row="' + k + '"]');
+      if (!row) return;
+      var a = t.L[k] || 0, b = t.R[k] || 0, mx = Math.max(a, b, 1), ok = a === b;
+      row.className = 'scRow' + (ok ? ' ok' : (flat ? ' bad' : ''));
+      var nums = row.querySelectorAll('.scNum');
+      if (nums[0] && nums[0].textContent !== String(a)) nums[0].textContent = String(a);
+      if (nums[1] && nums[1].textContent !== String(b)) nums[1].textContent = String(b);
+      var bars = row.querySelectorAll('.scBar i');
+      if (bars[0]) bars[0].style.width = (100 * a / mx) + '%';
+      if (bars[1]) bars[1].style.width = (100 * b / mx) + '%';
+    });
+
+    var meta = page.querySelector('.pMeta');
+    if (meta) meta.textContent = t.ok ? 'موزونة' : (flat ? 'المجموع متساوى' : 'المرحلة ١');
   }
 
   function renderStage2() {
@@ -2012,6 +2103,7 @@
     c[i] = Math.min(MAXCOEF, Math.max(1, Number(c[i]) + d));
     p.solved = false; p.msg = ''; p.culprit = -1; p.diff = [];
     histPush(state.i, { k: 'c', c: c.slice() });
+    if (state.mode === 'scale' && root.querySelector('[data-page="scale"]')) { updateScale(); return; }
     render();
   }
 
@@ -2208,7 +2300,11 @@
     render();
   });
 
-  if (backBtn) backBtn.addEventListener('click', function () { location.hash = '#/home'; });
+  if (backBtn) backBtn.addEventListener('click', function () {
+    /* رجوع خطوة واحدة بس: لو دخلنا اللعبة من جوه الموقع نرجع لصفحة اللعبة */
+    if (window.history && history.state && history.state.app && history.length > 1) history.back();
+    else location.hash = '#/home';
+  });
 
   render();
 })();
