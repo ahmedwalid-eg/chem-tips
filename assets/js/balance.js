@@ -1661,7 +1661,7 @@
     var Lt = 0, Rt = 0;
     t.order.forEach(function (k) { Lt += (t.L[k] || 0); Rt += (t.R[k] || 0); });
     var diff = Rt - Lt;
-    var px = Math.max(-16, Math.min(16, diff * 3));
+    var px = Math.max(-13, Math.min(13, diff * 2.4));
 
     var left = [], right = [];
     e.r.forEach(function (f, i) { left.push(scaleTerm(i, f, c[i])); });
@@ -1689,11 +1689,11 @@
         '<div class="prompt">غيّر الأرقام اللى جنب كل مركب (زرار + و −) لحد ما عدد ذرات كل عنصر يتساوى فى الكفتين. الأرقام الصغيرة جوه الصيغة نوع المادة ومينفعش تتغيّر.</div>' +
         '<div class="scEq" dir="ltr">' + eqLine + '</div>' +
         '<div class="scScale">' +
-          '<svg class="scBeamSvg" viewBox="0 0 300 46" preserveAspectRatio="none">' +
-            '<line x1="24" y1="' + (23 - px) + '" x2="276" y2="' + (23 + px) + '" stroke="#7fd7e8" stroke-width="5" stroke-linecap="round"/>' +
-            '<circle cx="150" cy="23" r="6" fill="#a9b4ff"/>' +
-            '<path d="M150 23 L150 44" stroke="#5f6b8a" stroke-width="4" stroke-linecap="round"/>' +
-          '</svg>' +
+          '<div class="scBeamWrap">' +
+            '<div class="scBeam" style="transform:rotate(' + (px * 0.75).toFixed(2) + 'deg)"></div>' +
+            '<span class="scPivot"></span>' +
+            '<span class="scStand"></span>' +
+          '</div>' +
           '<div class="scPanL" style="transform:translateY(' + px + 'px)">' + scSide(e, c, 'L') + '<span class="scCnt">' + Lt + ' ذرة</span></div>' +
           '<div class="scPanR" style="transform:translateY(' + (-px) + 'px)">' + scSide(e, c, 'R') + '<span class="scCnt">' + Rt + ' ذرة</span></div>' +
         '</div>' +
