@@ -116,6 +116,11 @@
   }
   function go(hash) { navHash(hash, 'push'); }
   function goReplace(hash) { navHash(hash, 'replace'); }
+  /* رجوع خطوة واحدة بس: لو إحنا جوه الموقع نرجّع للشاشة اللى قبلها */
+  function goBack(fallback) {
+    if (history.state && history.state.app && history.length > 1) { history.back(); return; }
+    go(fallback);
+  }
 
   /* ---------------- build periodic table ---------------- */
   var grid = $('#ptable');
@@ -670,7 +675,7 @@
 
   /* ---------------- wiring ---------------- */
   $('#startBtn').addEventListener('click', function () { go('#/home'); });
-  $('#backHome').addEventListener('click', function () { go('#/home'); });
+  $('#backHome').addEventListener('click', function () { goBack('#/home'); });
   $('#cards').addEventListener('click', function (ev) {
     var card = ev.target.closest('.card');
     if (!card) return;
