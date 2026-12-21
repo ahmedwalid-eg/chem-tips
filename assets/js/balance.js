@@ -874,6 +874,7 @@
     prog: {},
     hist: null,
     mode: null,
+    scaleQ: '',
     m: { counts: {}, picks: [], q: '', msg: '', msgKind: '', eqIdx: -1, stack: [] }
   };
 
@@ -1581,70 +1582,86 @@
 
 
   /* ================= وضع الميزان: كفتين + عدّاد لكل عنصر ================= */
-  var SCALE_SAMPLE = null;
-  function scaleSample() {
-    if (SCALE_SAMPLE) return SCALE_SAMPLE;
-    var out = [], want = 0;
-    for (var i = 0; i < BANK.length && out.length < 8; i++) {
+  var SCALE_POOL = null;
+
+  function needsBalancing(e) {
+    var L = {}, R = {}, equal = true;
+    e.r.forEach(function (f) { var d = parse(f); Object.keys(d).forEach(function (k) { L[k] = (L[k] || 0) + d[k]; }); });
+    e.p.forEach(function (f) { var d = parse(f); Object.keys(d).forEach(function (k) { R[k] = (R[k] || 0) + d[k]; }); });
+    Object.keys(L).concat(Object.keys(R)).forEach(function (k) { if ((L[k] || 0) !== (R[k] || 0)) equal = false; });
+    return !equal;
+  }
+
+  function scalePool() {
+    if (SCALE_POOL) return SCALE_POOL;
+    SCALE_POOL = [];
+    for (var i = 0; i < BANK.length; i++) {
       var e = BANK[i];
       if (!e || !e.r || !e.p) continue;
-      if (e.r.length + e.p.length > 3) continue;
-      if (e.r.length + e.p.length < 2) continue;
-      var atoms = 0;
-      e.r.concat(e.p).forEach(function (f) { var d = parse(f); Object.keys(d).forEach(function (k) { atoms += d[k]; }); });
-      if (atoms > 12) continue;
-      /* لازم تكون مش موزونة بالمعاملات ١ — عشان الطالب يكون عنده حاجة يعملها */
-      var L = {}, R = {}, balanced = true;
-      e.r.forEach(function (f) { var d = parse(f); Object.keys(d).forEach(function (k) { L[k] = (L[k] || 0) + d[k]; }); });
-      e.p.forEach(function (f) { var d = parse(f); Object.keys(d).forEach(function (k) { R[k] = (R[k] || 0) + d[k]; }); });
-      Object.keys(L).concat(Object.keys(R)).forEach(function (k) { if ((L[k] || 0) !== (R[k] || 0)) balanced = false; });
-      if (balanced) continue;
-      out.push(i);
+      if (e.r.length + e.p.length > 4) continue;
+      if (!needsBalancing(e)) continue;
+      SCALE_POOL.push(i);
     }
-    SCALE_SAMPLE = out;
+    return SCALE_POOL;
+  }
+
+  function scaleSearch(q) {
+    var pool = scalePool(), out = [], qq = (q || '').trim();
+    if (!qq) return pool.slice(0, 10);
+    var low = qq.toLowerCase();
+    for (var i = 0; i < pool.length && out.length < 12; i++) {
+      var e = BANK[pool[i]];
+      var hay = e.r.concat(e.p).join(' ').toLowerCase() + ' ' + namesPlus(e.r) + ' ' + namesPlus(e.p);
+      if (hay.indexOf(low) >= 0) out.push(pool[i]);
+    }
     return out;
   }
 
+  function pickRow(i) {
+    var e = BANK[i];
+    if (!e) return '';
+    return '<button class="pickBtn" type="button" data-pick="' + i + '">' +
+      '<span class="pickEq">' + namesPlus(e.r) + ' → ' + namesPlus(e.p) + '</span>' +
+      '<span class="pickType" dir="ltr">' + e.r.map(function (f) { return fmt(f); }).join(' + ') + ' → ' + e.p.map(function (f) { return fmt(f); }).join(' + ') + '</span>' +
+      '</button>';
+  }
+
   function scalePicker() {
-    var ids = scaleSample();
-    var btns = ids.map(function (i) {
-      var e = BANK[i];
-      return '<button class="pickBtn" type="button" data-pick="' + i + '">' +
-        '<span class="pickEq">' + namesPlus(e.r) + ' → ' + namesPlus(e.p) + '</span>' +
-        '<span class="pickType">' + fmt(e.r[0]) + (e.r[1] ? ' + ' + fmt(e.r[1]) : '') + ' → ' + fmt(e.p[0]) + (e.p[1] ? ' + ' + fmt(e.p[1]) : '') + '</span>' +
-        '</button>';
-    }).join('');
+    var ids = scaleSearch(state.scaleQ || '');
     return '<div class="pgPage" data-page="scale"><div class="panel">' +
       '<div class="pHead"><div class="pTitle">الميزان — اختار معادلة</div>' + headRight('طريقة الميزان') + '</div>' +
-      '<div class="prompt">اختار معادلة، وبعدين عدّل المعاملات (الأرقام الكبيرة) لحد ما الكفتين يتساووا.</div>' +
-      '<div class="pickLabel">معادلات جاهزة من البنك:</div>' +
-      '<div class="picks">' + btns + '</div>' +
+      '<div class="prompt">دوّر على معادلة من بنك اللعبة (بالعربي أو بالصيغة)، أو جرّب واحدة عشوائية.</div>' +
+      '<form class="ask" autocomplete="off" novalidate id="scSearchForm">' +
+        '<input class="askInput" id="scSearch" type="text" dir="auto" placeholder="مثال: هيدروجين + أكسجين" value="' + (state.scaleQ || '').replace(/"/g, '&quot;') + '">' +
+        '<button class="askGo" type="submit">دوّر</button>' +
+      '</form>' +
+      '<div class="acts" style="justify-content:center"><button class="bbtn ghost" type="button" data-scale-random="1">معادلة عشوائية</button></div>' +
+      '<div class="pickLabel">' + (state.scaleQ ? 'نتايج البحث:' : 'معادلات محتاجة وزن (أول ١٠):') + '</div>' +
+      '<div class="picks">' + ids.map(pickRow).join('') + '</div>' +
       '</div></div>';
   }
 
   function scaleTerm(i, f, n) {
     return '<span class="scTerm">' +
-      '<span class="coef">' +
-        '<button class="cb" type="button" data-bump="' + i + '" data-d="1" aria-label="زيادة">+</button>' +
-        '<span class="scCf">' + n + '</span>' +
+      '<span class="scCtl">' +
         '<button class="cb" type="button" data-bump="' + i + '" data-d="-1" aria-label="تقليل">−</button>' +
+        '<span class="scCf">' + n + '</span>' +
+        '<button class="cb" type="button" data-bump="' + i + '" data-d="1" aria-label="زيادة">+</button>' +
       '</span>' +
       '<span class="scFm">' + fmt(f) + '</span>' +
       '</span>';
   }
 
-  /* كفة: بتعرض عدد الجزئيات على حسب المعامل اللى الطالب كتبه */
-  function scSide(e, c, side) {
+  /* كفة معلّقة: بتعرض عدد الجزئيات على حسب المعامل اللى الطالب كتبه */
+  function scPan(e, c, side) {
     var arr = side === 'L' ? e.r : e.p, base = side === 'L' ? 0 : e.r.length;
     var chips = '';
     arr.forEach(function (f, j) {
       var n = c[base + j] || 0;
       for (var k = 0; k < n; k++) chips += '<span class="scU">' + fmt(f) + '</span>';
     });
-    return '<div class="scSide ' + side + '">' +
-      '<div class="scUnits">' + (chips || '<span class="scEmpty">مفيش وحدات</span>') + '</div>' +
-      '<div class="scPlate' + (side === 'R' ? ' r' : '') + '">' + (side === 'L' ? 'المتفاعلات' : 'النواتج') + '</div>' +
-      '</div>';
+    return '<span class="scTray">' + (chips || '<span class="scEmpty">فاضية</span>') + '</span>' +
+      '<span class="scPlate' + (side === 'R' ? ' r' : '') + '">' + (side === 'L' ? 'المتفاعلات' : 'النواتج') + '</span>';
   }
 
   function renderScale() {
@@ -1661,7 +1678,7 @@
     var Lt = 0, Rt = 0;
     t.order.forEach(function (k) { Lt += (t.L[k] || 0); Rt += (t.R[k] || 0); });
     var diff = Rt - Lt;
-    var px = Math.max(-13, Math.min(13, diff * 2.4));
+    var px = Math.max(-20, Math.min(20, diff * 3.6));
 
     var left = [], right = [];
     e.r.forEach(function (f, i) { left.push(scaleTerm(i, f, c[i])); });
@@ -1679,6 +1696,9 @@
         '</div>';
     }).join('');
 
+    var ang = Math.max(-11, Math.min(11, diff * 1.5));
+    var cnt = function (n) { return n === 1 ? 'ذرة واحدة' : n + ' ذرات'; };
+
     var status = t.ok
       ? '<div class="scDone">✓ موزونة!</div>'
       : '<div class="scTodo">لسه مش موزونة — ' + (diff > 0 ? 'النواتج أتقل' : 'المتفاعلات أتقل') + '</div>';
@@ -1686,17 +1706,22 @@
     root.innerHTML = tabs +
       '<div class="pgPage" data-page="scale"><div class="panel">' +
         '<div class="pHead"><div class="pTitle">الميزان</div>' + headRight(t.ok ? 'موزونة' : 'المرحلة ١') + '</div>' +
-        '<div class="prompt">غيّر الأرقام اللى جنب كل مركب (زرار + و −) لحد ما عدد ذرات كل عنصر يتساوى فى الكفتين. الأرقام الصغيرة جوه الصيغة نوع المادة ومينفعش تتغيّر.</div>' +
+        '<div class="prompt">غيّر الأرقام اللى جنب كل مركب (− و +) لحد ما عدد ذرات كل عنصر يتساوى فى الكفتين. الأرقام الصغيرة جوه الصيغة نوع المادة ومينفعش تتغيّر.</div>' +
         '<div class="scEq" dir="ltr">' + eqLine + '</div>' +
-        '<div class="scScale">' +
-          '<div class="scBeamWrap">' +
-            '<div class="scBeam" style="transform:rotate(' + (px * 0.75).toFixed(2) + 'deg)"></div>' +
-            '<span class="scPivot"></span>' +
-            '<span class="scStand"></span>' +
+        '<div class="scRig">' +
+          '<div class="scArm" style="transform:rotate(' + ang.toFixed(2) + 'deg)">' +
+            '<span class="scBar2"></span>' +
+            '<span class="scHang L"><span class="scRope"></span>' +
+              '<span class="scPan" style="transform:rotate(' + (-ang).toFixed(2) + 'deg)">' + scPan(e, c, 'L') + '</span>' +
+            '</span>' +
+            '<span class="scHang R"><span class="scRope"></span>' +
+              '<span class="scPan" style="transform:rotate(' + (-ang).toFixed(2) + 'deg)">' + scPan(e, c, 'R') + '</span>' +
+            '</span>' +
           '</div>' +
-          '<div class="scPanL" style="transform:translateY(' + px + 'px)">' + scSide(e, c, 'L') + '<span class="scCnt">' + Lt + ' ذرة</span></div>' +
-          '<div class="scPanR" style="transform:translateY(' + (-px) + 'px)">' + scSide(e, c, 'R') + '<span class="scCnt">' + Rt + ' ذرة</span></div>' +
+          '<span class="scPivot"></span>' +
+          '<span class="scStand"></span>' +
         '</div>' +
+        '<div class="scTotals"><span class="scCnt L">' + cnt(Lt) + '</span><span class="scCnt R">' + cnt(Rt) + '</span></div>' +
         status +
         '<div class="scHead" dir="ltr"><span class="scEl">العنصر</span><span>متفاعلات</span><span>نواتج</span></div>' +
         '<div class="scRows">' + rows + '</div>' +
@@ -2098,6 +2123,12 @@
     }
     el = ev.target.closest('[data-mat]');
     if (el) { addMaterial(el.getAttribute('data-mat')); return; }
+    el = ev.target.closest('[data-scale-random]');
+    if (el) {
+      var pool = scalePool();
+      if (pool.length) { state.scaleQ = ''; startEquation(pool[Math.floor(Math.random() * pool.length)]); }
+      return;
+    }
     el = ev.target.closest('[data-scale-other]');
     if (el) { state.i = -1; state.picks = []; state.sugg = []; render(); return; }
     el = ev.target.closest('[data-pick]');
@@ -2136,6 +2167,12 @@
 
   root.addEventListener('submit', function (ev) {
     ev.preventDefault();
+    if (ev.target && ev.target.id === 'scSearchForm') {
+      var q = document.getElementById('scSearch');
+      state.scaleQ = q ? q.value : '';
+      render();
+      return;
+    }
     submit();
   });
 
