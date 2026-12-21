@@ -220,10 +220,37 @@
     }
   }
 
-  var drag = { on: false, x0: 0, y0: 0, ghost: null, moved: false };
+  var drag = { on: false, x0: 0, y0: 0, ghost: null, moved: false, sc: 0.94, d0: 0 };
+  /* الكارت بيصغر تدريجياً كل ما يقرب من السلة، وبيرجع لحجمه لو اتحرر فى مكان غلط */
+  var DRAG_MIN = 0.55, DRAG_FAR = 240, DRAG_NEAR = 50, DRAG_BASE = 0.94;
+  function basketCenter(b) {
+    var r = b.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  }
+  function nearestBasket(x, y) {
+    var best = null, bd = Infinity, bc = null;
+    allBaskets().forEach(function (k) {
+      var c = basketCenter(k), d = Math.sqrt((c.x - x) * (c.x - x) + (c.y - y) * (c.y - y));
+      if (d < bd) { bd = d; best = k; bc = c; }
+    });
+    return { el: best, d: bd, c: bc };
+  }
+  function dragScale(d) {
+    var far = (drag.d0 && drag.d0 > 80) ? drag.d0 : DRAG_FAR;
+    var t = (far - d) / (far - DRAG_NEAR);
+    t = t < 0 ? 0 : (t > 1 ? 1 : t);
+    t = t * t * (3 - 2 * t);
+    return DRAG_BASE + (DRAG_MIN - DRAG_BASE) * t;
+  }
+  function setGhostTransform(x, y, s) {
+    if (!drag.ghost) return;
+    drag.sc = s;
+    drag.ghost.style.transform = 'translate(-50%,-50%) scale(' + s.toFixed(3) + ') rotate(' + (s < 0.86 ? -1.5 : -3) + 'deg)';
+  }
   cardEl.addEventListener('pointerdown', function (ev) {
     if (st.locked || !st.order[st.i]) return;
     drag.on = true; drag.moved = false; drag.x0 = ev.clientX; drag.y0 = ev.clientY;
+    drag.d0 = nearestBasket(ev.clientX, ev.clientY).d;
     try { cardEl.setPointerCapture(ev.pointerId); } catch (e) {}
   });
   cardEl.addEventListener('pointermove', function (ev) {
@@ -240,6 +267,8 @@
     if (drag.moved) {
       drag.ghost.style.left = ev.clientX + 'px';
       drag.ghost.style.top = ev.clientY + 'px';
+      var nb = nearestBasket(ev.clientX, ev.clientY);
+      setGhostTransform(ev.clientX, ev.clientY, dragScale(nb.d));
       hover(ev.clientX, ev.clientY);
     }
   });
@@ -254,11 +283,32 @@
     drag.on = false;
     if (drag.moved) {
       var b = hover(ev.clientX, ev.clientY);
-      if (drag.ghost && drag.ghost.parentNode) drag.ghost.parentNode.removeChild(drag.ghost);
+      var g = drag.ghost;
+      allBaskets().forEach(function (k) { k.classList.remove('hot'); });
+      if (g) {
+        g.style.transition = 'transform .28s cubic-bezier(.22,1,.32,1), left .28s cubic-bezier(.22,1,.32,1), top .28s cubic-bezier(.22,1,.32,1), opacity .24s ease';
+        if (b) {
+          var c = basketCenter(b);
+          g.style.left = c.x + 'px';
+          g.style.top = c.y + 'px';
+          g.style.transform = 'translate(-50%,-50%) scale(' + DRAG_MIN.toFixed(3) + ') rotate(-1.5deg)';
+          g.style.opacity = '0';
+        } else {
+          var r = cardEl.getBoundingClientRect();
+          g.style.left = (r.left + r.width / 2) + 'px';
+          g.style.top = (r.top + r.height / 2) + 'px';
+          g.style.transform = 'translate(-50%,-50%) scale(1) rotate(0deg)';
+          g.style.opacity = '0';
+        }
+        setTimeout(function () { if (g.parentNode) g.parentNode.removeChild(g); }, 320);
+      }
       drag.ghost = null;
       cardEl.style.opacity = '';
-      allBaskets().forEach(function (k) { k.classList.remove('hot'); });
       if (b) { answer(b.getAttribute('data-cat')); return; }
+      cardEl.classList.add('sel');
+      setTimeout(function () { cardEl.classList.remove('sel'); }, 420);
+      say('اسحب الكارت على السلة الصح.', '');
+      return;
     } else {
       cardEl.classList.toggle('sel');
       st.sel = cardEl.classList.contains('sel') ? st.order[st.i] : null;
