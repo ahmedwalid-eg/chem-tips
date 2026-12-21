@@ -14,9 +14,9 @@
 .hdrLogo{width:34px;height:34px;flex:none;display:flex;align-items:center;justify-content:center}
 .hdrLogo img{width:30px;height:30px;object-fit:contain}
 .hdrTxt{display:flex;flex-direction:column;line-height:1.15;min-width:0}
-.hdrName{font-family:'Cairo',sans-serif;font-size:15px;font-weight:700;color:#fff;letter-spacing:0;white-space:nowrap}
+.hdrName{font-family:'Cairo',sans-serif;font-size:16.95px;font-weight:700;color:#fff;letter-spacing:0;white-space:nowrap}
 .hdrName.latin{font-family:'Outfit','Cairo',sans-serif;direction:ltr;unicode-bidi:isolate;letter-spacing:.2px}
-.hdrSub{font-size:9.5px;font-weight:400;color:#8A9BAD;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hdrSub{font-size:10.73px;font-weight:400;color:#8A9BAD;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hdrBack{
   flex:none;width:30px;height:30px;display:flex;align-items:center;justify-content:center;
   background:none;border:0;padding:0;color:#cfd9e8;cursor:pointer;text-decoration:none;
@@ -27,7 +27,7 @@
 .hdrBar .scoreBox,.hdrBar .stats{
   background:none!important;border:0!important;box-shadow:none!important;
   padding:0!important;display:flex;align-items:center;gap:8px;
-  font-size:10.5px;color:#8A9BAD;font-weight:600;
+  font-size:11.86px;color:#8A9BAD;font-weight:600;
 }
 .hdrBar .stats .st{display:inline-flex;align-items:center;gap:3px}
 .hdrBar .stats b,.hdrBar .scoreBox b{color:#fff;font-weight:700}
@@ -36,7 +36,7 @@
 /* شريط الإحصاءات تحت الهيدر (بره الهيدر عشان الهيدر يبقى متطابق فى كل صفحة) */
 .hudRow{
   display:flex;align-items:center;gap:10px;flex-wrap:wrap;
-  margin:4px 2px 0;font-size:11px;color:#8A9BAD;font-weight:600;
+  margin:4px 2px 0;font-size:12.43px;color:#8A9BAD;font-weight:600;
 }
 .hudRow b{color:#fff;font-weight:700}
 .hudRow.stats{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;flex-direction:row!important;align-items:center!important;gap:12px!important}
